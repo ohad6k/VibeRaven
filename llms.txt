@@ -45,7 +45,7 @@ For the website workflow, follow [Get started](https://viberaven.dev/docs/get-st
 
 ## Repository findings
 
-`npx -y viberaven@1.18.1 check` can report missing RLS in migration files (`rls_disabled`), broad policies (`rls_policy_allows_all_read`, `rls_policy_allows_all_write`), privileged keys in client code (`service_role_key_in_client_code`), env var drift and unverified Stripe webhooks. See each finding for its limits. Prepared CLI release: 1.10.0; examples use `npx -y viberaven@1.18.1 check`.
+`npx -y viberaven@1.18.1 check` can report missing RLS in migration files (`rls_disabled`), broad policies (`rls_policy_allows_all_read`, `rls_policy_allows_all_write`), privileged keys in client code (`service_role_key_in_client_code`), env var drift and unverified Stripe webhooks. See each finding for its limits. Public stable CLI version: 1.18.1; examples use `npx -y viberaven@1.18.1 check`.
 
 Recent provider changes: `npx -y viberaven@1.18.1 changes` lists which dated provider changes affect the repo, with file and line: Supabase Data API grants for tables created since 2026-10-30, legacy Supabase key variables, Vercel's end of Node 20, Railway config as code, Next.js cacheComponents, Lovable Test and Live, Clerk development keys in production env files, the Next.js October 14 security release, Stripe API version Endive rejecting `payment_method_types`, OpenAI and Claude model shutdowns, and Lovable AI Gemini model retirements. A change with no repo signal is reported as not checked, never as safe. `npx -y viberaven@1.18.1 check` lists the affected ones too.
 
