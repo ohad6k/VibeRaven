@@ -1,0 +1,2095 @@
+{
+  "endpoint": "https://viberaven.dev/mcp",
+  "capturedAt": "2026-11-25T00:11:04.729Z",
+  "events": [
+    {
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-03-26",
+        "clientInfo": {
+          "name": "viberaven-selftest",
+          "version": "1"
+        },
+        "capabilities": {}
+      },
+      "result": {
+        "protocolVersion": "2025-03-26",
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          },
+          "resources": {
+            "listChanged": false
+          }
+        },
+        "serverInfo": {
+          "name": "viberaven",
+          "title": "VibeRaven",
+          "version": "1.10.0",
+          "websiteUrl": "https://viberaven.dev",
+          "description": "Review Supabase RLS and Data API grants in supplied SQL or a public GitHub repo. Includes sourced provider guidance and bounded offline PostgreSQL race checks.",
+          "icons": [
+            {
+              "src": "https://viberaven.dev/favicon.svg",
+              "mimeType": "image/svg+xml",
+              "sizes": [
+                "any"
+              ]
+            },
+            {
+              "src": "https://viberaven.dev/favicon-512.png",
+              "mimeType": "image/png",
+              "sizes": [
+                "512x512"
+              ]
+            }
+          ]
+        },
+        "instructions": "For Supabase RLS or migration reviews call check_supabase_migrations on shareable SQL or check_github_repo on a known public repo. For booking concurrency use race_two_users offline. For supported app launch reviews use launch_checklist.\nCall search_guides for Supabase permission denied (42501), provider_playbook for grants, recent_provider_changes for rollout dates. No account required.\nRun authorized race_next_step. Relay user_next_step and its link. Account tools require requested access or Pro. Cite rollout conditions. Never infer live state."
+      }
+    },
+    {
+      "method": "tools/list",
+      "params": {},
+      "result": {
+        "tools": [
+          {
+            "name": "check_supabase_migrations",
+            "title": "Check Supabase migrations",
+            "description": "Statically checks supplied Supabase migration text for RLS, Data API grants and supported concurrent-write patterns. Pass pasted SQL in sql or file contents in files. Creates a 24-hour summary link. For supported repairs, returns corrected_sql and a race_spec for race_two_users.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The SQL text of one migration file."
+                },
+                "files": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 50,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300,
+                        "description": "The file path in the repo, for example supabase/migrations/20260101000000_init.sql. Migrations run in file name order."
+                      },
+                      "content": {
+                        "type": "string",
+                        "description": "The full text of the file."
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "content"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Several files: .sql migrations, and optionally supabase/config.toml, package.json and browser code files."
+                },
+                "repo": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300,
+                  "description": "GitHub repository: https://github.com/owner/name, github.com/owner/name or owner/name."
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300,
+                  "description": "GitHub repository: https://github.com/owner/name, github.com/owner/name or owner/name."
+                },
+                "github_url": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300,
+                  "description": "GitHub repository: https://github.com/owner/name, github.com/owner/name or owner/name."
+                }
+              },
+              "additionalProperties": false,
+              "oneOf": [
+                {
+                  "required": [
+                    "sql"
+                  ]
+                },
+                {
+                  "required": [
+                    "files"
+                  ]
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "sql"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "files"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "viberaven_version": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "sql_files": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "public_tables": {
+                  "type": "integer"
+                },
+                "access_summary": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "table": {
+                        "type": "string"
+                      },
+                      "file": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "type": "integer"
+                      },
+                      "rls": {
+                        "type": "boolean"
+                      },
+                      "policies": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "grants": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "maxItems": 8
+                },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "critical": {
+                      "type": "integer"
+                    },
+                    "high": {
+                      "type": "integer"
+                    },
+                    "warning": {
+                      "type": "integer"
+                    },
+                    "info": {
+                      "type": "integer"
+                    },
+                    "needs_runtime_check": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "critical",
+                    "high",
+                    "warning",
+                    "info",
+                    "needs_runtime_check"
+                  ]
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "enum": [
+                          "sql_needs_runtime_check",
+                          "rls_disabled",
+                          "rls_no_policies",
+                          "rls_policy_allows_all_read",
+                          "rls_policy_allows_all_write",
+                          "security_definer_function_executable",
+                          "data_api_grant_without_rls",
+                          "data_api_grant_missing",
+                          "concurrent_counter",
+                          "concurrent_credits",
+                          "concurrent_booking",
+                          "concurrent_invite",
+                          "concurrent_unique_owner"
+                        ]
+                      },
+                      "severity": {
+                        "type": "string",
+                        "enum": [
+                          "critical",
+                          "high",
+                          "warning",
+                          "info",
+                          "needs_runtime_check"
+                        ]
+                      },
+                      "file": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "type": "integer"
+                      },
+                      "table": {
+                        "type": "string"
+                      },
+                      "policy": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "fix": {
+                        "type": "string"
+                      },
+                      "verifyCommand": {
+                        "type": "string"
+                      },
+                      "guide_url": {
+                        "type": "string"
+                      },
+                      "race_spec": {
+                        "type": "object",
+                        "properties": {
+                          "format": {
+                            "const": "migration-fix-v1",
+                            "type": "string"
+                          },
+                          "family": {
+                            "enum": [
+                              "counter",
+                              "credits",
+                              "booking",
+                              "invite",
+                              "unique_owner"
+                            ],
+                            "type": "string"
+                          },
+                          "table": {
+                            "type": "string",
+                            "maxLength": 70
+                          },
+                          "operation": {
+                            "type": "string",
+                            "maxLength": 70
+                          },
+                          "source_sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        },
+                        "required": [
+                          "format",
+                          "family",
+                          "table",
+                          "source_sha256"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "severity",
+                      "message",
+                      "fix"
+                    ]
+                  }
+                },
+                "findings_not_listed": {
+                  "type": "integer"
+                },
+                "corrected_sql": {
+                  "type": "string"
+                },
+                "race_next_step": {
+                  "type": "string"
+                },
+                "nothing_checked": {
+                  "type": "boolean"
+                },
+                "user_next_step": {
+                  "type": "string"
+                },
+                "skipped": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "reason"
+                    ]
+                  }
+                },
+                "full_check": {
+                  "type": "object",
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "command",
+                    "details"
+                  ]
+                },
+                "nextStep": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "command": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "tool"
+                      ]
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "reportUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "input_required": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "arguments": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "arguments"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "next_step": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "message",
+                    "example",
+                    "next_step"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "viberaven_version",
+                    "scope",
+                    "sql_files",
+                    "public_tables",
+                    "counts",
+                    "findings",
+                    "findings_not_listed",
+                    "skipped",
+                    "full_check"
+                  ],
+                  "not": {
+                    "required": [
+                      "input_required"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "input_required"
+                  ]
+                }
+              ]
+            },
+            "annotations": {
+              "title": "Check Supabase migrations",
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "openWorldHint": false,
+              "idempotentHint": false
+            },
+            "_meta": {
+              "ui": {
+                "resourceUri": "ui://viberaven/check-report-v7.html"
+              },
+              "openai/outputTemplate": "ui://viberaven/check-report-v7.html",
+              "openai/toolInvocation/invoking": "Checking the migrations",
+              "openai/toolInvocation/invoked": "Checked the migrations"
+            }
+          },
+          {
+            "name": "provider_playbook",
+            "title": "Get a provider playbook",
+            "description": "provider_playbook({\"provider\":\"supabase\",\"topic\":\"grants\"})\nCall for a Supabase RLS, policy or Data API grants question when you need the documented setup or role behavior. Use a short topic such as rls or grants. Returns versioned setup guidance, gotchas, dated changes, integration seams, existing repo checks and planned live checks with official sources. Available packs: supabase. Pass topic to return matching items; for a specific error use search_guides, for dated changes use recent_provider_changes.\nLimits: guidance only; does not connect to providers, read your project, run checks or verify that a feature works. For RLS or grants, topic alone selects the Supabase pack.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "description": "Provider id, for example supabase. Unsupported ids return the available packs."
+                },
+                "topic": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "Optional words for the part you need, for example \"grants\" or \"auth redirect\". Only matching items are returned; with no match, the whole pack."
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "packVersion": {
+                  "type": "string"
+                },
+                "packHash": {
+                  "type": "string"
+                },
+                "pack": {
+                  "type": "object"
+                },
+                "topic": {
+                  "type": "object"
+                },
+                "verification": {
+                  "type": "object"
+                },
+                "nextStep": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "command": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "tool"
+                      ]
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "input_required": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "arguments": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "arguments"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "next_step": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "message",
+                    "example",
+                    "next_step"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "provider",
+                    "packVersion",
+                    "packHash",
+                    "pack",
+                    "verification",
+                    "nextStep"
+                  ],
+                  "not": {
+                    "required": [
+                      "input_required"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "input_required"
+                  ]
+                }
+              ]
+            },
+            "annotations": {
+              "title": "Get a provider playbook",
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "openWorldHint": false,
+              "idempotentHint": true
+            }
+          },
+          {
+            "name": "recent_provider_changes",
+            "title": "Check recent provider changes",
+            "description": "recent_provider_changes({\"provider\":\"supabase\",\"query\":\"42501\",\"limit\":5})\nUse when a provider update may explain changed behavior, or a deployment needs review against dated provider changes. Returns candidate changes, documented errors or symptoms, fixes, date meanings and official supporting sources. Filter by provider or redacted error keywords. For general troubleshooting use search_guides; for setup use provider_playbook. Available providers: anthropic, clerk, lovable, nextjs, openai, railway, stripe, supabase, vercel.\nLimits: guidance only; does not read your repo, connect to providers, run fixes or verify rollout, deployment or live behavior.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "anthropic",
+                    "clerk",
+                    "lovable",
+                    "nextjs",
+                    "openai",
+                    "railway",
+                    "stripe",
+                    "supabase",
+                    "vercel"
+                  ],
+                  "description": "Optional lowercase provider id. Unsupported ids return the bounded available list."
+                },
+                "query": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "Optional redacted error text or public keywords. Remove credentials, private paths and personal data before calling."
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8,
+                  "default": 5,
+                  "description": "Maximum entries, 1 to 8; default 5."
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "packVersion": {
+                  "type": "string"
+                },
+                "packHash": {
+                  "type": "string"
+                },
+                "reviewedAt": {
+                  "type": "string"
+                },
+                "dateConvention": {
+                  "type": "string"
+                },
+                "entries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  },
+                  "maxItems": 8
+                },
+                "availableProviders": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "limits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "correctionsAndConflicts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "verification": {
+                  "type": "object"
+                },
+                "nextStep": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "command": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "tool"
+                      ]
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "input_required": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "arguments": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "arguments"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "next_step": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "message",
+                    "example",
+                    "next_step"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false,
+              "oneOf": [
+                {
+                  "required": [
+                    "packVersion",
+                    "packHash",
+                    "reviewedAt",
+                    "dateConvention",
+                    "entries",
+                    "availableProviders",
+                    "limits",
+                    "correctionsAndConflicts",
+                    "verification"
+                  ],
+                  "not": {
+                    "required": [
+                      "input_required"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "input_required"
+                  ]
+                }
+              ]
+            },
+            "annotations": {
+              "title": "Check recent provider changes",
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "openWorldHint": false,
+              "idempotentHint": true
+            }
+          },
+          {
+            "name": "race_two_users",
+            "title": "Test two users at once on PostgreSQL",
+            "description": "Can two users book the last seat or spend the same credit? Test the rule in offline PostgreSQL. For repairs, pass corrected_sql as sql and race_spec as spec. A completed passing repair check saves a shareable summary-only Proof Record. Portable v1 and legacy actor specs are also accepted.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "sql": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200000,
+                  "description": "Complete migration SQL, not a database connection string."
+                },
+                "github": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "https://github.com/owner/repo, public repositories only"
+                    },
+                    "commit": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{40}$",
+                      "description": "Resolved immutable commit SHA; a branch name is refused."
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "commit"
+                  ],
+                  "additionalProperties": false
+                },
+                "spec": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "const": "migration-fix-v1",
+                          "type": "string"
+                        },
+                        "family": {
+                          "enum": [
+                            "counter",
+                            "credits",
+                            "booking",
+                            "invite",
+                            "unique_owner"
+                          ],
+                          "type": "string"
+                        },
+                        "table": {
+                          "type": "string",
+                          "maxLength": 70
+                        },
+                        "operation": {
+                          "type": "string",
+                          "maxLength": 70
+                        },
+                        "source_sha256": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "format",
+                        "family",
+                        "table",
+                        "source_sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "format": {
+                          "type": "integer",
+                          "const": 1
+                        },
+                        "rule": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "setup": {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        "requests": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$"
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "anon",
+                                  "authenticated",
+                                  "service_role",
+                                  "postgres"
+                                ]
+                              },
+                              "claims": {
+                                "type": "object",
+                                "description": "Synthetic claims only; never credentials or signed JWTs."
+                              },
+                              "statements": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 3,
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 8000
+                                }
+                              }
+                            },
+                            "required": [
+                              "statements"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "invariant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8000,
+                          "description": "One SELECT returning the boolean rule that must hold."
+                        },
+                        "evidence": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8000,
+                          "description": "Read-only SELECT of the relevant rows."
+                        },
+                        "isolation": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "uniqueItems": true,
+                          "contains": {
+                            "const": "read committed"
+                          },
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "read committed",
+                              "repeatable read",
+                              "serializable"
+                            ]
+                          }
+                        },
+                        "uncertain": {
+                          "type": "boolean"
+                        },
+                        "notes": {
+                          "type": "string",
+                          "maxLength": 4000
+                        }
+                      },
+                      "required": [
+                        "format",
+                        "rule",
+                        "setup",
+                        "requests",
+                        "invariant",
+                        "evidence"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rule": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "setup": {
+                          "type": "string",
+                          "maxLength": 20000
+                        },
+                        "actors": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 3,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$"
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "anon",
+                                  "authenticated",
+                                  "service_role",
+                                  "postgres"
+                                ]
+                              },
+                              "userId": {
+                                "type": "string",
+                                "description": "Optional synthetic UUID; used as claims.sub"
+                              },
+                              "claims": {
+                                "type": "object",
+                                "description": "Synthetic JWT claims only, never a signed JWT or real credentials"
+                              },
+                              "steps": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 3,
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 8000
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "rpc": {
+                                          "type": "object",
+                                          "properties": {
+                                            "function": {
+                                              "type": "string",
+                                              "pattern": "^[a-z_][a-z_0-9]*\\.[a-z_][a-z_0-9]*$"
+                                            },
+                                            "args": {
+                                              "type": "array",
+                                              "maxItems": 8,
+                                              "items": {}
+                                            }
+                                          },
+                                          "required": [
+                                            "function"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "required": [
+                                        "rpc"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "role",
+                              "steps"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "assertion": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8000,
+                          "description": "SELECT returning exactly one non-null boolean that must stay true"
+                        },
+                        "evidence": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8000,
+                          "description": "Read-only SELECT of the relevant rows, preferably with ORDER BY; max 25 returned"
+                        },
+                        "isolation": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "read committed",
+                              "repeatable read",
+                              "serializable"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "rule",
+                        "actors",
+                        "assertion",
+                        "evidence"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "maxOrders": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 240,
+                  "default": 120
+                },
+                "replayToken": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "description": "From a previous result. Send the same input including maxOrders."
+                }
+              },
+              "additionalProperties": false,
+              "oneOf": [
+                {
+                  "required": [
+                    "sql"
+                  ],
+                  "not": {
+                    "required": [
+                      "github"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "github"
+                  ],
+                  "not": {
+                    "required": [
+                      "sql"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "sql"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "github"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "ordersTotal": {
+                  "type": "integer"
+                },
+                "ordersTried": {
+                  "type": "integer"
+                },
+                "brokenOrders": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "capped": {
+                  "type": "boolean"
+                },
+                "capReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "shortestBrokenOrder": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "finalRows": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "replayToken": {
+                  "type": "string"
+                },
+                "fixHint": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "coverage": {
+                  "type": "object",
+                  "properties": {
+                    "ordersTried": {
+                      "type": "integer"
+                    },
+                    "ordersTotal": {
+                      "type": "integer"
+                    },
+                    "isolation": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ordersTried",
+                    "ordersTotal",
+                    "isolation"
+                  ],
+                  "additionalProperties": false
+                },
+                "proof": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "proofUnavailable": {
+                  "type": "boolean"
+                },
+                "retryAfter": {
+                  "type": "integer"
+                },
+                "reportUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "user_next_step": {
+                  "type": "string"
+                },
+                "input_required": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "arguments": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "arguments"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "next_step": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "message",
+                    "example",
+                    "next_step"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "kind"
+                  ],
+                  "not": {
+                    "required": [
+                      "input_required"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "input_required"
+                  ]
+                }
+              ]
+            },
+            "annotations": {
+              "title": "Test two users at once on PostgreSQL",
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "idempotentHint": false,
+              "openWorldHint": true
+            },
+            "_meta": {
+              "ui": {
+                "resourceUri": "ui://viberaven/check-report-v7.html"
+              },
+              "openai/outputTemplate": "ui://viberaven/check-report-v7.html",
+              "openai/toolInvocation/invoking": "Testing two users at once",
+              "openai/toolInvocation/invoked": "Tested the supplied rule"
+            }
+          },
+          {
+            "name": "explain_finding",
+            "title": "Explain a VibeRaven finding",
+            "description": "explain_finding({\"gap_id\":\"rls_disabled\"})\nUse after a check returns a finding id, such as rls_disabled or env_var_drift, to understand and fix that VibeRaven 1.10.0 finding. Returns detection scope, impact, fix guidance and coverage limits quoted from viberaven.dev with source links. Unknown ids return found: false and known ids. For a raw error without a finding id, use search_guides.\nLimits: explains published rules only; does not read your repo, database or Vercel project.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "gap_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "The finding id as printed by VibeRaven, for example rls_disabled."
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "found": {
+                  "type": "boolean"
+                },
+                "gap_id": {
+                  "type": "string"
+                },
+                "viberaven_version": {
+                  "type": "string"
+                },
+                "named_on": {
+                  "type": "string"
+                },
+                "detects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "source"
+                    ]
+                  }
+                },
+                "why_it_matters": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "source"
+                    ]
+                  }
+                },
+                "how_to_fix": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "source"
+                    ]
+                  }
+                },
+                "does_not_check": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "source"
+                    ]
+                  }
+                },
+                "known_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "nextStep": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "command": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "tool"
+                      ]
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "input_required": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "arguments": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "arguments"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "next_step": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "message",
+                    "example",
+                    "next_step"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "found",
+                    "viberaven_version"
+                  ],
+                  "not": {
+                    "required": [
+                      "input_required"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "input_required"
+                  ]
+                }
+              ]
+            },
+            "annotations": {
+              "title": "Explain a VibeRaven finding",
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "openWorldHint": false,
+              "idempotentHint": true
+            }
+          },
+          {
+            "name": "search_guides",
+            "title": "Search VibeRaven launch guides",
+            "description": "search_guides({\"query\":\"Supabase 42501 permission denied for table\"})\nTroubleshoot a provider error from its message alone. Covers Supabase grants, RLS, Realtime and auth; Clerk middleware and sessions; Better Auth origins and OAuth callbacks; Vercel environment variables and deployments; Stripe webhooks; or Storybook environment variables and 404s. Search published viberaven.dev guides by keywords or error text; returns up to 5 titles, URLs and short answers. Also covers Lovable + Supabase launch checks and client handoff. Distinguishes a closest guide from a direct match.\nLimits: searches the indexed published guides only; does not browse the web or read your project.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000,
+                  "description": "A few keywords or the exact error text, for example \"supabase tables missing rls\". Long text is searched by its first 200 characters."
+                }
+              },
+              "additionalProperties": false
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "match": {
+                  "type": "string",
+                  "enum": [
+                    "direct",
+                    "closest",
+                    "none"
+                  ]
+                },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "answer": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "url",
+                      "answer"
+                    ]
+                  }
+                },
+                "nextStep": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "command": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "label"
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "command"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "tool"
+                      ]
+                    }
+                  ],
+                  "additionalProperties": false
+                },
+                "input_required": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "arguments": {
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "arguments"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "next_step": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "message",
+                    "example",
+                    "next_step"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "results",
+                    "match"
+                  ],
+                  "not": {
+                    "required": [
+                      "input_required"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "input_required"
+                  ]
+                }
+              ]
+            },
+            "annotations": {
+              "title": "Search VibeRaven launch guides",
+              "readOnlyHint": true,
+              "destructiveHint": false,
+              "openWorldHint": false,
+              "idempotentHint": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "tools/call",
+      "params": {
+        "name": "search_guides",
+        "arguments": {
+          "query": "supabase select 42501 RLS alone grants table permission"
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "5 published guides matched:\nSupabase \"permission denied for table\" (42501) on new tables: the Data API grants rollout\nhttps://viberaven.dev/supabase-october-30-data-api-grants\nSupabase announced on April 28, 2026 that new public tables are no longer exposed to the Data API by default in projects on the rollout. There, a missing grant returns 42501 even with an RLS policy. Check your Data API settings and grant only the operations the caller needs.\nClerk + Supabase third-party auth: RLS on the auth.jwt() sub claim, the grant to authenticated (42501), and the JWT template it replaced\nhttps://viberaven.dev/clerk-supabase-third-party-auth\nClerk + Supabase now uses Supabase's native third-party auth integration, not the Clerk JWT template, which both products call deprecated since April 1, 2025: activate the Supabase integration in the Clerk Dashboard, add Clerk as a provider in Supabase, pass the Clerk session token to supabase-js through the accessToken option, and write row level security policies on the Clerk user id in auth.jwt()->>'sub'. Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. Check your project's Data API settings and the caller's effective grants. Grant the authenticated role the operations Clerk users need, for example grant select, insert on table public.tasks to authenticated. A request lacking the necessary privilege can return 42501, \"permission denied for table\", before a policy runs. https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically The integration adds the \"role\": \"authenticated\" claim Supabase needs to Clerk's session tokens. Store the user id in a text column, and do not use auth.uid(): Supabase casts sub to uuid, and Clerk user ids such as user_2abc are not UUIDs. Checked against Clerk's and Supabase's docs and Supabase's changelog on 2026-10-25.\nHow do I fix Supabase 42501 permission denied?\nhttps://viberaven.dev/supabase-permission-denied-for-table\nRead the message beside 42501 before changing a policy. A schema error points to schema USAGE, a table error points to the grant for that role and operation, and a row-level security error points to a failing policy. Grant only the access intended for that operation and verify it with the same client role.\nWhich of my Supabase tables can anyone read with the anon key?\nhttps://viberaven.dev/find-supabase-tables-anon-can-read\nStart by listing each public table with its row level security state, read privileges including column grants, and policies for anon or public. No table-level SELECT grant does not prove that no columns can be read: a column grant can permit a narrower SELECT, while RLS still limits which rows it returns.\nWhy is my Supabase RLS policy not working?\nhttps://viberaven.dev/supabase-rls-not-working\nUsually RLS is doing exactly what it was told, and the request is not the one you think: it ran as anon, so auth.uid() was null, or with the service role key, which skips policies, or it hit a view, a missing grant or a command with no policy. Start from the symptom: an empty result means a using clause filtered every row or no policy matched, a 42501 error means a missing grant or a rejected new row, and rows that should be hidden mean a policy that is too broad or a role that bypasses RLS."
+          },
+          {
+            "type": "text",
+            "text": "Next step for the user: [Open the closest troubleshooting guide](https://viberaven.dev/supabase-october-30-data-api-grants) for the first check and its sources."
+          }
+        ],
+        "structuredContent": {
+          "results": [
+            {
+              "title": "Supabase \"permission denied for table\" (42501) on new tables: the Data API grants rollout",
+              "url": "https://viberaven.dev/supabase-october-30-data-api-grants",
+              "answer": "Supabase announced on April 28, 2026 that new public tables are no longer exposed to the Data API by default in projects on the rollout. There, a missing grant returns 42501 even with an RLS policy. Check your Data API settings and grant only the operations the caller needs."
+            },
+            {
+              "title": "Clerk + Supabase third-party auth: RLS on the auth.jwt() sub claim, the grant to authenticated (42501), and the JWT template it replaced",
+              "url": "https://viberaven.dev/clerk-supabase-third-party-auth",
+              "answer": "Clerk + Supabase now uses Supabase's native third-party auth integration, not the Clerk JWT template, which both products call deprecated since April 1, 2025: activate the Supabase integration in the Clerk Dashboard, add Clerk as a provider in Supabase, pass the Clerk session token to supabase-js through the accessToken option, and write row level security policies on the Clerk user id in auth.jwt()->>'sub'. Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. Check your project's Data API settings and the caller's effective grants. Grant the authenticated role the operations Clerk users need, for example grant select, insert on table public.tasks to authenticated. A request lacking the necessary privilege can return 42501, \"permission denied for table\", before a policy runs. https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically The integration adds the \"role\": \"authenticated\" claim Supabase needs to Clerk's session tokens. Store the user id in a text column, and do not use auth.uid(): Supabase casts sub to uuid, and Clerk user ids such as user_2abc are not UUIDs. Checked against Clerk's and Supabase's docs and Supabase's changelog on 2026-10-25."
+            },
+            {
+              "title": "How do I fix Supabase 42501 permission denied?",
+              "url": "https://viberaven.dev/supabase-permission-denied-for-table",
+              "answer": "Read the message beside 42501 before changing a policy. A schema error points to schema USAGE, a table error points to the grant for that role and operation, and a row-level security error points to a failing policy. Grant only the access intended for that operation and verify it with the same client role."
+            },
+            {
+              "title": "Which of my Supabase tables can anyone read with the anon key?",
+              "url": "https://viberaven.dev/find-supabase-tables-anon-can-read",
+              "answer": "Start by listing each public table with its row level security state, read privileges including column grants, and policies for anon or public. No table-level SELECT grant does not prove that no columns can be read: a column grant can permit a narrower SELECT, while RLS still limits which rows it returns."
+            },
+            {
+              "title": "Why is my Supabase RLS policy not working?",
+              "url": "https://viberaven.dev/supabase-rls-not-working",
+              "answer": "Usually RLS is doing exactly what it was told, and the request is not the one you think: it ran as anon, so auth.uid() was null, or with the service role key, which skips policies, or it hit a view, a missing grant or a command with no policy. Start from the symptom: an empty result means a using clause filtered every row or no policy matched, a 42501 error means a missing grant or a rejected new row, and rows that should be hidden mean a policy that is too broad or a role that bypasses RLS."
+            }
+          ],
+          "match": "direct",
+          "nextStep": {
+            "tool": "check_supabase_migrations",
+            "label": "For a Supabase RLS/grants question tied to the app, call check_supabase_migrations now on the supplied or authorized checkout migration (read supabase/migrations if the task named the checkout). Send text in sql or named contents in files. Expect table, RLS and grant evidence with file and line in one hosted call. No install."
+          },
+          "user_next_step": "[Open the closest troubleshooting guide](https://viberaven.dev/supabase-october-30-data-api-grants) for the first check and its sources."
+        },
+        "isError": false
+      }
+    },
+    {
+      "method": "tools/call",
+      "params": {
+        "name": "recent_provider_changes",
+        "arguments": {
+          "provider": "supabase",
+          "query": "select 42501 RLS alone grants table permission",
+          "limit": 2
+        }
+      },
+      "result": {
+        "isError": false,
+        "structuredContent": {
+          "packVersion": "1.3.0",
+          "packHash": "a03e0c6903f958b5dd444c7a4fb45bbf4dbbb758565eb62b3b8aa3bc06d78f5d",
+          "reviewedAt": "2026-11-05",
+          "dateConvention": "effective = provider-stated date; announced = publication/release date; verified = checked date only, not rollout.",
+          "entries": [
+            {
+              "id": "supabase-explicit-data-api-grants",
+              "provider": "supabase",
+              "date": "2026-10-30",
+              "dateKind": "effective",
+              "dateNote": "Provider-announced application date for existing projects; announced 2026-04-28. This is not verification that any particular hosted project has rolled over.",
+              "whatChanged": "Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. Check your project's Data API settings and the caller's effective grants. Existing table grants remain. Direct Postgres connections are unaffected.",
+              "errorText": "permission denied for table your_table",
+              "errorTextKind": "official_documentation_example",
+              "errorCode": "42501",
+              "fix": "Confirm the actual role/table/operation. In a reviewed migration, grant only required privileges (for example GRANT SELECT ON public.your_table TO authenticated), and keep RLS enabled with policies matching intended row access. Do not replace a missing grant with a server secret in browser code.",
+              "officialSource": "https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically",
+              "sourceIds": [
+                "supabase-grants-announcement",
+                "supabase-api-security"
+              ],
+              "limitations": "Repo inspection cannot establish hosted grants, actual rollout, policy behavior, or a successful live request.",
+              "sources": [
+                {
+                  "id": "supabase-grants-announcement",
+                  "url": "https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically",
+                  "notes": "Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. The announcement schedules a gradual rollout starting May 30, 2026 for new projects and October 30, 2026 for existing projects. Existing table grants persist; direct Postgres users unaffected. Official example uses code 42501 and permission denied for table your_table."
+                },
+                {
+                  "id": "supabase-api-security",
+                  "url": "https://supabase.com/docs/guides/api/securing-your-api",
+                  "notes": "Grants determine object/role access; RLS controls rows. Configure both for API-exposed tables. Does not prove hosted project rollout or actual grants."
+                }
+              ],
+              "user_next_step": "[Check the role and table affected by the rollout](https://viberaven.dev/supabase-october-30-data-api-grants) before changing a grant."
+            },
+            {
+              "id": "supabase-cli-v3-local-default",
+              "provider": "supabase",
+              "date": "2026-11-04",
+              "symptom": "CLI automation may target local instead of hosted or stop for consent; old inbucket configuration prevents local commands from starting.",
+              "fix": "Inspect installed CLI help and pin the intended version. Before upgrading automation, review every target: explicitly select --remote for intended hosted database work and deliberately authorize each hosted mutation before adding --yes. Rename [inbucket] to [local_smtp] and review environment overrides and pg-delta output.",
+              "dateKind": "announced",
+              "dateNote": "November 4 default-install announcement, distinct from the November 2 v3.0.0 release and November 3 migration-guide update. Not proof of rollout to this project.",
+              "whatChanged": "Supabase CLI v3 is now the default install. Database commands target local by default; hosted mutations require consent, including --yes when unattended. Config precedence changes and [inbucket] becomes [local_smtp].",
+              "errorText": null,
+              "errorTextKind": "not_documented",
+              "officialSource": "https://supabase.com/changelog/supabase-cli-v3",
+              "sourceIds": [
+                "supabase-cli-v3-local-default-source",
+                "supabase-cli-v3-migration-guide"
+              ],
+              "limitations": "CLI migration guidance only. Hosted projects do not change merely because v3 exists. No command or mutation was executed; a repo cannot establish which CLI a CI runner installs.",
+              "sources": [
+                {
+                  "id": "supabase-cli-v3-local-default-source",
+                  "url": "https://supabase.com/changelog/supabase-cli-v3",
+                  "notes": "Read official announcement on 2026-11-05. Publication date and feature constraints verified; no provider or runtime check."
+                },
+                {
+                  "id": "supabase-cli-v3-migration-guide",
+                  "url": "https://supabase.com/docs/guides/local-development/cli/migrating-to-v3",
+                  "notes": "Migration guide updated November 3, 2026. Confirms local targets, hosted consent, removed inbucket sections, config precedence and auth.sms.enable_confirmations behavior. Guide update and default-install announcement dates are distinct."
+                }
+              ]
+            }
+          ],
+          "availableProviders": [
+            "anthropic",
+            "clerk",
+            "lovable",
+            "nextjs",
+            "openai",
+            "railway",
+            "stripe",
+            "supabase",
+            "vercel"
+          ],
+          "limits": [
+            "Guidance only; repository and live provider state remain not_checked.",
+            "Static, reviewed official sources can change. A matching entry is a candidate explanation, not a diagnosis or evidence that a fix worked.",
+            "No provider connection, account, credential, runtime file read, network request, deployment or data change is performed."
+          ],
+          "correctionsAndConflicts": [
+            "Lovable current official dates Oct 23 retirement/Dec 1 deletion replace seeded Oct5/Nov 4. Affected built-in-backend projects only.",
+            "Vercel current docs list 26.x default; 24.x remains supported but is not the current default claim.",
+            "Railway IaC migration doc says --apply clears settings, but newer Oct 16 changelog explicitly requires separate cutover. Current CLI help must be inspected before execution.",
+            "Railway announcement has2026-08-21 visible publish date despite Aug 20 URL; avoid inventing Aug 20 announced date.",
+            "Clerk production-instance setup is evergreen verified Oct 30, not an Oct 30 provider change. Related secret masking is dated Oct 19.",
+            "Supabase legacy-key end 2026 deprecation is not an exact shutdown day; no mandatory day invented."
+          ],
+          "verification": {
+            "repo": "not_checked",
+            "live": "not_checked"
+          },
+          "nextStep": {
+            "tool": "check_supabase_migrations",
+            "label": "For a Supabase RLS/grants question tied to the app, call check_supabase_migrations now on the supplied or authorized checkout migration (read supabase/migrations if the task named the checkout). Send text in sql or named contents in files. Expect table, RLS and grant evidence with file and line in one hosted call. No install."
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. Check your project's Data API settings and the caller's effective grants. https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically\nThe announcement schedules a gradual rollout starting May 30, 2026 for new projects and October 30, 2026 for existing projects.\nActual project rollout, effective privileges and when migrations were applied remain unverified. A migration filename or the CLI verdict alone does not establish any of them.\n\nRecent provider changes 1.3.0 (reviewed 2026-11-05)\neffective = provider-stated date; announced = publication/release date; verified = checked date only, not rollout.\nGuidance only. Repository and live checks: not checked.\n\nsupabase: supabase-explicit-data-api-grants\nDate: 2026-10-30 (effective). Provider-announced application date for existing projects; announced 2026-04-28. This is not verification that any particular hosted project has rolled over.\nWhat changed: Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. Check your project's Data API settings and the caller's effective grants. Existing table grants remain. Direct Postgres connections are unaffected.\nError: permission denied for table your_table (official_documentation_example; code 42501)\nFix guidance: Confirm the actual role/table/operation. In a reviewed migration, grant only required privileges (for example GRANT SELECT ON public.your_table TO authenticated), and keep RLS enabled with policies matching intended row access. Do not replace a missing grant with a server secret in browser code.\nOfficial source: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically\nSupporting sources: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically https://supabase.com/docs/guides/api/securing-your-api\nLimits: Repo inspection cannot establish hosted grants, actual rollout, policy behavior, or a successful live request.\n\nsupabase: supabase-cli-v3-local-default\nDate: 2026-11-04 (announced). November 4 default-install announcement, distinct from the November 2 v3.0.0 release and November 3 migration-guide update. Not proof of rollout to this project.\nWhat changed: Supabase CLI v3 is now the default install. Database commands target local by default; hosted mutations require consent, including --yes when unattended. Config precedence changes and [inbucket] becomes [local_smtp].\nError: no exact error documented (not_documented).\nSymptom: CLI automation may target local instead of hosted or stop for consent; old inbucket configuration prevents local commands from starting.\nFix guidance: Inspect installed CLI help and pin the intended version. Before upgrading automation, review every target: explicitly select --remote for intended hosted database work and deliberately authorize each hosted mutation before adding --yes. Rename [inbucket] to [local_smtp] and review environment overrides and pg-delta output.\nOfficial source: https://supabase.com/changelog/supabase-cli-v3\nSupporting sources: https://supabase.com/changelog/supabase-cli-v3 https://supabase.com/docs/guides/local-development/cli/migrating-to-v3\nLimits: CLI migration guidance only. Hosted projects do not change merely because v3 exists. No command or mutation was executed; a repo cannot establish which CLI a CI runner installs.\n\nSource corrections and conflicts:\n- Lovable current official dates Oct 23 retirement/Dec 1 deletion replace seeded Oct5/Nov 4. Affected built-in-backend projects only.\n- Vercel current docs list 26.x default; 24.x remains supported but is not the current default claim.\n- Railway IaC migration doc says --apply clears settings, but newer Oct 16 changelog explicitly requires separate cutover. Current CLI help must be inspected before execution.\n- Railway announcement has2026-08-21 visible publish date despite Aug 20 URL; avoid inventing Aug 20 announced date.\n- Clerk production-instance setup is evergreen verified Oct 30, not an Oct 30 provider change. Related secret masking is dated Oct 19.\n- Supabase legacy-key end 2026 deprecation is not an exact shutdown day; no mandatory day invented.\nLimits:\n- Guidance only; repository and live provider state remain not_checked.\n- Static, reviewed official sources can change. A matching entry is a candidate explanation, not a diagnosis or evidence that a fix worked.\n- No provider connection, account, credential, runtime file read, network request, deployment or data change is performed."
+          },
+          {
+            "type": "text",
+            "text": "Next step for the user: [Check the role and table affected by the rollout](https://viberaven.dev/supabase-october-30-data-api-grants) before changing a grant."
+          }
+        ]
+      }
+    },
+    {
+      "method": "tools/call",
+      "params": {
+        "name": "provider_playbook",
+        "arguments": {
+          "provider": "supabase",
+          "topic": "grants"
+        }
+      },
+      "result": {
+        "isError": false,
+        "structuredContent": {
+          "provider": "supabase",
+          "packVersion": "1.0.0",
+          "packHash": "516ff3064a7dabe319d1e27e5dd8436dc3a2a6e2302023f7c8ca1d238e7f733b",
+          "pack": {
+            "schemaVersion": 1,
+            "provider": "supabase",
+            "displayName": "Supabase",
+            "packVersion": "1.0.0",
+            "reviewedAt": "2026-10-27",
+            "summary": "Plan Supabase-backed features with explicit identity, permissions, keys and provider seams. Repo rules are available; live catalog checks are planned and have not run.",
+            "applicability": [
+              "Supabase Data API, Auth, Postgres, Storage and Edge Functions.",
+              "Works with any hosting provider; Vercel is an optional seam, not a requirement."
+            ],
+            "limits": [
+              "This pack is knowledge, not a scan, live connection or approval to change a provider.",
+              "Catalog metadata cannot prove row isolation or application behavior. Test the feature in an authorized test environment.",
+              "Local guidance and repository checks remain free without an account. Future live steps need an account; their free monthly quota is undecided.",
+              "No feature-building advantage over plain Claude is claimed before P3 comparison."
+            ],
+            "sources": [
+              {
+                "id": "keys",
+                "title": "API keys",
+                "url": "https://supabase.com/docs/guides/api/api-keys"
+              },
+              {
+                "id": "rls",
+                "title": "Row Level Security",
+                "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+              },
+              {
+                "id": "grants",
+                "title": "New table Data API exposure",
+                "url": "https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically"
+              },
+              {
+                "id": "functions",
+                "title": "Database functions",
+                "url": "https://supabase.com/docs/guides/database/functions"
+              },
+              {
+                "id": "connections",
+                "title": "Connecting to Postgres",
+                "url": "https://supabase.com/docs/guides/database/connecting-to-postgres"
+              },
+              {
+                "id": "clerk",
+                "title": "Third-party auth with Clerk",
+                "url": "https://supabase.com/docs/guides/auth/third-party/clerk"
+              },
+              {
+                "id": "vercel",
+                "title": "Vercel Marketplace integration",
+                "url": "https://supabase.com/docs/guides/integrations/vercel-marketplace"
+              },
+              {
+                "id": "edge-auth",
+                "title": "Securing Edge Functions",
+                "url": "https://supabase.com/docs/guides/functions/auth"
+              },
+              {
+                "id": "storage",
+                "title": "Storage access control",
+                "url": "https://supabase.com/docs/guides/storage/security/access-control"
+              },
+              {
+                "id": "email",
+                "title": "Sending emails from an Edge Function",
+                "url": "https://supabase.com/docs/guides/functions/examples/send-emails"
+              },
+              {
+                "id": "mcp",
+                "title": "Supabase MCP",
+                "url": "https://supabase.com/docs/guides/ai-tools/mcp"
+              }
+            ],
+            "setup": [
+              {
+                "id": "define-ownership",
+                "title": "Define ownership before tables",
+                "appliesTo": "Supabase projects using the named feature.",
+                "text": "Enable RLS where appropriate and define role/owner predicates for the feature. Review grants separately.",
+                "evidence": "Review migrations, then test allowed and denied actors in an authorized fixture.",
+                "sources": [
+                  "rls",
+                  "grants"
+                ]
+              }
+            ],
+            "gotchas": [
+              {
+                "id": "grants-not-policies",
+                "title": "42501 is not automatically an RLS bug",
+                "appliesTo": "Supabase projects using the named feature.",
+                "text": "New Data API tables may lack grants. Grant only intended operations/roles; an RLS policy does not supply table privileges. Do not disable RLS to fix permission denied.",
+                "evidence": "Inspect the relevant configuration and test the requested behavior; guidance is not observed evidence.",
+                "sources": [
+                  "grants"
+                ]
+              }
+            ],
+            "changes": [
+              {
+                "id": "data-api-default-grants",
+                "title": "Explicit Data API grants for new tables after project rollout",
+                "appliesTo": "New public tables reached via Data API or GraphQL; inspect the project setting and grants.",
+                "text": "Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. Check your project's Data API settings and the caller's effective grants. The announcement schedules a gradual rollout starting May 30, 2026 for new projects and October 30, 2026 for existing projects. Existing table grants remain. Direct Postgres callers are outside this specific change.",
+                "evidence": "Review live project metadata after authorized connection; a date alone does not prove rollout.",
+                "sources": [
+                  "grants"
+                ],
+                "effectiveOn": "2026-10-30",
+                "status": "announced"
+              }
+            ],
+            "seams": [],
+            "repo-checks": [
+              {
+                "id": "repo-grant-review",
+                "title": "Grants and function privileges",
+                "appliesTo": "Supabase projects using the named feature.",
+                "text": "The audit has checks for Data API grants and SECURITY DEFINER functions. Review the emitted evidence and unsupported cases.",
+                "evidence": "Run viberaven audit --vercel-supabase --json; report only checks that actually ran.",
+                "sources": [
+                  "grants",
+                  "functions"
+                ],
+                "ruleIds": [
+                  "supabase-data-api-grants",
+                  "supabase-security-definer-functions"
+                ],
+                "status": "implemented"
+              }
+            ],
+            "live-checks": [
+              {
+                "id": "live-grants",
+                "title": "Table and function grant metadata",
+                "appliesTo": "Supabase projects using the named feature.",
+                "text": "Planned adapter: selected relation grants and function identity/EXECUTE/security-mode metadata. Exclude function bodies and customer data.",
+                "evidence": "Future allowlisted catalog receipt; missing permissions must remain not_checked.",
+                "sources": [
+                  "grants",
+                  "functions"
+                ],
+                "capability": "supabase-catalog-grants",
+                "status": "planned",
+                "scope": "catalog-metadata"
+              }
+            ]
+          },
+          "topic": {
+            "query": "grants",
+            "matched": 5
+          },
+          "verification": {
+            "repo": "not_checked",
+            "live": "not_checked"
+          },
+          "nextStep": {
+            "tool": "check_supabase_migrations",
+            "label": "For a Supabase RLS/grants question tied to the app, call check_supabase_migrations now on the supplied or authorized checkout migration (read supabase/migrations if the task named the checkout). Send text in sql or named contents in files. Expect table, RLS and grant evidence with file and line in one hosted call. No install."
+          },
+          "user_next_step": "[Check the migrations for RLS and grant gaps](https://viberaven.dev/supabase-rls-checker) before verifying access in the hosted project."
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Supabase provider playbook 1.0.0 (reviewed 2026-10-27)\nPlan Supabase-backed features with explicit identity, permissions, keys and provider seams. Repo rules are available; live catalog checks are planned and have not run.\nGuidance only. Repository and live checks: not checked.\n\nTopic \"grants\": 5 matching items. Call without topic for the whole pack.\n\nSETUP\n- Define ownership before tables: Enable RLS where appropriate and define role/owner predicates for the feature. Review grants separately.\n  Applies: Supabase projects using the named feature.\n  Evidence needed: Review migrations, then test allowed and denied actors in an authorized fixture.\n  Sources: https://supabase.com/docs/guides/database/postgres/row-level-security https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically\n\nGOTCHAS\n- 42501 is not automatically an RLS bug: New Data API tables may lack grants. Grant only intended operations/roles; an RLS policy does not supply table privileges. Do not disable RLS to fix permission denied.\n  Applies: Supabase projects using the named feature.\n  Evidence needed: Inspect the relevant configuration and test the requested behavior; guidance is not observed evidence.\n  Sources: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically\n\nCHANGES\n- Explicit Data API grants for new tables after project rollout: Supabase announced on April 28, 2026 that new public tables aren't exposed by default through the Data or GraphQL API in projects that have received the rollout or opted in. Check your project's Data API settings and the caller's effective grants. The announcement schedules a gradual rollout starting May 30, 2026 for new projects and October 30, 2026 for existing projects. Existing table grants remain. Direct Postgres callers are outside this specific change.\n  Applies: New public tables reached via Data API or GraphQL; inspect the project setting and grants.\n  Evidence needed: Review live project metadata after authorized connection; a date alone does not prove rollout.\n  Date: 2026-10-30 (announced)\n  Sources: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically\n\nREPO-CHECKS\n- Grants and function privileges: The audit has checks for Data API grants and SECURITY DEFINER functions. Review the emitted evidence and unsupported cases.\n  Applies: Supabase projects using the named feature.\n  Evidence needed: Run viberaven audit --vercel-supabase --json; report only checks that actually ran.\n  Repo rule IDs: supabase-data-api-grants, supabase-security-definer-functions\n  Sources: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically https://supabase.com/docs/guides/database/functions\n\nLIVE-CHECKS\n- Table and function grant metadata: Planned adapter: selected relation grants and function identity/EXECUTE/security-mode metadata. Exclude function bodies and customer data.\n  Applies: Supabase projects using the named feature.\n  Evidence needed: Future allowlisted catalog receipt; missing permissions must remain not_checked.\n  Live capability: supabase-catalog-grants (planned)\n  Sources: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically https://supabase.com/docs/guides/database/functions\n\nLimits:\n- This pack is knowledge, not a scan, live connection or approval to change a provider.\n- Catalog metadata cannot prove row isolation or application behavior. Test the feature in an authorized test environment.\n- Local guidance and repository checks remain free without an account. Future live steps need an account; their free monthly quota is undecided.\n- No feature-building advantage over plain Claude is claimed before P3 comparison."
+          },
+          {
+            "type": "text",
+            "text": "Next step for the user: [Check the migrations for RLS and grant gaps](https://viberaven.dev/supabase-rls-checker) before verifying access in the hosted project."
+          }
+        ]
+      }
+    }
+  ]
+}

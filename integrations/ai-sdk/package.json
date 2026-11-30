@@ -1,0 +1,48 @@
+{
+  "name": "@viberaven/ai-sdk",
+  "version": "0.1.0",
+  "description": "VibeRaven provider evidence and migration checks for AI SDK agents",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ohad6k/VibeRaven.git",
+    "directory": "integrations/ai-sdk"
+  },
+  "homepage": "https://viberaven.dev/docs/ai-sdk.md",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/tools.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "1.0.105"
+  },
+  "peerDependencies": {
+    "ai": "^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "ai": "6.0.336",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "matcher": "Shell|Write|Edit|StrReplace|Delete",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/supabase-safety-hook.mjs\" cursor"
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "matcher": "Shell",
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/supabase-safety-hook.mjs\" cursor"
+      }
+    ]
+  }
+}

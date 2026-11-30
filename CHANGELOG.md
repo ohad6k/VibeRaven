@@ -7,6 +7,109 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-11-29
+
+### Added
+
+- `check --fix` can write locally verified fixes for supported Supabase access rules. Use `check --replay --fix` for supported Stripe webhook handlers, or `--dry-run` to preview supported migration fixes. The report flags findings that still need an intent review.
+- `prove` checks cross-user access rules against a local database built from your migrations. Use `--claim` to check a specific access rule.
+- `check --db` can compare database schema, policy and grant metadata with your migrations using a read-only connection. It reads no application rows.
+- Expanded checks for Supabase Storage, database functions, Edge Functions and Auth settings, and for Stripe handlers that suppress retries or apply stale events.
+
+### Fixed
+
+- Required checks that could not finish return `incomplete` with a reason and exit code 2. After an interrupted report write, the next run recovers the report.
+- Reduced false alarms for webhook signature verification, environment settings and Supabase checks in repositories that do not use Supabase.
+- If npm rejects an ad hoc run in a pnpm-only repository with `EBADDEVENGINES`, run `npx -y viberaven@1.18.1 check /path/to/repo` from another directory.
+
+## [1.17.0] - 2026-11-28
+
+### Added
+
+- `check` tests whether a signed-in user can change fields your server should control, such as account roles, using a local database built from your migrations.
+- `check --replay` tests Stripe handlers with duplicate and out-of-order events in a local sandbox. Events that cannot reach a database write or side effect are marked unclear.
+
+### Changed
+
+- Improved scan speed on larger repositories.
+
+### Fixed
+
+- Recognizes webhook signature checks delegated to a local helper. Ignores attempted field changes that a database trigger undoes.
+
+## [1.16.0] - 2026-11-28
+
+### Added
+
+- Checks now follow billing state through Supabase Edge Functions and their helpers. They also flag duplicate notifications and payment writes that can fail because of a database trigger.
+
+## [1.15.0] - 2026-11-27
+
+### Added
+
+- Checks now flag payment webhook handlers that can apply the same event twice or let an older event overwrite newer billing state.
+
+## [1.14.1] - 2026-11-27
+
+### Security
+
+- Proof uploads restrict GitHub OIDC tokens and repository keys to VibeRaven and local test endpoints. The upload fields are documented.
+
+## [1.14.0] - 2026-11-25
+
+### Added
+
+- After a clean check or a verified fix, the CLI can offer to save the rule as a pull request check or an agent reminder for you to review.
+- AI SDK agents can call VibeRaven migration checks and look up provider guidance through the AI SDK integration.
+
+### Fixed
+
+- Supabase migration checks support `config.jsonc` in the CLI and hosted MCP, including when a TOML file also exists.
+
+## [1.13.0] - 2026-11-21
+
+### Added
+
+- Race tests cover more SQL inside functions and triggers. Automatic setup can use other schema files and generated types when migrations are incomplete, and reports which results rely on that reconstruction.
+- The migration-check workflow can run supported race tests without a hand-written spec and update a single pull request comment.
+
+### Fixed
+
+- A race test that runs out of time without a verdict exits with code 2.
+
+## [1.12.1] - 2026-11-20
+
+### Changed
+
+- Generated race checks stay local by default and print a summary for your pull request. Use `--proof` to upload a shareable record.
+
+### Fixed
+
+- If migrations are missing, the retry command preserves your spec, bootstrap file and migration path.
+
+## [1.12.0] - 2026-11-20
+
+### Added
+
+- `init --ci` sets up a pull request check for changed Supabase migrations. `race --load-only` checks whether migrations load in the local test database.
+- `race --real` can test supported webhook handlers with duplicate or out-of-order events and reports handlers it could not check.
+- Check, race, connect and init return structured results with a next step. Commands that need an app folder explain where to run when started from an empty folder.
+
+### Fixed
+
+- First-run and replay commands handle paths across Windows drives. Init preserves existing UTF-8 byte-order marks and line endings.
+
+## [1.11.0] - 2026-11-19
+
+### Added
+
+- Run deeper local race tests without signing in. Completed runs can optionally produce a shareable proof for a pull request. Broken runs stay local.
+- `connect` can link the current GitHub repository to your VibeRaven account after you approve it in a browser.
+
+### Fixed
+
+- Race setup can install its runtime when npm omits optional dependencies. Setup no longer requires a local CLI dependency to run the project handoff.
+
 ## [1.10.0] - 2026-11-16
 
 ### Added
@@ -151,7 +254,7 @@ Published to `next` and moved to `latest` on 2026-10-31, for all three packages.
 Published to `next` on 2026-10-29 and moved to `latest` on 2026-10-30, for all three packages.
 
 - `npx -y viberaven@1.10.0 init` installs the repository Skill for Codex at `.agents/skills/viberaven/SKILL.md` and for Claude Code at `.claude/skills/viberaven/SKILL.md`; `init --agents codex` installs the Codex one. A Skill someone else wrote at that path is left alone.
-- The experimental RLS test no longer passes blind UPDATE, DELETE or reassignment probes merely because a SELECT policy hides another user's row (private PR #162).
+- The experimental RLS test no longer passes blind UPDATE, DELETE or reassignment probes merely because a SELECT policy hides another user's row.
 - Local MCP prefers a matching installed CLI and reports execution failures separately from completed findings.
 - This export preparation restores the synthetic Resend provider-boundary example from public PR #53 and production-context sample from #54 with contributor credit, and adds a dry-run-first sync guard that preserves public files. The runnable candidate starter is held from the export until its published package, wrapper, workflows and README are reconciled.
 - No dependency upgrades, and no API deployment or migration is needed.

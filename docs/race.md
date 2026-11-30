@@ -4,22 +4,22 @@ VibeRaven gives AI-built apps production context and checks across Supabase, Ver
 
 ## Two users at once
 
-VibeRaven 1.10.0 runs two independent transaction backends in one local PostgreSQL WebAssembly engine. It reads your Supabase migrations, writes a supported candidate test, explores every bounded statement issue order and saves a failure you can replay. No Docker or external database server is needed.
+VibeRaven runs two independent transactions against a local PostgreSQL database. It reads your Supabase migrations, writes a supported candidate test, explores bounded statement orders and saves a failure you can replay. No Docker or external database server is needed.
 
-The free `npx -y viberaven@1.10.0 check` remains the existing repository checker. `race` is a separate command; it does not inspect a live Supabase project or certify an entire app.
+The free `npx -y viberaven@1.18.1 check` remains the existing repository checker. `race` is a separate command; it does not inspect a live Supabase project or certify an entire app.
 
 122 of 124 PostgreSQL isolation specs; hidden tests: 199/200 new orders and 1,500/1,500 real-app interleavings, with native PostgreSQL at 100% through the same judge; 80/80 exact replays; 0 leaks between sessions in 60 isolation cases. [Method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof).
 
 [Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp)
 
-1. `npx -y viberaven@1.10.0 check`: repository risks before launch.
-2. `npx -y viberaven@1.10.0 race`: two users at once, with the exact order.
+1. `npx -y viberaven@1.18.1 check`: repository risks before launch.
+2. `npx -y viberaven@1.18.1 race`: two users at once, with the exact order.
 3. Fix, run `race` again, and replay the order to confirm.
 
 ## Start in an empty folder
 
 ```sh
-npx -y viberaven@1.10.0 race --example
+npx -y viberaven@1.18.1 race --example
 ```
 
 Writes the bundled two-user test into `.viberaven/race-example`, runs its 60 orders,
@@ -32,16 +32,18 @@ edited example inputs are never overwritten. Node 24+ with JSPI is required.
 Use Node 24+. The CLI starts its JSPI process with the required flag itself.
 
 ```sh
-npx -y viberaven@1.10.0 race
-npx -y viberaven@1.10.0 race --spec viberaven.race.json
-npx -y viberaven@1.10.0 race --from .viberaven/race/report.json --replay 2
+npx -y viberaven@1.18.1 race
+npx -y viberaven@1.18.1 race --spec viberaven.race.json
+npx -y viberaven@1.18.1 race --from .viberaven/race/report.json --replay 2
 ```
 
-The runtime is the optional exact dependency `@viberaven/sessions@0.1.0`. If your package manager omitted it, install both packages locally with `npm install viberaven@1.10.0 @viberaven/sessions@0.1.0`, then run `npx --no-install viberaven@1.10.0 race`. A project-only engine install may be invisible to a cached npx CLI. Unsupported hosts receive a clear error. The engine also has a Chrome Worker JSPI entry; the CLI runs in Node.
+The CLI pins its `@viberaven/sessions` runtime. If your package manager omitted optional dependencies, install the CLI locally with `npm install --include=optional viberaven@1.18.1` and run `npx --no-install viberaven@1.18.1 race`. Unsupported hosts receive a clear error.
 
-Migrations are immediate `.sql` files in `supabase/migrations`, in lexical filename order, executed verbatim against a fresh pinned image. Use `--migrations dir` for another directory. Nothing is applied to a hosted database. `--bootstrap file.sql` supplies an explicit offline environment fixture before migrations. `--extensions pgcrypto,btree_gist` enables those packaged extensions; SQL must still create them. No general Supabase service emulation is implied.
+Race applies `supabase/migrations/*.sql` in lexical filename order. If there are no migrations, it applies `supabase/schemas/**/*.sql` in lexical path order. A configured `[db.migrations].schema_paths` list controls declarative replay order, with sorted matches per entry and duplicate paths applied once. `--migrations dir` selects another migration directory.
 
-The initial writer recognizes a narrow literal count-limit INSERT trigger with one grouping column and simple seedable columns. It writes synthetic rows and labels the business intent, privileged execution and seed reachability as assumptions. It refuses ambiguous rules, foreign-key seeds and unsupported types. A checked-in `viberaven.race.json` is used automatically; `--spec` supports other rules. This preview does not discover every app rule or invoke a hosted model.
+A `supabase/` directory or SQL references to `auth` or `storage` activate the offline database shim before project SQL. It supplies Supabase database roles, `auth.users`, JWT claim helpers, basic storage tables and path helpers, and `uuid-ossp` and `pgcrypto` in the `extensions` schema. `--bootstrap file.sql` supplies your own environment fixture in place of the shim. Use `--extensions` to make other bundled extensions available for `CREATE EXTENSION`. All SQL runs in the local test database.
+
+The initial writer recognizes a narrow literal count-limit INSERT trigger with one grouping column and simple seedable columns. It writes synthetic rows and labels the business intent, privileged execution and seed reachability as assumptions. It also recognizes an `auth.users` signup trigger that counts rows in the destination table and assigns an owner flag or role to the first row. It runs two synthetic signups at Read Committed and checks that at most one row gets that value. Other signup trigger shapes print a one-line spec to finish with your own invariant. A checked-in `viberaven.race.json` is used automatically; `--spec` supports other rules. This preview does not discover every app rule or invoke a hosted model.
 
 `--write-only` writes the spec after loading migrations, without exploring schedules. Review it before relying on its coverage. Generated and explicit specs are saved beside each report as `<name>.spec.json`.
 
@@ -63,7 +65,7 @@ The [capacity fixture](../examples/race-capacity/README.md) has a trigger that c
 
 ```sh
 cd examples/race-capacity
-npx -y viberaven@1.10.0 race
+npx -y viberaven@1.18.1 race
 ```
 
 Expected summary (timings vary):
@@ -79,7 +81,7 @@ First broken order 001101 (read committed); COMMIT A=true, B=true
 Replay the first failure with `--from .viberaven/race/report.json --replay 2`. Copy the sample's reviewed `fix.sql` to `supabase/migrations/002_lock_capacity.sql`, then run with the original saved spec and a separate output:
 
 ```sh
-npx -y viberaven@1.10.0 race --spec .viberaven/race/report.spec.json --out .viberaven/race/fixed.json
+npx -y viberaven@1.18.1 race --spec .viberaven/race/report.spec.json --out .viberaven/race/fixed.json
 ```
 
 Expected: 60 orders completed, zero broken, and actual engine waits. The shared guard row serializes the capacity check. Stale snapshots may produce serialization errors; those are retained in the records. No retries are added. Adapt the locking strategy to your app and review it before changing production SQL.
@@ -101,7 +103,7 @@ Expected: 60 orders completed, zero broken, and actual engine waits. The shared 
 }
 ```
 
-The invariant must initially return exactly one non-NULL boolean. Each request has one or more single SQL statements. The runner owns transaction control and session settings. Optional request `role` and `claims` issue `SET LOCAL ROLE` and local JWT-claim settings. Omitted roles run as postgres and bypass ordinary RLS. Roles, helpers, grants and policies must exist in migrations or the explicit bootstrap. This does not validate JWT signatures, HTTP authorization or PostgREST behavior.
+The invariant must initially return exactly one non-NULL boolean. Each request has one or more single SQL statements. The runner owns transaction control and session settings. Optional request `role` and `claims` issue `SET LOCAL ROLE` and local JWT-claim settings. Omitted roles run as postgres and bypass ordinary RLS. Roles, helpers, grants and policies come from the shim, project SQL or explicit bootstrap. This does not validate JWT signatures, HTTP authorization or PostgREST behavior.
 
 ## Method and output
 
@@ -113,7 +115,7 @@ Reports contain completion status, input and runner hashes, engine identities, c
 
 Exit 0: completed with no broken invariant, or `--write-only` wrote a spec without executing tests. Exit 1: completed with a broken invariant. Exit 2: invalid input, unsupported host or incomplete execution. Read `complete` and `status`; a zero count from an incomplete run is not a pass.
 
-Replay runs the identical prefix from order 0 through the selected zero-based index. It verifies migrations, spec, bootstrap, extensions, runner and runtime identities against `--from`, then compares the selected record with the original bytes. Replay cost grows with the index. Whole-report bytes and timings are excluded. Identical pinned inputs are required.
+Replay runs the identical prefix from order 0 through the selected zero-based index. It verifies project SQL, spec, bootstrap, shim, extensions, runner and runtime identities against `--from`, then compares the selected record with the original bytes. Replay cost grows with the index. Whole-report bytes and timings are excluded. Identical pinned inputs are required.
 
 ## Pinned engine and evidence
 
@@ -149,3 +151,10 @@ compatibility, whole-app safety or advantage over a plain coding agent is claime
 This is transactional row-workload testing. DDL in requests, persistent session/advisory locks, temporary tables in requests, large objects, materialized-view refreshes, external services and nontransactional side effects are outside reset/replay coverage. SQL functions can cause side effects: run only repository SQL you trust. It is not a security sandbox. No universal extension parity, production-server replacement or universal PostgreSQL equivalence is claimed. Cooperative interrupt coverage depends on rebuilt native code reaching PostgreSQL interrupt checkpoints.
 
 VibeRaven CLI/discovery components retain MIT. Sessions-owned additions use Apache-2.0; full PostgreSQL, PGlite and relevant third-party notices travel with the engine package. Each package includes THIRD_PARTY_NOTICES with its bundled-library licenses and attributions. A later runtime swap needs a complete portable slot with its manifest, `node scripts/swap-engine-runtime.mjs <dir>`, and fresh package verification. It copies validated bytes and never builds the engine.
+
+
+### Prepare evidence for a Proof Record offline
+
+A completed bounded run saves its spec, migration hashes and per-order outcomes. From the VibeRaven source checkout, prepare the upload body with `node scripts/prepare-certified-proof.mjs --from-race /path/to/project/.viberaven/race/report.json body.json`. Review the file before sharing it. It contains application SQL. Preparing it sends no requests.
+
+The server can replay up to eight distinct orders for supported public-table SQL. The record shows how many it checked. Custom trigger functions, including signup triggers, stay self-reported. The helper accepts one isolation level and the default database bootstrap. Deep runs and broken results stay local on this path.

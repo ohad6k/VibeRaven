@@ -39,10 +39,10 @@
     "healDir": ".viberaven/heal"
   },
   "commands": {
-    "verify": "npx -y viberaven@1.10.0 --verify",
-    "strict": "npx -y viberaven@1.10.0 --strict",
-    "next": "npx -y viberaven@1.10.0 next --json",
-    "promptFirstGap": "npx -y viberaven@1.10.0 prompt --gap rls_disabled"
+    "verify": "npx -y viberaven@1.18.1 --verify",
+    "strict": "npx -y viberaven@1.18.1 --strict",
+    "next": "npx -y viberaven@1.18.1 next --json",
+    "promptFirstGap": "npx -y viberaven@1.18.1 prompt --gap rls_disabled"
   },
   "redaction": {
     "applied": false,

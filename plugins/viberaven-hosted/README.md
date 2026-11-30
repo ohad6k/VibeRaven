@@ -4,7 +4,7 @@ VibeRaven gives AI-built apps production context and checks across Supabase, Ver
 
 ## Two users at once
 
-`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@1.10.0 race --example` (Node 24+ with JSPI).
+`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@1.18.1 race --example` (Node 24+ with JSPI).
 
 ```text
 At most 2 bookings per event: 60 orders, 24 broken, 0 waiting; 1.495s total
@@ -14,8 +14,8 @@ Replay record is byte-identical, including PostgreSQL protocol bytes.
 
 Recorded synthetic example; elapsed time varies. Engine proof: 122 of 124 PostgreSQL isolation specs; hidden tests 199/200 new orders and 1,500/1,500 real-app interleavings, with native PostgreSQL at 100% through the same judge; 80/80 exact replays; 0 leaks between sessions in 60 isolation cases. [Method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof).
 
-1. `npx -y viberaven@1.10.0 check`: repository risks before launch.
-2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@1.10.0 race`: two users at once, with the exact order.
+1. `npx -y viberaven@1.18.1 check`: repository risks before launch.
+2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@1.18.1 race`: two users at once, with the exact order.
 3. Fix, run `race` again, and replay the reported order to confirm.
 
 [Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp). Hosted MCP gives SQL/error guidance; race runs locally.
@@ -38,11 +38,23 @@ Example task: "Review the Supabase migrations in this public GitHub repository, 
 
 ## Connection and data
 
-The MCP URL is `https://viberaven.dev/mcp`. This plugin starts no local MCP process and has no hooks. The hosted service discovers its tools at connection time; its inventory can change independently of this package. Queries and supplied input are sent to VibeRaven. Never send credentials or `.env` contents. See the [privacy policy](https://viberaven.dev/privacy).
+The MCP URL is `https://viberaven.dev/mcp`. The plugin uses a hosted MCP connection. Its advisory hooks run locally without telemetry. The hosted service discovers its tools at connection time; its inventory can change independently of this package. Queries and supplied input are sent to VibeRaven. Never send credentials or `.env` contents. See the [privacy policy](https://viberaven.dev/privacy).
 
 Hosted migration review is static, bounded by file and byte limits. It cannot see private repositories, dashboard-only configuration or a live database, and does not execute SQL. No findings means only that the available rules found none in the inspected input. Keep the resolved commit and coverage limits with the result. A clear static check does not establish production security.
 
-The supplied skill also describes an optional local check, `npx -y viberaven@1.10.0 check`, when shell access is available and execution is authorized. That separate command downloads an npm package if needed, reads the local project and writes `.viberaven/` reports. Installing this plugin does not run it. Free review and guidance do not require sign-in; optional account or paid workflows remain separate.
+The supplied skill also describes an optional local check, `npx -y viberaven@1.18.1 check`, when shell access is available and execution is authorized. That separate command downloads an npm package if needed, reads the local project and writes `.viberaven/` reports. Installing this plugin does not run it. Free review and guidance do not require sign-in; optional account or paid workflows remain separate.
+
+## Claude Code, Cursor and Codex routing
+
+The Supabase migration safety skill covers five conditions: Supabase/PostgREST
+42501, edits in `supabase/migrations/*.sql`, edits to RLS policy SQL,
+`supabase db push`, and `vercel deploy` with Supabase env names. The hook
+recognizes command env names, inherited env names and names in `.env.example`.
+It emits a short advisory without executing a command or transmitting input.
+Claude Code and the root Codex plugin inject context from prompt and tool events.
+Review and trust the hook in Codex when prompted. Cursor uses its skill and rule
+for prompt/file selection and supported post-tool context for shell and edit
+events. These hooks are advisory. Confirm the target before issuing a push or deploy.
 
 ## Cursor and verification
 

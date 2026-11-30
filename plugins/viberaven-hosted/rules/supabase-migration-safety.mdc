@@ -1,0 +1,9 @@
+---
+description: Route Supabase 42501, RLS policy edits, supabase db push, and Vercel deploys with Supabase env to migration and permission guidance.
+globs: "supabase/migrations/*.sql,supabase/**/policies/*.sql"
+alwaysApply: false
+---
+
+For Supabase migration, policy, or deploy permission work, load the
+`supabase-migration-safety` skill. Scope checks to the affected role, target and operation.
+Keep private migration text local and redact credentials and project identifiers.

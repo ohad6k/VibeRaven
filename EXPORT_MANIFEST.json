@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-16T21:14:43.870Z",
+  "exportedAt": "2026-11-30T16:21:06.066Z",
   "sourceRepo": "ohad6k/viberaven-dev",
   "targetRepo": "ohad6k/VibeRaven",
   "held": [
@@ -9,6 +9,82 @@
     }
   ],
   "files": [
+    [
+      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/hooks.json",
+      "plugins/viberaven-hosted/hooks/hooks.json"
+    ],
+    [
+      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/cursor.json",
+      "plugins/viberaven-hosted/hooks/cursor.json"
+    ],
+    [
+      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/supabase-safety-hook.mjs",
+      "plugins/viberaven-hosted/hooks/supabase-safety-hook.mjs"
+    ],
+    [
+      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/supabase-safety.mjs",
+      "plugins/viberaven-hosted/hooks/supabase-safety.mjs"
+    ],
+    [
+      "export/public-discovery-staging/plugins/viberaven-hosted/rules/supabase-migration-safety.mdc",
+      "plugins/viberaven-hosted/rules/supabase-migration-safety.mdc"
+    ],
+    [
+      "export/public-discovery-staging/hooks/viberaven-supabase-safety.json",
+      "hooks/viberaven-supabase-safety.json"
+    ],
+    [
+      "agent-skills/supabase-migration-safety/SKILL.md",
+      "plugins/viberaven-hosted/skills/supabase-migration-safety/SKILL.md"
+    ],
+    [
+      "packages/ai-sdk/.gitignore",
+      "integrations/ai-sdk/.gitignore"
+    ],
+    [
+      "packages/ai-sdk/LICENSE",
+      "integrations/ai-sdk/LICENSE"
+    ],
+    [
+      "packages/ai-sdk/README.md",
+      "integrations/ai-sdk/README.md"
+    ],
+    [
+      "packages/ai-sdk/package-lock.json",
+      "integrations/ai-sdk/package-lock.json"
+    ],
+    [
+      "packages/ai-sdk/package.json",
+      "integrations/ai-sdk/package.json"
+    ],
+    [
+      "packages/ai-sdk/tsconfig.json",
+      "integrations/ai-sdk/tsconfig.json"
+    ],
+    [
+      "packages/ai-sdk/src/index.ts",
+      "integrations/ai-sdk/src/index.ts"
+    ],
+    [
+      "packages/ai-sdk/src/tools.ts",
+      "integrations/ai-sdk/src/tools.ts"
+    ],
+    [
+      "packages/ai-sdk/src/assumption.ts",
+      "integrations/ai-sdk/src/assumption.ts"
+    ],
+    [
+      "packages/ai-sdk/src/catalog.ts",
+      "integrations/ai-sdk/src/catalog.ts"
+    ],
+    [
+      "packages/ai-sdk/test/fixtures/hosted-mcp.json",
+      "integrations/ai-sdk/test/fixtures/hosted-mcp.json"
+    ],
+    [
+      "packages/ai-sdk/test/tools.test.mjs",
+      "integrations/ai-sdk/test/tools.test.mjs"
+    ],
     [
       "export/public-discovery-staging/plugins/viberaven-hosted/.claude-plugin/plugin.json",
       "plugins/viberaven-hosted/.claude-plugin/plugin.json"
@@ -246,6 +322,14 @@
       "assets/studio-transition.gif"
     ],
     [
+      "docs/public-repo/assets/readme-banner.jpg",
+      "assets/readme-banner.jpg"
+    ],
+    [
+      "docs/public-repo/assets/race-result.png",
+      "assets/race-result.png"
+    ],
+    [
       "landing/public/llms.txt",
       "llms.txt"
     ],
@@ -268,10 +352,6 @@
     [
       "docs/github-repo-metadata.md",
       "docs/github-repo-metadata.md"
-    ],
-    [
-      "docs/GITHUB-SETTINGS.md",
-      "GITHUB-SETTINGS.md"
     ],
     [
       "docs/badge-snippet.md",

@@ -4,7 +4,7 @@ Rules inspect local repository evidence. A finding must explain the supported pa
 
 ## RULE01: OpenAI browser credential wiring
 
-Canonical finding: `openai_key_in_browser`. Audit group: `openai-browser-credential-boundary`. Added to the local, unpublished `1.7.0` candidate; this is not a claim about the published `1.6.12` package.
+Canonical finding: `openai_key_in_browser`. Audit group: `openai-browser-credential-boundary`.
 
 The rule uses the nearest recognized framework and the existing browser/server classifier. Supported evidence:
 
@@ -24,7 +24,7 @@ Use a temporary Vite fixture with `package.json` containing `{"dependencies":{"v
 const key = import.meta.env.VITE_OPENAI_API_KEY;
 ```
 
-Run the locally built CLI from the fixture directory: `node /absolute/path/to/packages/cli/dist/cli.js check --json`. Expect `openai_key_in_browser`, critical severity, and `src/client.ts:1`; unrelated fixture findings may also appear. Keep the tested version and command output with the test receipt.
+Run `npx -y viberaven@1.18.1 check --json` from the fixture directory. Expect `openai_key_in_browser`, critical severity, and `src/client.ts:1`; unrelated fixture findings may also appear. Keep the tested version and command output with the test receipt.
 
 For a negative fixture, remove the public read and keep application key access in a server-only file such as `server/chat.ts` using `process.env.OPENAI_API_KEY`. Run the same candidate again: this rule should disappear. An authenticated server endpoint is the intended application repair; the static fixture does not verify endpoint auth or a real provider call. Never put a working key in fixtures.
 
@@ -36,14 +36,4 @@ For a negative fixture, remove the public read and keep application key access i
 4. Test the actual collection → audit → station path, locations, redaction, and disappearance after a fixture repair. Check JSON, rendered output and copy prompts. Preserve S2 comparison/report behavior when a scan is incomplete.
 5. Run focused tests plus CLI typecheck/build. Include false-positive risks and unsupported patterns in the review packet. A maintainer must review the evidence, severity, negative fixtures and user-facing wording before merge; adding a rule does not authorize publishing a release.
 
-For this rule, the focused regression commands are:
-
-```sh
-npm --prefix packages/cli test -- openaiBrowserKey.test.ts audit.test.ts supabaseRls.test.ts localStation.test.ts checkChange.test.ts githubCi.test.ts githubPublisher.test.ts
-npm --prefix packages/cli run typecheck
-npm --prefix packages/cli run build
-```
-
-Implementation: `packages/cli/src/checks/openaiBrowserKey.ts`; fixtures and integration checks: `packages/cli/tests/openaiBrowserKey.test.ts`.
-
-Official guidance reviewed for the S5 scope on 2026-10-26: [OpenAI key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), [OpenAI Node SDK browser support](https://github.com/openai/openai-node#requirements), [Next.js public env bundling](https://nextjs.org/docs/app/guides/environment-variables), and [Vite env exposure](https://vite.dev/guide/env-and-mode). Framework fixtures declare Next 15, Vite 7, Expo 54 and react-scripts 5 for classifier tests; they do not execute those frameworks or prove version-wide compatibility.
+Official guidance reviewed on 2026-10-26 includes [OpenAI key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), [OpenAI Node SDK browser support](https://github.com/openai/openai-node#requirements), [Next.js public env bundling](https://nextjs.org/docs/app/guides/environment-variables), and [Vite env exposure](https://vite.dev/guide/env-and-mode). The fixtures cover source patterns for Next 15, Vite 7, Expo 54 and react-scripts 5.
