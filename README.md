@@ -9,12 +9,12 @@ VibeRaven checks your repository for Supabase access and Stripe webhook problems
 Run the synthetic booking example in an empty folder with Node 24 or later:
 
 ```sh
-npx -y viberaven@1.18.1 race --example
+npx -y viberaven@1.19.0 race --example
 ```
 
 The unguarded example oversold the last seat in **24 of 60 tested statement orders** and exits with code 1. The [booking fixture](https://github.com/ohad6k/VibeRaven/tree/de6208df5a777358251fa87e7457ad5989c33922/examples/race-capacity) shows the guard-row fix and how to rerun the assertion.
 
-<p align="center"><img src="./assets/race-result.png" alt="npx -y viberaven@1.18.1 race --example: two users book the last seat at once. The broken statement order replays exactly." width="100%" /></p>
+<p align="center"><img src="./assets/race-result.png" alt="npx -y viberaven@1.19.0 race --example: two users book the last seat at once. The broken statement order replays exactly." width="100%" /></p>
 
 [Use with Claude Code, Codex or Cursor](#use-with-claude-code-codex-or-cursor) · [Check your Supabase migrations](#in-your-repo) · [Connect an MCP client](https://viberaven.dev/connect/mcp)
 
@@ -35,8 +35,8 @@ The unguarded example oversold the last seat in **24 of 60 tested statement orde
 ## In your repo
 
 ```sh
-npx -y viberaven@1.18.1 check   # what is risky before launch
-npx -y viberaven@1.18.1 race    # what breaks when two users act at once
+npx -y viberaven@1.19.0 check   # what is risky before launch
+npx -y viberaven@1.19.0 race    # what breaks when two users act at once
 ```
 
 1. `check` reviews Supabase migrations, application code and configuration. Findings include the file and line when available. Use `check --replay` to test supported Stripe handlers locally with repeated or out-of-order events.
@@ -45,9 +45,9 @@ npx -y viberaven@1.18.1 race    # what breaks when two users act at once
 
 `race` needs Node 24+ (the CLI enables JSPI). `check` runs on Node 20+.
 
-**Current release** · [VibeRaven 1.18.1 on npm](https://www.npmjs.com/package/viberaven/v/1.18.1) · [Changelog](./CHANGELOG.md) · [GitHub Releases](https://github.com/ohad6k/VibeRaven/releases)
+**Current release** · [VibeRaven 1.19.0 on npm](https://www.npmjs.com/package/viberaven/v/1.19.0) · [Changelog](./CHANGELOG.md) · [GitHub Releases](https://github.com/ohad6k/VibeRaven/releases)
 
-Version 1.18.1 adds locally verified fixes for supported Supabase access rules, read-only schema comparison, and more checks for Stripe and Supabase. A required check that cannot finish reports `incomplete` with exit code 2.
+Version 1.19.0 adds `check --race`: it runs two requests against a local PostgreSQL database and reports a race only if the failing order reproduces twice, with a replay command. It covers Prisma, Drizzle, pg, postgres.js and supabase-js, including Edge Functions and SQL functions called through RPC. `viberaven init` now adds the check to `AGENTS.md` so coding agents run it before launch.
 
 ## Proof
 
@@ -76,19 +76,19 @@ From the root of your app, run the row for your agent to add project instruction
 
 | Agent | Setup |
 | --- | --- |
-| Claude Code | `npx -y viberaven@1.18.1 init --agents claude` |
-| Codex | `npx -y viberaven@1.18.1 init --agents codex` |
-| Cursor | `npx -y viberaven@1.18.1 init --agents cursor` |
+| Claude Code | `npx -y viberaven@1.19.0 init --agents claude` |
+| Codex | `npx -y viberaven@1.19.0 init --agents codex` |
+| Cursor | `npx -y viberaven@1.19.0 init --agents cursor` |
 
 Then ask: “Review my Supabase migration files for missing RLS and Data API grants. Show the relevant file and line, and tell me what I should verify against my deployed project.”
 
-For ChatGPT, Claude or another remote MCP client, add `https://viberaven.dev/mcp`. The hosted server can review supplied migration SQL or migrations in a supported public GitHub repo. Local MCP tools are available via `npx -y @viberaven/mcp@1.18.1`. See the [agent hub](./AGENTS-HUB.md) for setup and scope.
+For ChatGPT, Claude or another remote MCP client, add `https://viberaven.dev/mcp`. The hosted server can review supplied migration SQL or migrations in a supported public GitHub repo. Local MCP tools are available via `npx -y @viberaven/mcp@1.19.0`. See the [agent hub](./AGENTS-HUB.md) for setup and scope.
 
 Building an agent that answers provider errors? The [AI SDK provider-context example](./examples/ai-sdk-provider-context/) adds `search_guides` and `recent_provider_changes` from the hosted MCP endpoint.
 
 ## Local Studio
 
-`npx -y viberaven@1.18.1` opens the local Studio: chat with your coding agent, the provider board, versions and diffs, and a **Race test** tab that runs `race` and replays a broken order.
+`npx -y viberaven@1.19.0` opens the local Studio: chat with your coding agent, the provider board, versions and diffs, and a **Race test** tab that runs `race` and replays a broken order.
 
 ![VibeRaven local Studio](https://raw.githubusercontent.com/ohad6k/VibeRaven/main/assets/studio-3d.png)
 

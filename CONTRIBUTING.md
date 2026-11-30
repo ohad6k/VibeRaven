@@ -33,7 +33,7 @@ node agent-skills/scripts/verify-skill.mjs
 For agent setup guidance, use a disposable app folder and preview before writing:
 
 ```sh
-npx -y viberaven@1.18.1 init --agents all --dry-run
+npx -y viberaven@1.19.0 init --agents all --dry-run
 ```
 
 For race examples, follow [the capacity fixture](./examples/race-capacity/). Node 24+ with JSPI is required; `check` and Studio support Node 20+. The 1.10.0 commands require the candidate to be installed or available in your registry.

@@ -58,7 +58,7 @@ always `false`. Review the raw `guides` and `changes` before drawing a
 conclusion about the assumption.
 
 Tool inputs go to `https://viberaven.dev/mcp`. Supply redacted errors and
-only authorized public or synthetic SQL. The local `npx -y viberaven@1.18.1 check`
+only authorized public or synthetic SQL. The local `npx -y viberaven@1.19.0 check`
 keeps migration files on the workstation. A two-request check exercises its
 specified invariant in a disposable database. Live project behavior requires
 its own evidence. [Privacy policy](https://viberaven.dev/privacy)

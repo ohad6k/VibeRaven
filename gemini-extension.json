@@ -1,6 +1,6 @@
 {
   "name": "viberaven",
-  "version": "1.18.1",
+  "version": "1.19.0",
   "description": "Production context and checks for AI-built apps across their providers. Local race tests two users at once on real PostgreSQL and replays exactly what broke.",
   "contextFileName": "AGENTS.md",
   "mcpServers": {

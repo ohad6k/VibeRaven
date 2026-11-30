@@ -7,6 +7,22 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-11-30
+
+### Added
+
+- Run `npx -y viberaven check --race` before shipping code that enforces a quota, invitation cap, or similar limit. It runs two requests against a local PostgreSQL database and reports a race only if the failing order reproduces twice. The result includes a replay command.
+- Race checks can run supported Prisma, Drizzle, pg, postgres.js, and supabase-js code, including Supabase Edge Functions and SQL functions called through RPC. If a candidate cannot run, the result gives the reason. Follow the CLI's install prompt to add the optional local engine packages.
+- Pass `--scene <file>` to give the race check test data and tell it which app code to call. VibeRaven still runs both requests and checks the outcome. See the [scene contract](https://unpkg.com/@viberaven/cli@1.19.0/race-explore/SCENE.md) shipped with the CLI.
+- `viberaven init` adds instructions in `AGENTS.md` to run the check before launch or after a migration and read the task list. Use `init --dry-run` to preview the changes. A local text-mode `check` suggests `init` when it cannot find VibeRaven instructions.
+- `viberaven check --source-only --json` scans repository files without starting a database or running app code. Add `--format sarif` instead of `--json` for SARIF 2.1.0 output.
+
+### Fixed
+
+- Race checks use the latest migration definition of each PostgreSQL function signature, so a definition replaced by a later migration stays out of the results.
+- If a report write is interrupted, the next `check` recovers it. `report` and `--condense` return exit code 2 with a reason while a write is incomplete.
+- On Windows, path-based checks recognize nested files, and a temporary folder already removed by another process no longer breaks report writing.
+
 ## [1.18.1] - 2026-11-29
 
 ### Added
