@@ -4,7 +4,7 @@ VibeRaven gives AI-built apps production context and checks across Supabase, Ver
 
 ## Two users at once
 
-`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@1.19.0 race --example` (Node 24+ with JSPI).
+`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@1.20.0 race --example` (Node 24+ with JSPI).
 
 ```text
 At most 2 bookings per event: 60 orders, 24 broken, 0 waiting; 1.495s total
@@ -14,8 +14,8 @@ Replay record is byte-identical, including PostgreSQL protocol bytes.
 
 Recorded synthetic example; elapsed time varies. Engine proof: 122 of 124 PostgreSQL isolation specs; hidden tests 199/200 new orders and 1,500/1,500 real-app interleavings, with native PostgreSQL at 100% through the same judge; 80/80 exact replays; 0 leaks between sessions in 60 isolation cases. [Method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof).
 
-1. `npx -y viberaven@1.19.0 check`: repository risks before launch.
-2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@1.19.0 race`: two users at once, with the exact order.
+1. `npx -y viberaven@1.20.0 check`: repository risks before launch.
+2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@1.20.0 race`: two users at once, with the exact order.
 3. Fix, run `race` again, and replay the reported order to confirm.
 
 [Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp). Hosted MCP gives SQL/error guidance; race runs locally.
@@ -42,7 +42,7 @@ The MCP URL is `https://viberaven.dev/mcp`. The plugin uses a hosted MCP connect
 
 Hosted migration review is static, bounded by file and byte limits. It cannot see private repositories, dashboard-only configuration or a live database, and does not execute SQL. No findings means only that the available rules found none in the inspected input. Keep the resolved commit and coverage limits with the result. A clear static check does not establish production security.
 
-The supplied skill also describes an optional local check, `npx -y viberaven@1.19.0 check`, when shell access is available and execution is authorized. That separate command downloads an npm package if needed, reads the local project and writes `.viberaven/` reports. Installing this plugin does not run it. Free review and guidance do not require sign-in; optional account or paid workflows remain separate.
+The supplied skill also describes an optional local check, `npx -y viberaven@1.20.0 check`, when shell access is available and execution is authorized. That separate command downloads an npm package if needed, reads the local project and writes `.viberaven/` reports. Installing this plugin does not run it. Free review and guidance do not require sign-in; optional account or paid workflows remain separate.
 
 ## Claude Code, Cursor and Codex routing
 

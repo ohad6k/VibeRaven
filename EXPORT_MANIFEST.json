@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-30T16:21:06.066Z",
+  "exportedAt": "2026-12-01T14:20:15.598Z",
   "sourceRepo": "ohad6k/viberaven-dev",
   "targetRepo": "ohad6k/VibeRaven",
   "held": [
@@ -9,6 +9,22 @@
     }
   ],
   "files": [
+    [
+      "docs/public-repo/mcp-registry/viberaven-guides/server.json",
+      "mcp-registry/viberaven-guides/server.json"
+    ],
+    [
+      "docs/public-repo/mcp-registry/viberaven/server.json",
+      "mcp-registry/viberaven/server.json"
+    ],
+    [
+      "docs/public-repo/assets/readme-banner.jpg",
+      "assets/readme-banner.jpg"
+    ],
+    [
+      "docs/public-repo/assets/race-result.png",
+      "assets/race-result.png"
+    ],
     [
       "export/public-discovery-staging/plugins/viberaven-hosted/hooks/hooks.json",
       "plugins/viberaven-hosted/hooks/hooks.json"
@@ -322,14 +338,6 @@
       "assets/studio-transition.gif"
     ],
     [
-      "docs/public-repo/assets/readme-banner.jpg",
-      "assets/readme-banner.jpg"
-    ],
-    [
-      "docs/public-repo/assets/race-result.png",
-      "assets/race-result.png"
-    ],
-    [
       "landing/public/llms.txt",
       "llms.txt"
     ],
@@ -416,6 +424,10 @@
     [
       "export/public-discovery-staging/commands/viberaven-help.toml",
       "commands/viberaven-help.toml"
+    ],
+    [
+      "export/public-discovery-staging/commands/viberaven-check.toml",
+      "commands/viberaven-check.toml"
     ],
     [
       "export/public-discovery-staging/commands/viberaven-work.toml",

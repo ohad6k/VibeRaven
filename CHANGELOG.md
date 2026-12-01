@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-01
+
+### Added
+
+- Run `viberaven init --github` to set up VibeRaven PR Check and add guidance to `AGENTS.md`. The GitHub workflow checks the exact commit at the head of each pull request by reading its source files.
+- Run `viberaven check --scene <file.scene.mjs> [path]` to test a route, job, or webhook with two or three actors and a local PostgreSQL database. `exactly_once` checks that an effect happens once, `no_lost_write` checks that acknowledged writes are kept, and `latest_wins` checks that an older event cannot overwrite a newer result. A failure must replay twice. If VibeRaven cannot reach a verdict, it explains why. See the scene guide in `race-explore/SCENE2.md`.
+
+### Changed
+
+- Source checks produce fewer false alarms for debug routes, Supabase access and storage rules, and Stripe webhooks. They use evidence from imports, access checks, and what the code reads or writes.
+
 ## [1.19.0] - 2026-11-30
 
 ### Added

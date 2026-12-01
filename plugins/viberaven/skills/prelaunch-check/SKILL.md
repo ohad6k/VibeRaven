@@ -7,8 +7,8 @@ description: Use when the user has an AI-built app that deploys on Vercel and us
 
 VibeRaven gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, locally, before launch and after a change.
 
-1. Run `npx -y viberaven@1.19.0 check` for repository risks.
-2. Test two users at once on real PostgreSQL: `npx -y viberaven@1.19.0 race` (Node 24+). Start with `npx -y viberaven@1.19.0 race --example`.
+1. Run `npx -y viberaven@1.20.0 check` for repository risks.
+2. Test two users at once on real PostgreSQL: `npx -y viberaven@1.20.0 race` (Node 24+). Start with `npx -y viberaven@1.20.0 race --example`.
 3. Fix, rerun and replay the reported order. [Engine](https://viberaven.dev/engine).
 
 Use viberaven_race only when the local MCP server lists it; otherwise use the CLI.
@@ -28,9 +28,9 @@ This is advice, not a gate. The user decides when to ship.
 
 ## How to run it
 
-1. Call the `viberaven_check_readiness` tool. Without MCP, run `npx -y viberaven@1.19.0 check` in the project root.
+1. Call the `viberaven_check_readiness` tool. Without MCP, run `npx -y viberaven@1.20.0 check` in the project root.
 2. Read `.viberaven/agent-tasklist.md` first, then `.viberaven/gate-result.json`.
-3. For Vercel and Supabase evidence, call `viberaven_audit`, or run `npx -y viberaven@1.19.0 audit --vercel-supabase`.
+3. For Vercel and Supabase evidence, call `viberaven_audit`, or run `npx -y viberaven@1.20.0 audit --vercel-supabase`.
 4. Fix the cause of a gap, then call `viberaven_verify` once per batch of fixes, not after every edit.
 
 ## What to tell the user

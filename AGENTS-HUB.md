@@ -4,7 +4,7 @@ VibeRaven gives AI-built apps production context and checks across Supabase, Ver
 
 ## Two users at once
 
-`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@1.19.0 race --example` (Node 24+ with JSPI).
+`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@1.20.0 race --example` (Node 24+ with JSPI).
 
 ```text
 At most 2 bookings per event: 60 orders, 24 broken, 0 waiting; 1.495s total
@@ -14,8 +14,8 @@ Replay record is byte-identical, including PostgreSQL protocol bytes.
 
 Recorded synthetic example; elapsed time varies. Engine proof: 122 of 124 PostgreSQL isolation specs; hidden tests 199/200 new orders and 1,500/1,500 real-app interleavings, with native PostgreSQL at 100% through the same judge; 80/80 exact replays; 0 leaks between sessions in 60 isolation cases. [Method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof).
 
-1. `npx -y viberaven@1.19.0 check`: repository risks before launch.
-2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@1.19.0 race`: two users at once, with the exact order.
+1. `npx -y viberaven@1.20.0 check`: repository risks before launch.
+2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@1.20.0 race`: two users at once, with the exact order.
 3. Fix, run `race` again, and replay the reported order to confirm.
 
 [Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp). Hosted MCP gives SQL/error guidance; race runs locally.
@@ -28,21 +28,21 @@ Release 1.10.0 candidate agent hub, prepared locally for publication. Native cli
 Run in the target repository with Node **20+**:
 
 ```sh
-npx -y viberaven@1.19.0 check
+npx -y viberaven@1.20.0 check
 ```
 
 For supported rule writers, preview before writing:
 
 ```sh
-npx -y viberaven@1.19.0 init --agents all --dry-run
-npx -y viberaven@1.19.0 init --agents all
+npx -y viberaven@1.20.0 init --agents all --dry-run
+npx -y viberaven@1.20.0 init --agents all
 ```
 
 `init` writes guidance files. `all` means the clients supported by this CLI's writers; it does not promise a native adapter for every agent below. `check` reads repository evidence and needs no account. These command forms use the locally prepared **1.10.0** candidate. The npm registry's current release may differ until publication. Setup writers are verified in disposable local fixtures; this does not establish a fresh native-client or marketplace install.
 
 ## Agent matrix
 
-**CLI fallback** below always means the exact command `npx -y viberaven@1.19.0 check`, run in the agent's repository terminal if it provides one. This is the release command, not a claim of native integration. **Local MCP command** always means `npx -y @viberaven/mcp@1.19.0`, configured as a stdio server in the client. Do not launch it as a one-shot checker.
+**CLI fallback** below always means the exact command `npx -y viberaven@1.20.0 check`, run in the agent's repository terminal if it provides one. This is the release command, not a claim of native integration. **Local MCP command** always means `npx -y @viberaven/mcp@1.20.0`, configured as a stdio server in the client. Do not launch it as a one-shot checker.
 
 Client-specific commands from the research are candidates unless current public package metadata also confirms them. No client is marked fresh-install tested here. Marketplace acceptance is unverified throughout.
 
@@ -79,7 +79,7 @@ Use the client's own schema. The common server entry is:
 ```json
 {
   "command": "npx",
-  "args": ["-y", "@viberaven/mcp@1.19.0"]
+  "args": ["-y", "@viberaven/mcp@1.20.0"]
 }
 ```
 
@@ -90,7 +90,7 @@ Claude Desktop and clients using an `mcpServers` object wrap it as:
   "mcpServers": {
     "viberaven": {
       "command": "npx",
-      "args": ["-y", "@viberaven/mcp@1.19.0"]
+      "args": ["-y", "@viberaven/mcp@1.20.0"]
     }
   }
 }
