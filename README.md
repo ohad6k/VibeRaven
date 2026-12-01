@@ -118,7 +118,7 @@ CLI and MCP: MIT. `@viberaven/sessions`: Apache-2.0, with PostgreSQL and third-p
 ## Gemini CLI
 
 ```sh
-gemini extensions install https://github.com/ohad6k/VibeRaven --ref gemini-v1.20.2
+gemini extensions install https://github.com/ohad6k/VibeRaven --ref v1.20.2
 ```
 
 Run `/viberaven-check` in your repo to review a migration change with the pinned local CLI. For a public GitHub repo URL, use the hosted VibeRaven MCP check from the same command.
