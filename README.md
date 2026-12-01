@@ -6,6 +6,8 @@
 
 VibeRaven checks your repository for Supabase access and Stripe webhook problems before you ship. It can also replay duplicate webhook events or test what happens when two users book the last seat at the same time.
 
+Start with the repository check: `npx -y viberaven check`.
+
 Run the synthetic booking example in an empty folder with Node 24 or later:
 
 ```sh
