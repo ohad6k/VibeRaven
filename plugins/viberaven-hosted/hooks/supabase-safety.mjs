@@ -1,4 +1,4 @@
-export const hint = 'Review Supabase migration and permission safety. For a redacted provider error use VibeRaven search_guides or provider_playbook when available. For approved public or synthetic migration SQL use check_supabase_migrations, or use the local npx -y viberaven@1.20.1 check for private files. Check the actual role, least-privilege grants, RLS and the target environment. Cite evidence and keep live status unverified until an authorized request is run.';
+export const hint = 'Review Supabase migration and permission safety. For a redacted provider error use VibeRaven search_guides or provider_playbook when available. For approved public or synthetic migration SQL use check_supabase_migrations, or use the local npx -y viberaven@1.20.2 check for private files. Check the actual role, least-privilege grants, RLS and the target environment. Cite evidence and keep live status unverified until an authorized request is run.';
 
 const migration = /(?:^|\/)supabase\/migrations\/[^/]+\.sql$/i;
 const policy = /\b(?:(?:create|alter|drop)\s+policy|(?:enable|disable|force|no\s+force)\s+row\s+level\s+security)\b/i;

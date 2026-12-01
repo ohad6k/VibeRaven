@@ -21,7 +21,7 @@ curl -sL "https://registry.modelcontextprotocol.io/v0.1/servers?search=viberaven
 - **Name:** `io.github.ohad6k/viberaven`
 - **Description:** Local app readiness checks, provider context, and release verification for AI coding agents.
 - **Package:** `@viberaven/mcp`
-- **Run:** `npx -y @viberaven/mcp@1.20.1`
+- **Run:** `npx -y @viberaven/mcp@1.20.2`
 
 It reads the repository and writes results to `.viberaven/`. It does not query the live database. The results are advice, not a gate: the user decides when to ship.
 
@@ -31,7 +31,7 @@ It reads the repository and writes results to `.viberaven/`. It does not query t
 {
   "viberaven": {
     "command": "npx",
-    "args": ["-y", "@viberaven/mcp@1.20.1"]
+    "args": ["-y", "@viberaven/mcp@1.20.2"]
   }
 }
 ```

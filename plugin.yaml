@@ -1,5 +1,5 @@
 name: viberaven
-version: 1.20.1
+version: 1.20.2
 description: "Production context and checks for AI-built apps across their providers, with local two-user PostgreSQL race tests and exact replay."
 author: VibeRaven
 provides_commands:
