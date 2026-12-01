@@ -11,7 +11,7 @@ Start with the repository check: `npx -y viberaven check`.
 Run the synthetic booking example in an empty folder with Node 24 or later:
 
 ```sh
-npx -y viberaven@1.20.0 race --example
+npx -y viberaven@1.20.1 race --example
 ```
 
 The unguarded example oversold the last seat in **24 of 60 tested statement orders** and exits with code 1. The [booking fixture](https://github.com/ohad6k/VibeRaven/tree/de6208df5a777358251fa87e7457ad5989c33922/examples/race-capacity) shows the guard-row fix and how to rerun the assertion.
@@ -37,8 +37,8 @@ The unguarded example oversold the last seat in **24 of 60 tested statement orde
 ## In your repo
 
 ```sh
-npx -y viberaven@1.20.0 check   # what is risky before launch
-npx -y viberaven@1.20.0 race    # what breaks when two users act at once
+npx -y viberaven@1.20.1 check   # what is risky before launch
+npx -y viberaven@1.20.1 race    # what breaks when two users act at once
 ```
 
 1. `check` reviews Supabase migrations, application code and configuration. Findings include the file and line when available. Use `check --replay` to test supported Stripe handlers locally with repeated or out-of-order events.
@@ -47,9 +47,9 @@ npx -y viberaven@1.20.0 race    # what breaks when two users act at once
 
 `race` needs Node 24+ (the CLI enables JSPI). `check` runs on Node 20+.
 
-**Current release** · [VibeRaven 1.20.0 on npm](https://www.npmjs.com/package/viberaven/v/1.20.0) · [Changelog](./CHANGELOG.md) · [GitHub Releases](https://github.com/ohad6k/VibeRaven/releases)
+**Current release** · [VibeRaven 1.20.1 on npm](https://www.npmjs.com/package/viberaven/v/1.20.1) · [Changelog](./CHANGELOG.md) · [GitHub Releases](https://github.com/ohad6k/VibeRaven/releases)
 
-Version 1.20.0 adds GitHub PR Check setup with `init --github`, more precise source findings, and `check --scene` for supported local scenarios. Use the pinned commands in this README to run this version.
+Version 1.20.1 sets up the local race engine automatically on a cold install when a race check needs it.
 
 ## Proof
 
@@ -78,19 +78,19 @@ From the root of your app, run the row for your agent to add project instruction
 
 | Agent | Setup |
 | --- | --- |
-| Claude Code | `npx -y viberaven@1.20.0 init --agents claude` |
-| Codex | `npx -y viberaven@1.20.0 init --agents codex` |
-| Cursor | `npx -y viberaven@1.20.0 init --agents cursor` |
+| Claude Code | `npx -y viberaven@1.20.1 init --agents claude` |
+| Codex | `npx -y viberaven@1.20.1 init --agents codex` |
+| Cursor | `npx -y viberaven@1.20.1 init --agents cursor` |
 
 Then ask: “Review my Supabase migration files for missing RLS and Data API grants. Show the relevant file and line, and tell me what I should verify against my deployed project.”
 
-For ChatGPT, Claude or another remote MCP client, add `https://viberaven.dev/mcp`. The hosted server can review supplied migration SQL or migrations in a supported public GitHub repo. Local MCP tools are available via `npx -y @viberaven/mcp@1.20.0`. See the [agent hub](./AGENTS-HUB.md) for setup and scope.
+For ChatGPT, Claude or another remote MCP client, add `https://viberaven.dev/mcp`. The hosted server can review supplied migration SQL or migrations in a supported public GitHub repo. Local MCP tools are available via `npx -y @viberaven/mcp@1.20.1`. See the [agent hub](./AGENTS-HUB.md) for setup and scope.
 
 Building an agent that answers provider errors? The [AI SDK provider-context example](./examples/ai-sdk-provider-context/) adds `search_guides` and `recent_provider_changes` from the hosted MCP endpoint.
 
 ## Local Studio
 
-`npx -y viberaven@1.20.0` opens the local Studio: chat with your coding agent, the provider board, versions and diffs, and a **Race test** tab that runs `race` and replays a broken order.
+`npx -y viberaven@1.20.1` opens the local Studio: chat with your coding agent, the provider board, versions and diffs, and a **Race test** tab that runs `race` and replays a broken order.
 
 ![VibeRaven local Studio](https://raw.githubusercontent.com/ohad6k/VibeRaven/main/assets/studio-3d.png)
 
@@ -118,7 +118,7 @@ CLI and MCP: MIT. `@viberaven/sessions`: Apache-2.0, with PostgreSQL and third-p
 ## Gemini CLI
 
 ```sh
-gemini extensions install https://github.com/ohad6k/VibeRaven --ref gemini-v1.20.0
+gemini extensions install https://github.com/ohad6k/VibeRaven --ref v1.20.1
 ```
 
 Run `/viberaven-check` in your repo to review a migration change with the pinned local CLI. For a public GitHub repo URL, use the hosted VibeRaven MCP check from the same command.

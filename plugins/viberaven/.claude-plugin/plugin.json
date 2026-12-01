@@ -1,7 +1,7 @@
 {
   "name": "viberaven",
   "displayName": "VibeRaven",
-  "version": "1.20.0",
+  "version": "1.20.1",
   "description": "Production context and checks for AI-built apps across their providers. Local race tests two users at once on real PostgreSQL and replays exactly what broke.",
   "author": {
     "name": "Ohad Krispin",
@@ -27,7 +27,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@viberaven/mcp@1.20.0"
+        "@viberaven/mcp@1.20.1"
       ]
     }
   }

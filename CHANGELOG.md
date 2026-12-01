@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-01
+
+### Fixed
+
+- A cold install sets up the local race engine automatically when a race candidate needs it. The CLI reports setup progress and records setup time in JSON output.
+
 ## [1.20.0] - 2026-12-01
 
 ### Added

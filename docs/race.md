@@ -6,20 +6,20 @@ VibeRaven gives AI-built apps production context and checks across Supabase, Ver
 
 VibeRaven runs two independent transactions against a local PostgreSQL database. It reads your Supabase migrations, writes a supported candidate test, explores bounded statement orders and saves a failure you can replay. No Docker or external database server is needed.
 
-The free `npx -y viberaven@1.20.0 check` remains the existing repository checker. `race` is a separate command; it does not inspect a live Supabase project or certify an entire app.
+The free `npx -y viberaven@1.20.1 check` remains the existing repository checker. `race` is a separate command; it does not inspect a live Supabase project or certify an entire app.
 
 122 of 124 PostgreSQL isolation specs; hidden tests: 199/200 new orders and 1,500/1,500 real-app interleavings, with native PostgreSQL at 100% through the same judge; 80/80 exact replays; 0 leaks between sessions in 60 isolation cases. [Method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof).
 
 [Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp)
 
-1. `npx -y viberaven@1.20.0 check`: repository risks before launch.
-2. `npx -y viberaven@1.20.0 race`: two users at once, with the exact order.
+1. `npx -y viberaven@1.20.1 check`: repository risks before launch.
+2. `npx -y viberaven@1.20.1 race`: two users at once, with the exact order.
 3. Fix, run `race` again, and replay the order to confirm.
 
 ## Start in an empty folder
 
 ```sh
-npx -y viberaven@1.20.0 race --example
+npx -y viberaven@1.20.1 race --example
 ```
 
 Writes the bundled two-user test into `.viberaven/race-example`, runs its 60 orders,
@@ -32,12 +32,12 @@ edited example inputs are never overwritten. Node 24+ with JSPI is required.
 Use Node 24+. The CLI starts its JSPI process with the required flag itself.
 
 ```sh
-npx -y viberaven@1.20.0 race
-npx -y viberaven@1.20.0 race --spec viberaven.race.json
-npx -y viberaven@1.20.0 race --from .viberaven/race/report.json --replay 2
+npx -y viberaven@1.20.1 race
+npx -y viberaven@1.20.1 race --spec viberaven.race.json
+npx -y viberaven@1.20.1 race --from .viberaven/race/report.json --replay 2
 ```
 
-The CLI pins its `@viberaven/sessions` runtime. If your package manager omitted optional dependencies, install the CLI locally with `npm install --include=optional viberaven@1.20.0` and run `npx --no-install viberaven@1.20.0 race`. Unsupported hosts receive a clear error.
+The CLI pins its `@viberaven/sessions` runtime. If your package manager omitted optional dependencies, install the CLI locally with `npm install --include=optional viberaven@1.20.1` and run `npx --no-install viberaven@1.20.1 race`. Unsupported hosts receive a clear error.
 
 Race applies `supabase/migrations/*.sql` in lexical filename order. If there are no migrations, it applies `supabase/schemas/**/*.sql` in lexical path order. A configured `[db.migrations].schema_paths` list controls declarative replay order, with sorted matches per entry and duplicate paths applied once. `--migrations dir` selects another migration directory.
 
@@ -65,7 +65,7 @@ The [capacity fixture](../examples/race-capacity/README.md) has a trigger that c
 
 ```sh
 cd examples/race-capacity
-npx -y viberaven@1.20.0 race
+npx -y viberaven@1.20.1 race
 ```
 
 Expected summary (timings vary):
@@ -81,7 +81,7 @@ First broken order 001101 (read committed); COMMIT A=true, B=true
 Replay the first failure with `--from .viberaven/race/report.json --replay 2`. Copy the sample's reviewed `fix.sql` to `supabase/migrations/002_lock_capacity.sql`, then run with the original saved spec and a separate output:
 
 ```sh
-npx -y viberaven@1.20.0 race --spec .viberaven/race/report.spec.json --out .viberaven/race/fixed.json
+npx -y viberaven@1.20.1 race --spec .viberaven/race/report.spec.json --out .viberaven/race/fixed.json
 ```
 
 Expected: 60 orders completed, zero broken, and actual engine waits. The shared guard row serializes the capacity check. Stale snapshots may produce serialization errors; those are retained in the records. No retries are added. Adapt the locking strategy to your app and review it before changing production SQL.

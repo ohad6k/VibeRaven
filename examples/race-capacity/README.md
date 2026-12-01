@@ -7,8 +7,8 @@ Requires Node 24+ with JSPI and the 1.10.0 release. The CLI enables the JSPI fla
 From this example folder:
 
 ```sh
-npx -y viberaven@1.20.0 race
-npx -y viberaven@1.20.0 race --from .viberaven/race/report.json --replay 2
+npx -y viberaven@1.20.1 race
+npx -y viberaven@1.20.1 race --from .viberaven/race/report.json --replay 2
 ```
 
 The first command deliberately fails: 60 orders complete and 24 break the invariant. Read `.viberaven/race/report.spec.json` and the report before reviewing the fix. The replay checks the selected failure record, not the timing or whole report bytes.
@@ -16,7 +16,7 @@ The first command deliberately fails: 60 orders complete and 24 break the invari
 Review `fix.sql`. It adds a shared guard row so concurrent capacity checks serialize. Copy it into `supabase/migrations/002_lock_capacity.sql`, then rerun the same generated spec:
 
 ```sh
-npx -y viberaven@1.20.0 race --spec .viberaven/race/report.spec.json --out .viberaven/race/fixed.json
+npx -y viberaven@1.20.1 race --spec .viberaven/race/report.spec.json --out .viberaven/race/fixed.json
 ```
 
 Expected: 60 orders complete, zero broken, with real waits in 36 orders. See [expected-output.txt](./expected-output.txt). Timings vary. To restore the deliberately broken fixture, remove only the migration you copied.
