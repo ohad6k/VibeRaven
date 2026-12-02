@@ -8,6 +8,20 @@ VibeRaven checks your repository for Supabase access and Stripe webhook problems
 
 Start with the repository check: `npx -y viberaven check`.
 
+| Where you work | How to run it |
+| --- | --- |
+| GitHub pull requests | Install the [VibeRaven PR Check](https://github.com/apps/viberaven-pr-check) app. Each PR gets a check run, and findings arrive as one comment with file and line. Free on public repositories. |
+| Terminal or coding agent | `npx -y viberaven@1.20.2 check` |
+| Browser or phone | Sign in at [viberaven.dev/app](https://viberaven.dev/app), connect a public GitHub repo and press **Check now**. Nothing to install. |
+| ChatGPT, Claude or another MCP client | Add `https://viberaven.dev/mcp` |
+
+## Fixes merged upstream
+
+Bugs VibeRaven reproduced in open-source apps, fixed and merged by the maintainers:
+
+- [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8): two first checkouts at once could lose a Stripe customer mapping. Merged December 1, 2026.
+- [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452): a late Stripe `subscription.updated` event could reactivate a cancelled plan. Without the fix 10 of 20 event orders broke, with it 0 of 20. Merged November 25, 2026.
+
 Run the synthetic booking example in an empty folder with Node 24 or later:
 
 ```sh
@@ -42,8 +56,9 @@ npx -y viberaven@1.20.2 race    # what breaks when two users act at once
 ```
 
 1. `check` reviews Supabase migrations, application code and configuration. Findings include the file and line when available. Use `check --replay` to test supported Stripe handlers locally with repeated or out-of-order events.
-2. `race` runs the rule in your `viberaven.race.json`: setup, two requests and the SQL that must stay true. [Spec template](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#explicit-spec).
-3. Fix, run `race` again, and replay the reported order. Exit 0: no order broke. Exit 1: broken. Exit 2: incomplete.
+2. `check --scene <file.scene.mjs>` runs a route, job or webhook with two or three actors on a local PostgreSQL. It checks that an effect happens once (`exactly_once`), that acknowledged writes are kept (`no_lost_write`), and that an older event cannot overwrite a newer one (`latest_wins`). A failure must replay twice before it is reported.
+3. `race` runs the rule in your `viberaven.race.json`: setup, two requests and the SQL that must stay true. [Spec template](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#explicit-spec).
+4. Fix, run `race` again, and replay the reported order. Exit 0: no order broke. Exit 1: broken. Exit 2: incomplete.
 
 `race` needs Node 24+ (the CLI enables JSPI). `check` runs on Node 20+.
 
