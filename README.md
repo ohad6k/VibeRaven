@@ -4,9 +4,13 @@
 
 # VibeRaven
 
-VibeRaven checks your repository for Supabase access and Stripe webhook problems before you ship. It can also replay duplicate webhook events or test what happens when two users book the last seat at the same time.
+**Two users, same moment, real PostgreSQL.** VibeRaven loads your Supabase migrations into a real PostgreSQL that runs inside the Node process, opens two sessions with real locks, and tries the statement orders a normal test never hits: the last seat sold twice, a late Stripe webhook that turns a cancelled plan back on, a write lost under load. When an order breaks, it replays byte for byte, so the same order proves the fix.
 
-Start with the repository check: `npx -y viberaven check`.
+It also reads your repo for missing RLS, Data API grants and Stripe webhook problems, from the terminal or on every pull request.
+
+- **No Docker, no database server.** PostgreSQL 18.6 in WebAssembly, several sessions in one process ([`@viberaven/sessions`](https://www.npmjs.com/package/@viberaven/sessions)).
+- **Not a flaky test.** Statement orders are enumerated within a bound. A failure comes back as a replayable trace, and a scene finding counts only after it fails twice.
+- **Evidence, not guesses.** Findings point to the file and line when available, and anything the engine could not settle is reported as incomplete, never as a pass.
 
 | Where you work | How to run it |
 | --- | --- |
