@@ -13,6 +13,7 @@
         "architecture-context",
         "architecture-plan",
         "production-context",
+        "prove-fix",
         "what-broke",
         "go-live"
       ]

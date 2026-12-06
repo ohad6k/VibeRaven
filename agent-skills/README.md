@@ -12,6 +12,7 @@ npx -y skills@1.7.0 add ohad6k/VibeRaven --skill architecture-plan
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill what-broke
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill production-context
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill go-live
+npx -y skills@1.7.0 add ohad6k/VibeRaven --skill prove-fix
 ```
 
 ## The skills
@@ -25,6 +26,8 @@ npx -y skills@1.7.0 add ohad6k/VibeRaven --skill go-live
 **`architecture-plan`** — the plan gate. Turns answered product questions plus repo evidence into a file-based workstream architecture plan before implementation.
 
 **`what-broke`** — version context. Stops agents from patching blind when a working app regressed. Builds release context from git tags, diffs, and changelogs, then connects the change to provider reality (database, storage, deployment, runtime).
+
+**`prove-fix`**: prove a bug, verify the fix. Traces the handler's own SQL with `file:line`, runs `npx -y viberaven@1.20.2 race` offline on the repo's migrations, and returns PROVEN (k/n), HOLDS (0/n) or INCONCLUSIVE with the missing piece named. Verifies a proposed fix in an isolated copy and applies it only after the user says yes. First bug family: a late, older Stripe, Polar or Lemon Squeezy webhook event overwriting a newer subscription status.
 
 **`production-context`** — production memory. Keeps a compact `.viberaven/production-context.md` of boundaries, incidents, migrations, and fragile paths so the next agent action starts from what is dangerous, not just what exists.
 

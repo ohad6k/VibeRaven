@@ -1,0 +1,8 @@
+interface:
+  display_name: "Prove a bug, verify the fix"
+  short_description: "Prove or rule out a webhook event-order bug with race"
+  brand_color: "#5b8def"
+  default_prompt: "Use $prove-fix to check whether a late, older webhook event can overwrite a newer subscription status, and verify any fix before applying it."
+
+policy:
+  allow_implicit_invocation: true
