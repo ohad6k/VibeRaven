@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-01T18:10:07.419Z",
+  "exportedAt": "2026-12-08T16:57:36.218Z",
   "sourceRepo": "ohad6k/viberaven-dev",
   "targetRepo": "ohad6k/VibeRaven",
   "held": [
@@ -270,6 +270,10 @@
       "docs/race.md"
     ],
     [
+      "packages/pg/README.md",
+      "docs/pg.md"
+    ],
+    [
       "docs/public-repo/AGENTS-HUB.md",
       "AGENTS-HUB.md"
     ],
@@ -292,6 +296,26 @@
     [
       "docs/public-repo/assets/favicon-192.png",
       "assets/favicon-192.png"
+    ],
+    [
+      "docs/public-repo/assets/hero-dark.svg",
+      "assets/hero-dark.svg"
+    ],
+    [
+      "docs/public-repo/assets/hero-light.svg",
+      "assets/hero-light.svg"
+    ],
+    [
+      "docs/public-repo/assets/strength-pg.svg",
+      "assets/strength-pg.svg"
+    ],
+    [
+      "docs/public-repo/assets/strength-race.svg",
+      "assets/strength-race.svg"
+    ],
+    [
+      "docs/public-repo/assets/strength-verify.svg",
+      "assets/strength-verify.svg"
     ],
     [
       "docs/public-repo/assets/cards-binder.png",

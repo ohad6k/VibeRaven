@@ -6,13 +6,13 @@
                        "url":  "https://github.com/ohad6k/VibeRaven",
                        "source":  "github"
                    },
-    "version":  "1.20.2",
+    "version":  "1.21.0",
     "websiteUrl":  "https://viberaven.dev",
     "packages":  [
                      {
                          "registryType":  "npm",
                          "identifier":  "@viberaven/mcp",
-                         "version":  "1.20.2",
+                         "version":  "1.21.0",
                          "transport":  {
                                            "type":  "stdio"
                                        }

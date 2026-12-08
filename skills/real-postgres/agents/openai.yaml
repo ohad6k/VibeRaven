@@ -1,0 +1,8 @@
+interface:
+  display_name: "Real Postgres"
+  short_description: "Run tests on real Postgres without Docker"
+  brand_color: "#5b8def"
+  default_prompt: "Use $real-postgres to run this project's tests against real PostgreSQL without Docker."
+
+policy:
+  allow_implicit_invocation: true

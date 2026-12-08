@@ -1,7 +1,7 @@
 description = "Check a Supabase migration change"
 prompt = """
 Check a migration change with VibeRaven. Treat any command arguments as user input: {{args}}
-When the project is available in this workspace, run exactly `npx -y viberaven@1.20.2 check --source-only --json` from its root. Report the verdict, the affected files and lines when available, and one next step. This is a source inspection.
+When the project is available in this workspace, run exactly `npx -y viberaven@1.21.0 check --source-only --json` from its root. Report the verdict, the affected files and lines when available, and one next step. This is a source inspection.
 When the user supplies only a public GitHub repository URL, use the hosted VibeRaven MCP tool check_github_repo with the URL and any explicitly supplied ref. Report the resolved commit and checked files, or explain that coverage is incomplete.
 If neither is available, ask for a project or a public repository URL. Never pass credentials or private files to the hosted tool.
 """

@@ -10,6 +10,7 @@
         "vercel-supabase-launch-check",
         "supabase-rls-check",
         "viberaven",
+        "real-postgres",
         "architecture-context",
         "architecture-plan",
         "production-context",

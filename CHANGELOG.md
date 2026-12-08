@@ -7,6 +7,32 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-07
+
+### Added
+
+- `viberaven verify` (Preview) records and replays a local app workflow and reports the first response or database change. When a response, a database state or a step is missing, verify reports INCOMPLETE (exit 3), never the same result.
+- `snapshot`, `fork` and `restore` stage disposable local PostgreSQL state for verification. Verify can run against a fork and report the restore result.
+- Studio shows the latest local verify receipt and diff under More → Verify.
+- `viberaven pg` starts real PostgreSQL 18 for tests and coding agents without Docker: `npx -y viberaven pg -- npm test`. Each connection gets its own backend in one WebAssembly process, so pools, row locks, deadlocks and `SERIALIZABLE` behave as on a server. It listens on 127.0.0.1 on a free port, keeps data in memory and stops with the command. Also published alone as `@viberaven/pg` 0.1.0. The agent rules, the `viberaven` skill and a new `real-postgres` skill tell agents when to use it.
+
+### Changed
+
+- Local checks and Studio run locally by default. Outbound requests require an explicit grant. Studio uses system fonts.
+- `connect --yes` grants the account connection request. `VIBERAVEN_CONNECT_WATCH=1` allows automatic migration re-checks on a paired runner.
+- `VIBERAVEN_RACE_INSTALL_NODE=1` allows npm setup for Node. `VIBERAVEN_RACE_INSTALL_TOOLS=1` allows npm setup for race tools.
+- `VIBERAVEN_PROOF_UPLOAD=1` or `--proof --yes` grants public proof upload. Generated agent rules use local race runs by default.
+- MCP npm validation requires `allowNetwork: true`. MCP account checks saved sign-in state locally and uses `refresh: true` for a live lookup.
+- Local MCP requires the matching installed CLI. The package pins it exactly.
+- Starting a live check saves its scope locally. The live read requires approval.
+- `init` creates or updates `CLAUDE.md` with an `@AGENTS.md` import. `doctor --agents` recognizes the import.
+
+### Fixed
+
+- Race resets user schemas such as `pgboss` and `pgmq` between orders.
+- `race --real` explains when Docker cannot start.
+- On Windows, `check` retries for about two seconds when another process briefly holds `.viberaven/source-check.json` open, instead of failing with EPERM.
+
 ## [1.20.2] - 2026-12-01
 
 ### Fixed
