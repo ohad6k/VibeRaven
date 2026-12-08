@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-08T16:57:36.218Z",
+  "exportedAt": "2026-12-08T21:41:39.421Z",
   "sourceRepo": "ohad6k/viberaven-dev",
   "targetRepo": "ohad6k/VibeRaven",
   "held": [
@@ -52,6 +52,10 @@
     [
       "agent-skills/supabase-migration-safety/SKILL.md",
       "plugins/viberaven-hosted/skills/supabase-migration-safety/SKILL.md"
+    ],
+    [
+      "agent-skills/supabase-migration-safety/SKILL.md",
+      "skills/supabase-migration-safety/SKILL.md"
     ],
     [
       "packages/ai-sdk/.gitignore",

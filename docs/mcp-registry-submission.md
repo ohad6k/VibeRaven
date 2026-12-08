@@ -1,12 +1,12 @@
 # VibeRaven in the MCP Registry
 
-This is the local MCP Registry configuration for the 1.10.0 release. No 1.10.0 registry submission is claimed.
+This is the MCP Registry configuration for the current release. A registry submission is not claimed until the endpoint below lists it.
 
 The release configuration below targets the current package version. Verify the registry publication with the search endpoint before claiming it is live:
 
 - **Registry name:** `io.github.ohad6k/viberaven`
-- **Target registry version:** `1.10.0`
-- **npm package:** `@viberaven/mcp` version `1.10.0`
+- **Target registry version:** the `version` in `mcp-registry/viberaven/server.json`
+- **npm package:** `@viberaven/mcp` at that same version
 
 Use the stable API's latest-version endpoint, with the slash in the server name
 URL-encoded. The search endpoint is another way to inspect the listing:

@@ -1,4 +1,4 @@
-THIRD-PARTY NOTICES — mcp 1.10.0
+THIRD-PARTY NOTICES — mcp 1.21.0
 
 VibeRaven-owned code is licensed under MIT; see LICENSE.
 Only generated esbuild helpers are bundled third-party code. @modelcontextprotocol/sdk

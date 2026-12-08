@@ -126,6 +126,6 @@ Do not treat this local report as authoritative CI or feed it into the trusted G
 
 Next skill: `architecture-context` when feature work is vague and product questions are missing; `architecture-plan` once those questions are answered; `what-broke` when a working app regressed; `production-context` to record durable risk in `.viberaven/production-context.md`; `go-live` when the user wants the app pushed to GitHub and live on Vercel.
 
-## Two-user SQL tests (1.10.0 preview)
+## Two-user SQL tests (preview)
 
 For concurrent-session behavior, run `npx -y viberaven@1.21.0 race` with Node 24+ in the repository. It writes a candidate spec for supported literal count-limit triggers or reads `--spec file.json`, explores bounded orders on real PostgreSQL backends and reports a replay command. Review generated assumptions and role/claims first. An incomplete result is not a pass; omitted roles run as postgres. Keep `npx -y viberaven@1.21.0 check` for the existing free repository check. Neither command proves a whole production app safe. [Method and limits](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md).

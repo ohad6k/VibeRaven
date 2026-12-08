@@ -1,4 +1,4 @@
-THIRD-PARTY NOTICES — cli 1.10.0
+THIRD-PARTY NOTICES — cli 1.21.0
 
 VibeRaven-owned code is licensed under MIT; see LICENSE.
 The CLI bundles prompt/color libraries and generated esbuild runtime helpers.

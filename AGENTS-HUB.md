@@ -21,7 +21,7 @@ Recorded synthetic example; elapsed time varies. Engine proof: 122 of 124 Postgr
 [Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp). Hosted MCP gives SQL/error guidance; race runs locally.
 
 
-Release 1.10.0 candidate agent hub, prepared locally for publication. Native client routes below retain their stated verification limits. No marketplace submission or acceptance is implied. The terminal fallback remains available.
+Agent hub. Native client routes below retain their stated verification limits. No marketplace submission or acceptance is implied. The terminal fallback remains available.
 
 ## Start with the free check
 
@@ -38,7 +38,7 @@ npx -y viberaven@1.21.0 init --agents all --dry-run
 npx -y viberaven@1.21.0 init --agents all
 ```
 
-`init` writes guidance files. `all` means the clients supported by this CLI's writers; it does not promise a native adapter for every agent below. `check` reads repository evidence and needs no account. These command forms use the locally prepared **1.10.0** candidate. The npm registry's current release may differ until publication. Setup writers are verified in disposable local fixtures; this does not establish a fresh native-client or marketplace install.
+`init` writes guidance files. `all` means the clients supported by this CLI's writers; it does not promise a native adapter for every agent below. `check` reads repository evidence and needs no account. Setup writers are verified in disposable local fixtures; this does not establish a fresh native-client or marketplace install.
 
 ## Agent matrix
 

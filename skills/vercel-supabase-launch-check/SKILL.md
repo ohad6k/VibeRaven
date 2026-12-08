@@ -5,7 +5,7 @@ description: Use when an AI-built app on Vercel and Supabase (Lovable, Bolt, v0,
 
 # Vercel + Supabase launch check
 
-Commands pin the prepared CLI 1.10.0. Historical verification: checked against published CLI 1.7.8 on 2026-11-03 using disposable synthetic fixtures and dry-run previews; the 1.8.0 `check` and its live-check offer were re-run on a fixture on 2026-11-09. This verifies repository behavior, not a live provider.
+Commands pin the current CLI release. Historical verification: checked against published CLI 1.7.8 on 2026-11-03 using disposable synthetic fixtures and dry-run previews; the 1.8.0 `check` and its live-check offer were re-run on a fixture on 2026-11-09. This verifies repository behavior, not a live provider.
 
 A first pass over the repository before real users arrive. VibeRaven reads the project files on this machine (migrations, client code, env files, webhook routes) and lists launch gaps, each with the file that caused it and a fix. It is advice, not a gate: the user decides when to ship.
 

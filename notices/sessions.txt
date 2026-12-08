@@ -1,4 +1,4 @@
-THIRD-PARTY NOTICES — @viberaven/sessions 0.1.0
+THIRD-PARTY NOTICES — @viberaven/sessions 0.3.14
 
 VibeRaven additions: Copyright 2026 VibeRaven contributors, Apache-2.0.
 This file retains full license texts and notices for the bundled engine and

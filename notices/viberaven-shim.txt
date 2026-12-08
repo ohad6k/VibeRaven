@@ -1,4 +1,4 @@
-THIRD-PARTY NOTICES — viberaven-shim 1.10.0
+THIRD-PARTY NOTICES — viberaven-shim 1.21.0
 
 VibeRaven-owned code is licensed under MIT; see LICENSE.
 No third-party library implementation is bundled in this command wrapper.

@@ -1,6 +1,6 @@
 ---
 name: prove-fix
-description: Use when the user suspects a bug in how their app writes to its Postgres or Supabase database and wants it proved or ruled out before patching, or wants a fix verified before it lands. First supported bug family - payment webhook event order (Stripe, Polar, Lemon Squeezy) where a late, older event overwrites a newer status such as "canceled". Runs `npx -y viberaven@1.20.2 race` locally, offline, on the repo's own migrations and handler SQL. Not for apps without SQL migrations, SQLite/MySQL, or bugs that live outside the database.
+description: Use when the user suspects a bug in how their app writes to its Postgres or Supabase database and wants it proved or ruled out before patching, or wants a fix verified before it lands. First supported bug family - payment webhook event order (Stripe, Polar, Lemon Squeezy) where a late, older event overwrites a newer status such as "canceled". Runs `npx -y viberaven@1.21.0 race` locally, offline, on the repo's own migrations and handler SQL. Not for apps without SQL migrations, SQLite/MySQL, or bugs that live outside the database.
 ---
 
 # Prove a bug, verify the fix
@@ -21,7 +21,7 @@ Every result also carries one label:
 
 ## What runs, and on which engine
 
-- The only tool is `npx -y viberaven@1.20.2 race`. It loads the repo's migrations into a disposable local database, runs two requests in every bounded order of their statements, and checks an invariant after each order. Offline, no Docker, no account, nothing uploaded (never pass `--proof`).
+- The only tool is `npx -y viberaven@1.21.0 race`. It loads the repo's migrations into a disposable local database, runs two requests in every bounded order of their statements, and checks an invariant after each order. Offline, no Docker, no account, nothing uploaded (never pass `--proof`).
 - The engine is **PostgreSQL 18.6 compiled to WebAssembly (PGlite 0.5.16)**, several sessions in one in-process instance. It is not a native PostgreSQL server. `report.json` shows it under `version`.
 - Consequence for verdicts:
   - **Delivery-order results** (one request finished before the other started) are plain sequential SQL. They are valid on this engine.
@@ -32,7 +32,7 @@ Every result also carries one label:
 
 Tell the user this before the first run:
 
-1. Commands: only `npx -y viberaven@1.20.2 race ...`. Suggest the allow rule `Bash(npx -y viberaven@1.20.2 race:*)` so it does not prompt each time. No `npm install`, no Docker, no network beyond fetching the `viberaven` package.
+1. Commands: only `npx -y viberaven@1.21.0 race ...`. Suggest the allow rule `Bash(npx -y viberaven@1.21.0 race:*)` so it does not prompt each time. No `npm install`, no Docker, no network beyond fetching the `viberaven` package.
 2. Files written without asking: only under `.viberaven/` (race reports and this skill's working folder `.viberaven/prove/`). Suggest adding `.viberaven/` to `.gitignore` if it is not there.
 3. Files changed only after an explicit yes: the fix (one new migration and the handler lines). Until then the fix exists only as a proposed patch in `.viberaven/prove/fix/`.
 
@@ -46,7 +46,7 @@ Never use `race --real` (needs Docker and pre-pulled images), `--proof` (uploads
 2. **Pre-flight.** Run every pre-flight check below. Any failure ends in INCONCLUSIVE with the reason.
 3. **Trace.** Copy the write statements from the handler into SQL, one request per event. Write `.viberaven/prove/trace.md`: one row per spec statement with its source `file:line`, the original code line, and the SQL. Harness statements (seed rows, the event log table) are marked `harness`.
 4. **Spec.** Write `.viberaven/prove/before.spec.json` (format below).
-5. **Run.** `npx -y viberaven@1.20.2 race . --spec .viberaven/prove/before.spec.json --out .viberaven/prove/before.report.json` (add `--migrations <dir>` only when pre-flight said so). Run it from the project root as one plain command: no `cd ... &&`, no pipes, no `cp`, so the user's allow rule matches and nothing else needs approval. Keep the full output.
+5. **Run.** `npx -y viberaven@1.21.0 race . --spec .viberaven/prove/before.spec.json --out .viberaven/prove/before.report.json` (add `--migrations <dir>` only when pre-flight said so). Run it from the project root as one plain command: no `cd ... &&`, no pipes, no `cp`, so the user's allow rule matches and nothing else needs approval. Keep the full output.
 6. **Classify** the output with the verdict rules below.
 7. **Fix (only after PROVEN).** Write the patch, verify it in an isolated copy, show both outputs, and ask before applying. See "Fix workflow".
 
@@ -54,7 +54,6 @@ Never use `race --real` (needs Docker and pre-pulled images), `--proof` (uploads
 
 - **Migrations exist.** SQL migrations under `supabase/migrations/`, `migrations/`, `db/migrations/` or similar. Prisma `schema.prisma` without `migration.sql` files, Drizzle without generated SQL, SQLite or MySQL: INCONCLUSIVE ("no PostgreSQL migrations to load").
 - **Status table found.** The table the handler writes the subscription or plan state to is created in those migrations. If not: INCONCLUSIVE ("cannot find the status table in migrations").
-- **Schema names starting with `pg`.** Search migrations for `create schema` names that start with `pg` followed by any character (for example `pgboss`, `pgmq`). viberaven 1.20.2 does not reset such schemas between orders, so a stale row from one order can leak into the next and fake a break. If the rule's tables or anything they touch live in such a schema: INCONCLUSIVE ("schema `<name>` is not reset between orders in viberaven 1.20.2"). The only allowed workaround is a scoped copy (below) that renames the schema consistently in every copied statement and in the spec, recorded in `trace.md`.
 - **Migrations load.** First run with the repo's own folder. If `race` reports `INCOMPLETE ... could not load` (common with Supabase baseline dumps that enable `pgsodium`, `pgjwt`, `vector`, `pg_graphql`, and with repos whose migration file names are not in dependency order), build a scoped copy:
   1. Create `.viberaven/prove/migrations/0001_scope.sql`.
   2. Copy verbatim, in migration order, every statement that creates or alters the status table, its types and enums, its constraints and indexes, and every function, trigger and policy that reads or writes it. Search all migrations for the table name to find them. Tables it references by foreign key: copy those too (Supabase's `auth.users` is already provided).
@@ -74,7 +73,7 @@ Name the requests so the late delivery is the first order explored: request 1 (`
 
 `k/n` is how many explored orders ended with the older write last. The proof is the single delivery order shown; k is not a probability.
 
-### Spec format (viberaven 1.20.2)
+### Spec format
 
 ```json
 {
@@ -128,7 +127,7 @@ Equal timestamps (same second) pass the guard; say so in the report.
 1. Write the proposed patch to `.viberaven/prove/fix/`: the new migration file as it would be added to the repo, and `handler.diff` with the exact handler lines to change.
 2. Build the isolated copy: `.viberaven/prove/fixed-migrations/` = the migrations used for the before run (the repo's folder copied, or the scoped file) plus the new migration as the last file. Do not touch the repo's own migrations folder.
 3. Write `.viberaven/prove/after.spec.json`: identical to `before.spec.json` except the statements changed by `handler.diff`, each still citing the line it replaces.
-4. Run `npx -y viberaven@1.20.2 race . --spec .viberaven/prove/after.spec.json --migrations .viberaven/prove/fixed-migrations --out .viberaven/prove/after.report.json`, then apply the vacuous-hold check.
+4. Run `npx -y viberaven@1.21.0 race . --spec .viberaven/prove/after.spec.json --migrations .viberaven/prove/fixed-migrations --out .viberaven/prove/after.report.json`, then apply the vacuous-hold check.
 5. Control: when the guard is a trigger, copy the before migrations plus only the new column (no trigger) into `.viberaven/prove/control-migrations/` and run `after.spec.json` against it with `--out .viberaven/prove/control.report.json`; it should break again. This shows the guard, not the spec change, is what holds.
 6. Show the user both outputs, the patch, and the verdicts. Ask: "Apply this migration and handler change to your repo?" Apply only after a clear yes. Do not deploy, run the migration on any real database, or commit.
 
@@ -158,9 +157,9 @@ Patch: .viberaven/prove/fix/  (not applied; say yes to apply)
 
 Each family is one section with the same six parts: the bug, detection, tracing rules, spec template (rule, setup, requests, invariant), verdict rules beyond the shared ones, and fix recipes. The workflow, pre-flight, labels, engine rule and approval rules above are shared and do not change. Planned families, not shipped in this skill yet:
 
-| Family | Source | Needs |
-|---|---|---|
-| Regression replay: did an agent's edit change behaviour | BLAB2 | `viberaven verify` and app boot |
-| Lost updates and double credits under concurrency | CONCUR, census G4 | a native PostgreSQL backend for concurrency verdicts |
-| Known-bug replay: a fixed bug comes back | REALBUG | a stored spec per fixed bug, re-run in CI |
-| Run the app's own handler instead of traced SQL | ANYSTACK app boot | app boot without Docker |
+| Family | Needs |
+|---|---|
+| Regression replay: did an agent's edit change behaviour | `viberaven verify` and app boot |
+| Lost updates and double credits under concurrency | a native PostgreSQL backend for concurrency verdicts |
+| Known-bug replay: a fixed bug comes back | a stored spec per fixed bug, re-run in CI |
+| Run the app's own handler instead of traced SQL | app boot without Docker |

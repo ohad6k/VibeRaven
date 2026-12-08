@@ -2,7 +2,7 @@
 
 This synthetic fixture admits too many bookings when two transactions check capacity before either commits. The preview race command runs its migrations verbatim in an offline PostgreSQL engine. No live Supabase project is needed.
 
-Requires Node 24+ with JSPI and the 1.10.0 release. The CLI enables the JSPI flag. These commands require that version to be available in your registry or installed locally.
+Requires Node 24+ with JSPI. The CLI enables the JSPI flag.
 
 From this example folder:
 

@@ -61,7 +61,7 @@ MCP config for the VibeRaven server (`@viberaven/mcp`, listed in the official MC
 
 ## MCP Tools Reference
 
-The `@viberaven/mcp` 1.6.6 server registers 14 tools: the ones below plus `viberaven_actions`, `viberaven_verify_action`, `viberaven_validate_npm_package`, and `viberaven_clean_plan`. It exposes tools only, no MCP resources. The tools below accept an optional `cwd` parameter (project root, defaults to working directory).
+The `@viberaven/mcp` 1.21.0 server registers 32 tools. The core repository tools are below; the rest cover actions, heal, work sessions, provider context, race, replay and live sessions. It exposes tools only, no MCP resources. The tools below accept an optional `cwd` parameter (project root, defaults to working directory).
 
 ### viberaven_check_readiness
 Run the main VibeRaven production-readiness check from the current project.
@@ -140,7 +140,7 @@ Install bounded VibeRaven rules into native AI instruction files (AGENTS.md, CLA
 
 **Valid agent targets:** all, codex, claude, cursor, cursor-legacy, copilot, github-copilot, gemini, devin, windsurf, cline, roo, junie, zed
 
-Current command examples pin CLI 1.7.8, verified on disposable synthetic fixtures on 2026-11-03. Historical quoted outputs retain their captured CLI release and date; they are not new 1.7.8 quotations.
+Command examples pin the current CLI release. Historical quoted outputs retain their captured CLI release and date.
 
 The init description below is from a local 1.7.0-rc.5 candidate run on 2026-10-25 in a disposable fixture; this candidate is not published. It verifies local rule installation, not npm publication, independent adoption or live provider state. Historical 1.6.2 task and action output below retains its original version.
 
