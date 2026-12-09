@@ -1,22 +1,19 @@
 <p align="center">
   <a href="https://viberaven.dev"><picture>
     <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-    <img src="./assets/hero-dark.svg" alt="VibeRaven: the raven and the PostgreSQL elephant joined by three glowing threads, pg for real Postgres without Docker, race for two users at once, verify to replay every edit" width="100%" />
+    <img src="./assets/hero-dark.svg" alt="VibeRaven. Your AI builds it. VibeRaven proves it. The raven and the PostgreSQL elephant joined by three glowing threads, pg for real Postgres without Docker, race for two users at once, verify to replay every edit" width="100%" />
   </picture></a>
 </p>
 
 # VibeRaven
 
-**Real checks for AI-built apps, on your machine, on real Postgres, with evidence you can replay.**
+Run real PostgreSQL, reproduce hidden bugs, and verify what changes in your app. Open source, on your machine, with no Docker and no account.
 
-Your coding agent built the app. VibeRaven checks it the way real users will hit it. It reads your repo for what breaks before launch, runs your database code on real PostgreSQL 18 without Docker, and records each failure so the same run shows the fix worked. Open source. It runs on your machine, and the CLI needs no account.
-
-<!-- [confirm after npm install] -->
 ```sh
-npx -y viberaven@1.21.0 check            # what breaks before launch
-npx -y viberaven@1.21.0 race --example   # two users at once, on real Postgres
-npx -y viberaven@1.21.0 pg -- npm test   # your tests on real Postgres, no Docker
+npx -y viberaven@1.21.0 pg -- npm test
 ```
+
+That runs your tests on real PostgreSQL in about a second. The same engine reproduces two-user bugs and verifies what changed after each edit.
 
 <p align="center">
   <a href="https://github.com/ohad6k/VibeRaven/releases"><img src="https://img.shields.io/npm/v/viberaven?label=npm&color=111" alt="npm version" /></a>
@@ -32,41 +29,46 @@ npx -y viberaven@1.21.0 pg -- npm test   # your tests on real Postgres, no Docke
   <a href="./CHANGELOG.md">Changelog</a>
 </p>
 
-## What it does
+## Run real PostgreSQL
 
-### Find what breaks before launch
+Any command that needs a database gets PostgreSQL 18 in memory: your tests, Prisma migrations, Django tests, psql. Every connection gets its own backend, so locks and transactions behave as they do on a server. It is made for places without Docker, like a coding agent's sandbox.
 
-`npx -y viberaven@1.21.0 check` reads your migrations, server code and config. It flags a table without row level security, a missing Data API grant, a service role key that reaches the browser, env vars a fresh deploy will miss, and a Stripe webhook that skips the signature check. Each finding names the file and line when it can. `check` is built for apps on Supabase and Vercel.
+<p align="center"><img src="./assets/strength-pg.svg" alt="viberaven pg -- npm test: PostgreSQL 18.6 started in 887 ms. Two tests pass: two buyers for one seat, where the second waits for the first one's row lock, and eight connections with eight backends." width="100%" /></p>
 
-`npx -y viberaven@1.21.0 changes` lists dated provider changes (Supabase, Vercel, Stripe, Next.js and others) that touch your repo, with the file and line.
-
-### Run it on real Postgres
-
-- **`race`** loads your Supabase migrations into real PostgreSQL, runs two users at the same moment, and tries the statement orders a normal test never hits: the last seat sold twice, a late Stripe webhook that turns a cancelled plan back on.
-- **`pg`** starts PostgreSQL 18 in memory for one command: your test suite, Prisma migrations, Django tests, psql. Every connection gets its own backend, so locks, deadlocks and `SERIALIZABLE` behave as on a server. It is made for places without Docker, like a coding agent's sandbox. [How it works and its limits](./docs/pg.md)
-- **`check --race`** and **`check --scene`** call your own server code from two or three users at once on a local PostgreSQL. A scene finding counts only after it fails twice.
-- **`snapshot`**, **`fork`** and **`restore`** keep disposable local database state, so every run starts from the same data (Preview).
-
-### Replay the evidence
-
-- A broken race order replays byte for byte, so the same order shows whether your fix holds.
-- **`verify record`** saves a run of your app's requests on a disposable local database. After your agent's edit, **`verify`** replays it and names the first response or database row that changed. Missing evidence is reported as INCOMPLETE, never as a match (Preview).
-- Every result lands in `.viberaven/` as Markdown and JSON, so your agent and your git history can read it.
-
-## Two users at once
+## Reproduce hidden bugs
 
 ```sh
 npx -y viberaven@1.21.0 race --example
 ```
 
-<!-- [confirm after npm install] -->
+Two users click at the same moment. `race` runs them on real PostgreSQL in the statement orders a normal test never hits, then replays the broken order byte for byte, so the same order shows whether your fix holds.
+
 <p align="center"><img src="./assets/strength-race.svg" alt="viberaven race --example: Race found a broken order. 24 of 60 orders tried broke the rule: read committed 12/20, repeatable read 12/20, serializable 0/20. Replay record is byte-identical, including PostgreSQL protocol bytes." width="100%" /></p>
 
-In the first broken order, A inserts, B inserts, A commits, B commits. The bundled guard-row fix completes all 60 orders with nothing broken. The example runs in an empty folder and leaves your migrations alone. Repeat it from the [booking example](./examples/race-capacity/).
+## Verify what changes
 
-## Your tests on real Postgres
+```sh
+npx -y viberaven@1.21.0 verify record --url http://localhost:3000 --db $DATABASE_URL
+# edit, then reset the database to the same starting data
+npx -y viberaven@1.21.0 verify --url http://localhost:3000 --db $DATABASE_URL
+```
 
-<!-- [confirm after npm install] -->
+After your agent's edit, `verify` replays the same requests and names the first response or database row that changed. Missing evidence is reported as INCOMPLETE, never as a match (Preview).
+
+<p align="center"><img src="./assets/strength-verify.svg" alt="viberaven verify after an edit: CHANGED at step 1 of 2, POST /api/items (create). The response name went from Blue Mug to blue mug, and the public.items row differs." width="100%" /></p>
+
+## Before launch on Supabase and Vercel
+
+```sh
+npx -y viberaven@1.21.0 check
+```
+
+`check` reads your migrations, server code and config. It flags a table without row level security, a missing Data API grant, a service role key that reaches the browser, env vars a fresh deploy will miss, and a Stripe webhook that skips the signature check. Each finding names the file and line when it can. `npx -y viberaven@1.21.0 changes` lists dated provider changes (Supabase, Vercel, Stripe, Next.js and others) that touch your repo.
+
+Every result lands in `.viberaven/` as Markdown and JSON, so your agent and your git history can read it.
+
+## Real PostgreSQL in detail
+
 ```sh
 npx -y viberaven@1.21.0 pg -- npm test                                # your test suite
 npx -y viberaven@1.21.0 pg -- npx prisma migrate dev --name init      # Prisma, shadow database included
@@ -75,23 +77,19 @@ npx -y viberaven@1.21.0 pg --sql supabase/schema.sql -- npm test      # load a s
 npx -y viberaven@1.21.0 pg                                            # keep a server up for psql or any client
 ```
 
-<!-- [confirm after npm install] -->
-<p align="center"><img src="./assets/strength-pg.svg" alt="viberaven pg -- npm test: PostgreSQL 18.6 started in 887 ms. Two tests pass: two buyers for one seat, where the second waits for the first one's row lock, and eight connections with eight backends." width="100%" /></p>
-
-It starts PostgreSQL 18 in memory, sets `DATABASE_URL` for your command, runs it, stops, and exits with your command's exit code. Every connection gets its own backend, so on the same lock test it gives the same results as native PostgreSQL: a row update waits for the holder, a deadlock gives `40P01`, a `SERIALIZABLE` write skew gives `40001`. It listens on 127.0.0.1 on a free port and never touches an existing database. <!-- [confirm after npm install] --> The first run downloads about 36 MB; after that the engine starts in about a second.
+It starts PostgreSQL 18 in memory, sets `DATABASE_URL` for your command, runs it, stops, and exits with your command's exit code. On the same lock test it gives the same results as native PostgreSQL: a row update waits for the holder, a deadlock gives `40P01`, a `SERIALIZABLE` write skew gives `40001`. It listens on 127.0.0.1 on a free port and never touches an existing database. The first run downloads about 36 MB; after that the engine starts in about a second.
 
 Use native PostgreSQL or Docker when you can. Use `viberaven pg` where you can't, such as a coding agent's sandbox. [Examples, compatibility and limits](./docs/pg.md)
 
-## Replay after every edit
+## Races in detail
 
-<!-- [confirm after npm install] -->
-```sh
-npx -y viberaven@1.21.0 verify record --url http://localhost:3000 --db $DATABASE_URL
-# edit, then reset the database to the same starting data
-npx -y viberaven@1.21.0 verify --url http://localhost:3000 --db $DATABASE_URL
-```
+In the first broken order of `race --example`, A inserts, B inserts, A commits, B commits. The bundled guard-row fix completes all 60 orders with nothing broken. The example runs in an empty folder and leaves your migrations alone. Repeat it from the [booking example](./examples/race-capacity/).
 
-<p align="center"><img src="./assets/strength-verify.svg" alt="viberaven verify after an edit: CHANGED at step 1 of 2, POST /api/items (create). The response name went from Blue Mug to blue mug, and the public.items row differs." width="100%" /></p>
+- **`race`** loads your Supabase migrations into real PostgreSQL and checks your rule, such as the last seat sold twice or a late Stripe webhook that turns a cancelled plan back on.
+- **`check --race`** and **`check --scene`** call your own server code from two or three users at once on a local PostgreSQL. A scene finding counts only after it fails twice.
+- **`snapshot`**, **`fork`** and **`restore`** keep disposable local database state, so every run starts from the same data (Preview).
+
+## Verify in detail
 
 `verify` replays the requests in `viberaven.verify.json` against your running app on a disposable database and compares every response and the database state after each one. SAME exits 0, CHANGED exits 1 and names the first difference, INCOMPLETE exits 3 when evidence is missing. It is a Preview: SAME covers only the requests on the tape. Use test data only.
 
@@ -104,7 +102,6 @@ Bugs VibeRaven reproduced in open-source apps, fixed and merged by their maintai
 
 ## Where you use it
 
-<!-- [confirm after npm install] -->
 - **Terminal or coding agent.** The commands above. `check` runs on Node 20+. `race` and `pg` need Node 24+, and the CLI turns on the flag they need. On Windows PowerShell, use `npx.cmd` if the execution policy blocks `npx`.
 - **Local Studio.** `npx -y viberaven@1.21.0` opens the Studio in your browser: chat with Claude Code, Codex or Gemini CLI on your repo, the provider board, versions and diffs, **Race test** and **Verify** (under **More**). Pick an access mode (`ask`, `approve` or `full`) and run **Test connection** before chat.
 - **Browser or phone.** Sign in at [viberaven.dev/app](https://viberaven.dev/app), connect a public GitHub repo and press **Check now**. Nothing to install.
