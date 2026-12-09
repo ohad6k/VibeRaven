@@ -33,7 +33,7 @@ Start real PostgreSQL in about a second after installation, then run your own te
 
 Any command that needs a database gets PostgreSQL 18 in memory: your tests, Prisma migrations, Django tests, psql. Every connection gets its own backend, so locks and transactions behave as they do on a server. It is made for places without Docker, like a coding agent's sandbox.
 
-<p align="center"><img src="./assets/strength-pg.svg" alt="viberaven pg -- npm test: PostgreSQL 18.6 started in 887 ms. Two tests pass: two buyers for one seat, where the second waits for the first one's row lock, and eight connections with eight backends." width="100%" /></p>
+<p align="center"><img src="./assets/card-pg.jpg" alt="Real Postgres for your tests without Docker: 887 ms to start PostgreSQL 18.6 with one backend per connection. Command: viberaven pg -- npm test" width="100%" /></p>
 
 ## Reproduce hidden bugs
 
@@ -43,7 +43,7 @@ npx -y viberaven@1.21.0 race --example
 
 Two users click at the same moment. `race` runs them on real PostgreSQL in the statement orders a normal test never hits, then replays the broken order byte for byte, so the same order shows whether your fix holds.
 
-<p align="center"><img src="./assets/strength-race.svg" alt="viberaven race --example: Race found a broken order. 24 of 60 orders tried broke the rule: read committed 12/20, repeatable read 12/20, serializable 0/20. Replay record is byte-identical, including PostgreSQL protocol bytes." width="100%" /></p>
+<p align="center"><img src="./assets/card-race.jpg" alt="Two users at once on real Postgres: 24/60 orders broke the rule, and the broken one replays. Read committed 12 broke, repeatable read 12 broke, serializable 0 broke. Command: viberaven race --example" width="100%" /></p>
 
 ## Verify what changes
 
@@ -55,7 +55,7 @@ npx -y viberaven@1.21.0 verify --url http://localhost:3000 --db $DATABASE_URL
 
 After your agent's edit, `verify` replays the same requests and names the first response or database row that changed. Missing evidence is reported as INCOMPLETE, never as a match (Preview).
 
-<p align="center"><img src="./assets/strength-verify.svg" alt="viberaven verify after an edit: CHANGED at step 1 of 2, POST /api/items (create). The response name went from Blue Mug to blue mug, and the public.items row differs." width="100%" /></p>
+<p align="center"><img src="./assets/card-verify.jpg" alt="Replay your app after every edit: CHANGED, the first difference at step 1 of 2. viberaven verify, Preview" width="100%" /></p>
 
 ## Before launch on Supabase and Vercel
 
