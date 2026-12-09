@@ -13,7 +13,7 @@ Run real PostgreSQL, reproduce hidden bugs, and verify what changes in your app.
 npx -y viberaven@1.21.0 pg -- npm test
 ```
 
-That runs your tests on real PostgreSQL in about a second. The same engine reproduces two-user bugs and verifies what changed after each edit.
+Start real PostgreSQL in about a second after installation, then run your own test suite. Reproduce concurrency bugs and verify what changes after your agent's edits.
 
 <p align="center">
   <a href="https://github.com/ohad6k/VibeRaven/releases"><img src="https://img.shields.io/npm/v/viberaven?label=npm&color=111" alt="npm version" /></a>
