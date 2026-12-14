@@ -33,9 +33,18 @@
 npx -y viberaven@1.22.0
 ```
 
-Opens the local Studio in your browser. From the terminal, start with `npx -y viberaven@1.22.0 race --example`, `npx -y viberaven@1.22.0 pg -- npm test` or `npx -y viberaven@1.22.0 check`.
+Opens the local Studio in your browser, for you or your coding agent.
+
+<details>
+<summary>Run it from the terminal instead</summary>
+
+- `npx -y viberaven@1.22.0 race --example`: two users at once on a bundled booking example.
+- `npx -y viberaven@1.22.0 pg -- npm test`: your test suite on real PostgreSQL 18.
+- `npx -y viberaven@1.22.0 check`: repository checks before launch on Supabase and Vercel.
 
 `check` runs on Node 20+. `race` and `pg` need Node 24+, and the CLI turns on the flag they need. On Windows PowerShell, use `npx.cmd` if the execution policy blocks `npx`.
+
+</details>
 
 ## What it finds
 
@@ -45,7 +54,23 @@ Opens the local Studio in your browser. From the terminal, start with `npx -y vi
 
 <p align="center"><img src="./assets/card-race.jpg" alt="Two users at once on real Postgres: 24/60 orders broke. Read committed 12 broke, repeatable read 12 broke, serializable 0 broke." width="100%" /></p>
 
-Fixes merged upstream: [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8) and [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452).
+## Real bugs it caught
+
+| What the user did | What HTTP said | What happened to the data |
+| --- | --- | --- |
+| Placed a bet, and the client sent the request again | 200 on both calls | Two coupons, and the stake taken from the balance twice |
+| Deleted a linked resource | 204 | The row was still there. The delete went to the wrong table |
+| Duplicated a product | 201 | The copy lost its weight (`weight_grams` null), which shipping is computed from |
+
+From 36 real bug fixes in public Lovable + Supabase apps. `verify --base --head` (Preview) compared the code before and after each fix, reached a verdict on some of them, and caught these. Those runs used verify fixes made during the test that are not in 1.22.0 yet. It can't run Edge Functions, Storage or Auth yet.
+
+Fixes merged upstream: [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8), [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452), and a contribution to Supabase's RLS testing guide, [supabase/supabase#54021](https://github.com/supabase/supabase/pull/54021): two-session write checks.
+
+## How it works
+
+1. A real PostgreSQL 18 runs in-process on your machine, with no Docker.
+2. Your app's Supabase migrations apply to it, and your real supabase-js code runs against a local Supabase-compatible API, with row level security.
+3. The scenario is replayed as two users at once, as the same request twice, or on two versions of your code, and the data is compared.
 
 ## Use with your agent
 
@@ -98,6 +123,8 @@ Bugs VibeRaven reproduced in open-source apps, fixed and merged by their maintai
 
 - [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8): two first checkouts at once could lose a Stripe customer mapping. Merged December 1, 2026.
 - [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452): a late Stripe `subscription.updated` event could reactivate a cancelled plan. Without the fix 10 of 20 event orders broke, with it 0 of 20. Merged November 25, 2026.
+
+Contributed to Supabase's documentation: [supabase/supabase#54021](https://github.com/supabase/supabase/pull/54021) adds two-session write checks to the RLS testing guide. Merged December 14, 2026.
 
 </details>
 
@@ -171,7 +198,7 @@ Every result lands in `.viberaven/` as Markdown and JSON, so your agent and your
 </details>
 
 <details>
-<summary><b>Proof and how it works</b></summary>
+<summary><b>Proof and engine details</b></summary>
 
 | Frozen-engine check | Result |
 | --- | --- |
