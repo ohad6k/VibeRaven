@@ -64,7 +64,7 @@ Opens the local Studio in your browser, for you or your coding agent.
 
 From 36 real bug fixes in public Lovable + Supabase apps. `verify --base --head` (Preview) compared the code before and after each fix, reached a verdict on some of them, and caught these. Those runs used verify fixes made during the test that are not in 1.22.0 yet. It can't run Edge Functions, Storage or Auth yet.
 
-Fixes merged upstream: [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8), [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452), and a contribution to Supabase's RLS testing guide, [supabase/supabase#54021](https://github.com/supabase/supabase/pull/54021): two-session write checks.
+Fixes merged upstream: [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8), [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452), [timgit/pg-boss#1039](https://github.com/timgit/pg-boss/pull/1039), and a contribution to Supabase's RLS testing guide, [supabase/supabase#54021](https://github.com/supabase/supabase/pull/54021): two-session write checks.
 
 ## How it works
 
@@ -119,10 +119,11 @@ In your repo, write `viberaven.race.json` for the rule you changed: setup, two r
 <details>
 <summary><b>The same payment twice</b> (fixes merged upstream)</summary>
 
-Bugs VibeRaven reproduced in open-source apps, fixed and merged by their maintainers:
+Bugs reproduced and fixed in open-source projects, merged by their maintainers:
 
 - [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8): two first checkouts at once could lose a Stripe customer mapping. Merged December 1, 2026.
 - [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452): a late Stripe `subscription.updated` event could reactivate a cancelled plan. Without the fix 10 of 20 event orders broke, with it 0 of 20. Merged November 25, 2026.
+- [timgit/pg-boss#1039](https://github.com/timgit/pg-boss/pull/1039): the retention sweep could delete a completed flow parent before it released its dependents, so the child job stayed blocked for good. Merged December 12, 2026.
 
 Contributed to Supabase's documentation: [supabase/supabase#54021](https://github.com/supabase/supabase/pull/54021) adds two-session write checks to the RLS testing guide. Merged December 14, 2026.
 
