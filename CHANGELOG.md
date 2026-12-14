@@ -7,6 +7,34 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Plan to build database schemas without Docker from Supabase and SQL migrations, Prisma, Drizzle, Django and Rails repositories.
+- Plan to ship PGlite with the CLI. Extra runtime setup requires a privacy review.
+- Plan for `init` to add a Repository checks section to `AGENTS.md`.
+- Plan for a Studio board with Scan, Fix, Re-check and Launch steps, a fix panel and prompts for connected agents.
+
+### Fixed
+
+- Forward migration findings would omit explicitly marked rollback SQL.
+- Prisma scalar lists would use the correct nullability. Foreign-key findings would account for partial and multi-column indexes.
+
+### Experimental
+
+- `check --serial` compares concurrent requests with serial runs. `check --rollout` checks compatibility between app versions during a deploy. An incomplete run gives no verdict.
+
+## [1.22.0] - 2026-12-14
+
+### Added
+
+- `viberaven pg --supabase` runs a local Supabase-compatible API on real PostgreSQL 18, with no Docker. It applies `supabase/migrations` and names each failing file with its line and SQLSTATE. It sets `SUPABASE_URL`, the anon and service-role keys and `DATABASE_URL` for the command. Requests run as the JWT role, so row level security behaves as on Supabase. PostgREST features it does not implement answer 501 and name the feature. Auth, Storage, Realtime and Edge Functions do not run.
+- `viberaven verify --base <ref> --head <ref> --recipe <file>` (Preview) runs one recipe on two revisions of a Supabase app. Each run gets a fresh PostgreSQL 18 with that revision's migrations and a local Supabase API. It runs three base/head comparisons plus base/base and head/head controls. MATCH exits 0. DIFFERENCE exits 1 and names the first step, tables, fields and changed JSON keys. INCONCLUSIVE exits 2 with the reason. A schema change alone never counts as a data difference. It needs Node 24, and react plus react-test-renderer when the recipe mounts a hook or component. It runs project code, so use it on a trusted repo. Project code may use the network. A MATCH covers only the recorded scenario.
+- MCP tool `viberaven_verify_compare` (Preview) runs `verify --base --head --recipe --json` from a coding agent. MATCH and DIFFERENCE are normal results. INCONCLUSIVE comes back as a tool error with the reason and the next step. Git refs that start with a dash or name a range are refused.
+
+### Changed
+
+- The CLI and `@viberaven/pg` 0.2.0 pin `@viberaven/sessions` 0.3.15. It has the same engine as 0.3.14, published from the 1.22.0 release commit.
+
 ## [1.21.0] - 2026-12-07
 
 ### Added

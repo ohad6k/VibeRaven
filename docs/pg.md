@@ -3,39 +3,87 @@
 Real PostgreSQL 18 for tests and coding agents. No Docker, no system install.
 
 ```
-npx -y viberaven@1.21.0 pg -- npm test
+npx -y viberaven@1.22.0 pg -- npm test
 ```
 
 It starts PostgreSQL in memory, sets `DATABASE_URL` for your command, runs it, stops, and exits with your command's exit code.
 
 Every client connection gets its own PostgreSQL backend inside one WebAssembly process. Two connections can hold two open transactions at once, so connection pools, row locks, deadlock detection and `SERIALIZABLE` behave as they do on a server.
 
-`viberaven pg` is one of [VibeRaven](https://github.com/ohad6k/VibeRaven)'s commands. VibeRaven runs real checks for AI-built apps on your machine: it finds what breaks before launch, runs it on real Postgres and replays the evidence. This package is the same program on its own: `npx -y @viberaven/pg@0.1.0 -- npm test`.
+`viberaven pg` is one of [VibeRaven](https://github.com/ohad6k/VibeRaven)'s commands. VibeRaven runs real checks for AI-built apps on your machine: it finds what breaks before launch, runs it on real Postgres and replays the evidence. This package is the same program on its own: `npx -y @viberaven/pg@0.2.0 -- npm test`.
 
 ## Examples
 
 ```
 # Node test suite
-npx -y viberaven@1.21.0 pg -- npm test
+npx -y viberaven@1.22.0 pg -- npm test
 
 # Prisma: migrations need a shadow database, which works
-npx -y viberaven@1.21.0 pg -- npx prisma migrate dev --name init
+npx -y viberaven@1.22.0 pg -- npx prisma migrate dev --name init
 
 # Django: the test runner creates and drops its own test database
-npx -y viberaven@1.21.0 pg -- python manage.py test
+npx -y viberaven@1.22.0 pg -- python manage.py test
 
 # Load a schema first, then run tests
-npx -y viberaven@1.21.0 pg --sql supabase/schema.sql -- npm test
+npx -y viberaven@1.22.0 pg --sql supabase/schema.sql -- npm test
 
 # Keep a server running and connect with any client
-npx -y viberaven@1.21.0 pg
+npx -y viberaven@1.22.0 pg
 #   DATABASE_URL=postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable
 psql "postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable"
 ```
 
-If your app reads another variable name, map it: `npx -y viberaven@1.21.0 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
+If your app reads another variable name, map it: `npx -y viberaven@1.22.0 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
 
 In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGSSLMODE`.
+
+## Supabase mode
+
+Run your own supabase-js code and tests against real Postgres 18, with no Docker and no Supabase project.
+
+```
+npx -y viberaven@1.22.0 pg --supabase -- npm test
+```
+
+It loads a pinned Supabase platform stand-in: the `anon`, `authenticated` and `service_role` roles, the `auth` and `storage` schemas, `auth.uid()`, `auth.role()`, `auth.jwt()` and `auth.email()`, the `extensions` schema with `uuid-ossp` and `pgcrypto`, and the default grants. Then it applies `supabase/migrations` in name order, each file in its own transaction. A failing file is rolled back and reported with its line and SQLSTATE, and the rest still run. Files that are not named `<timestamp>_name.sql` are skipped, as the Supabase CLI does.
+
+It serves a PostgREST-compatible API at `SUPABASE_URL/rest/v1` and sets these for your command:
+
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` and `DATABASE_URL`
+- the same URL and anon key as `NEXT_PUBLIC_`, `VITE_` and `EXPO_PUBLIC_` variables, and `*_SUPABASE_PUBLISHABLE_KEY`
+
+These override the same names in your shell, so tests never reach a real project by accident. The keys are the Supabase CLI's well-known local keys. To act as a signed-in user, sign a JWT with `SUPABASE_JWT_SECRET`, with `role: authenticated` and `sub` set to the user id.
+
+Each request runs as the role in its JWT, with `request.jwt.claims` set, so row level security behaves as on Supabase. The service role bypasses it. The API and `DATABASE_URL` share one database.
+
+```
+# Seed after the migrations
+npx -y viberaven@1.22.0 pg --supabase --sql supabase/seed.sql -- npm test
+
+# Keep it running and print the URL and keys in .env form
+npx -y viberaven@1.22.0 pg --supabase > .env.test
+```
+
+| Option | Default | |
+|---|---|---|
+| `--supabase` | off | Turn on Supabase mode |
+| `--migrations <dir>` | `supabase/migrations` when it exists | Migrations folder |
+| `--api-port <n>` | a free port | API port. If it is taken, exit 2 and leave it alone |
+
+What the API covers:
+
+- GET, HEAD, POST, PATCH and DELETE on tables and views, and RPC by POST or GET
+- `select` with aliases, casts, JSON paths, embeds (to-one, to-many, many-to-many, `!inner`, `!hint`), to-one spread and `rel(count)`
+- every filter operator, `not`, `or` and `and`, and filters, order and limit inside embeds
+- order, limit, offset, `Range`, `count=exact`, `single()` and `maybeSingle()`
+- insert, bulk insert, upsert with `onConflict` and `ignoreDuplicates`, `missing=default`, update and delete with `return=representation`
+- PostgREST error bodies and status codes, JWT checks, and a schema reload after DDL
+
+The tests replay 57 requests recorded from the official PostgREST 16.8 on PostgreSQL 18 and require the same status, Content-Range, Content-Type and body bytes. `count=planned` and `count=estimated` return the exact count. Aggregates other than `rel(count)` return `PGRST123`, as on Supabase, where they are off by default.
+
+Anything else returns HTTP 501 with code `VR501` and the feature's name, never a different answer. That covers PUT, embedding through views, computed fields and relationships, ordering by embedded columns, spread on to-many embeds, embeds on RPC results, limit or order on PATCH and DELETE, bulk RPC calls, CSV, GeoJSON, plain text and EXPLAIN output, the `Prefer` options `tx`, `max-affected`, `handling=strict`, `return=headers-only`, `params=single-object` and `timezone`, and the OpenAPI description.
+
+Supabase Auth, Storage, Realtime, Edge Functions and GraphQL do not run. Their URLs return 501. The `auth` and `storage` tables exist, so migrations, triggers and policies that use them work. Extensions outside PostgreSQL contrib, such as pgvector, pg_cron, pg_net and vault, are not available, and a migration that needs one is reported as failed.
 
 ## Options
 
@@ -47,7 +95,7 @@ In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGS
 | `--max-clients <n>` | 32 | Connections at once, up to 90. The next one gets `53300 too many clients` |
 | `--quiet` | off | Print only `DATABASE_URL`, or nothing in command mode |
 
-Exit codes: your command's code in command mode; 1 for a failing `--sql` file; 2 for a usage error, a taken port or Node older than 24.
+Exit codes: your command's code in command mode; 1 for a failing `--sql` file; 2 for a usage error, a taken port or Node older than 24. A failing migration does not change the exit code.
 
 ## Time and size
 

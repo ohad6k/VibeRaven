@@ -5,12 +5,14 @@
   </picture></a>
 </p>
 
-# VibeRaven
+# Find production bugs without production
+
+Give your AI agent real users before you have any.
 
 Run real PostgreSQL, reproduce hidden bugs, and verify what changes in your app. Open source, on your machine, with no Docker and no account.
 
 ```sh
-npx -y viberaven@1.21.0 pg -- npm test
+npx -y viberaven@1.22.0 pg -- npm test
 ```
 
 Start real PostgreSQL in about a second after installation, then run your own test suite. Reproduce concurrency bugs and verify what changes after your agent's edits.
@@ -38,7 +40,7 @@ Any command that needs a database gets PostgreSQL 18 in memory: your tests, Pris
 ## Reproduce hidden bugs
 
 ```sh
-npx -y viberaven@1.21.0 race --example
+npx -y viberaven@1.22.0 race --example
 ```
 
 Two users click at the same moment. `race` runs them on real PostgreSQL in the statement orders a normal test never hits, then replays the broken order byte for byte, so the same order shows whether your fix holds.
@@ -48,9 +50,9 @@ Two users click at the same moment. `race` runs them on real PostgreSQL in the s
 ## Verify what changes
 
 ```sh
-npx -y viberaven@1.21.0 verify record --url http://localhost:3000 --db $DATABASE_URL
+npx -y viberaven@1.22.0 verify record --url http://localhost:3000 --db $DATABASE_URL
 # edit, then reset the database to the same starting data
-npx -y viberaven@1.21.0 verify --url http://localhost:3000 --db $DATABASE_URL
+npx -y viberaven@1.22.0 verify --url http://localhost:3000 --db $DATABASE_URL
 ```
 
 After your agent's edit, `verify` replays the same requests and names the first response or database row that changed. Missing evidence is reported as INCOMPLETE, never as a match (Preview).
@@ -60,21 +62,22 @@ After your agent's edit, `verify` replays the same requests and names the first 
 ## Before launch on Supabase and Vercel
 
 ```sh
-npx -y viberaven@1.21.0 check
+npx -y viberaven@1.22.0 check
 ```
 
-`check` reads your migrations, server code and config. It flags a table without row level security, a missing Data API grant, a service role key that reaches the browser, env vars a fresh deploy will miss, and a Stripe webhook that skips the signature check. Each finding names the file and line when it can. `npx -y viberaven@1.21.0 changes` lists dated provider changes (Supabase, Vercel, Stripe, Next.js and others) that touch your repo.
+`check` reads your migrations, server code and config. It flags a table without row level security, a missing Data API grant, a service role key that reaches the browser, env vars a fresh deploy will miss, and a Stripe webhook that skips the signature check. Each finding names the file and line when it can. `npx -y viberaven@1.22.0 changes` lists dated provider changes (Supabase, Vercel, Stripe, Next.js and others) that touch your repo.
 
 Every result lands in `.viberaven/` as Markdown and JSON, so your agent and your git history can read it.
 
 ## Real PostgreSQL in detail
 
 ```sh
-npx -y viberaven@1.21.0 pg -- npm test                                # your test suite
-npx -y viberaven@1.21.0 pg -- npx prisma migrate dev --name init      # Prisma, shadow database included
-npx -y viberaven@1.21.0 pg -- python manage.py test                   # Django creates and drops its test database
-npx -y viberaven@1.21.0 pg --sql supabase/schema.sql -- npm test      # load a schema first
-npx -y viberaven@1.21.0 pg                                            # keep a server up for psql or any client
+npx -y viberaven@1.22.0 pg -- npm test                                # your test suite
+npx -y viberaven@1.22.0 pg -- npx prisma migrate dev --name init      # Prisma, shadow database included
+npx -y viberaven@1.22.0 pg -- python manage.py test                   # Django creates and drops its test database
+npx -y viberaven@1.22.0 pg --sql supabase/schema.sql -- npm test      # load a schema first
+npx -y viberaven@1.22.0 pg --supabase -- npm test                     # a local Supabase API on top, with row level security
+npx -y viberaven@1.22.0 pg                                            # keep a server up for psql or any client
 ```
 
 It starts PostgreSQL 18 in memory, sets `DATABASE_URL` for your command, runs it, stops, and exits with your command's exit code. On the same lock test it gives the same results as native PostgreSQL: a row update waits for the holder, a deadlock gives `40P01`, a `SERIALIZABLE` write skew gives `40001`. It listens on 127.0.0.1 on a free port and never touches an existing database. The first run downloads about 36 MB; after that the engine starts in about a second.
@@ -93,6 +96,8 @@ In the first broken order of `race --example`, A inserts, B inserts, A commits, 
 
 `verify` replays the requests in `viberaven.verify.json` against your running app on a disposable database and compares every response and the database state after each one. SAME exits 0, CHANGED exits 1 and names the first difference, INCOMPLETE exits 3 when evidence is missing. It is a Preview: SAME covers only the requests on the tape. Use test data only.
 
+`verify --base <ref> --head <ref> --recipe <file>` (Preview) runs one recipe on two revisions of a Supabase app, each on a fresh PostgreSQL 18 with that revision's migrations. MATCH exits 0, DIFFERENCE exits 1 and names the first step, table and field, INCONCLUSIVE exits 2 with the reason. It runs project code, so use it on a trusted repo.
+
 ## Fixes merged upstream
 
 Bugs VibeRaven reproduced in open-source apps, fixed and merged by their maintainers:
@@ -103,10 +108,10 @@ Bugs VibeRaven reproduced in open-source apps, fixed and merged by their maintai
 ## Where you use it
 
 - **Terminal or coding agent.** The commands above. `check` runs on Node 20+. `race` and `pg` need Node 24+, and the CLI turns on the flag they need. On Windows PowerShell, use `npx.cmd` if the execution policy blocks `npx`.
-- **Local Studio.** `npx -y viberaven@1.21.0` opens the Studio in your browser: chat with Claude Code, Codex or Gemini CLI on your repo, the provider board, versions and diffs, **Race test** and **Verify** (under **More**). Pick an access mode (`ask`, `approve` or `full`) and run **Test connection** before chat.
+- **Local Studio.** `npx -y viberaven@1.22.0` opens the Studio in your browser: chat with Claude Code, Codex or Gemini CLI on your repo, the provider board, versions and diffs, **Race test** and **Verify** (under **More**). Pick an access mode (`ask`, `approve` or `full`) and run **Test connection** before chat.
 - **Browser or phone.** Sign in at [viberaven.dev/app](https://viberaven.dev/app), connect a public GitHub repo and press **Check now**. Nothing to install.
 - **GitHub pull requests.** Install the [VibeRaven PR Check](https://github.com/apps/viberaven-pr-check) app. Each pull request gets a check run and one comment with file and line. Free on public repositories.
-- **MCP clients.** `npx -y @viberaven/mcp@1.21.0` runs the local tools over stdio. `https://viberaven.dev/mcp` is the hosted server for ChatGPT, Claude and others: it reads SQL you paste and public GitHub repos, not your local repo.
+- **MCP clients.** `npx -y @viberaven/mcp@1.22.0` runs the local tools over stdio. `https://viberaven.dev/mcp` is the hosted server for ChatGPT, Claude and others: it reads SQL you paste and public GitHub repos, not your local repo.
 
 ![VibeRaven local Studio](./assets/studio-3d.png)
 
@@ -116,16 +121,16 @@ From the root of your app, run the line for your agent. Add `--dry-run` to previ
 
 | Agent | Setup |
 | --- | --- |
-| Claude Code | `npx -y viberaven@1.21.0 init --agents claude` |
-| Codex | `npx -y viberaven@1.21.0 init --agents codex` |
-| Cursor | `npx -y viberaven@1.21.0 init --agents cursor` |
-| Gemini CLI | `gemini extensions install https://github.com/ohad6k/VibeRaven --ref v1.21.0` |
+| Claude Code | `npx -y viberaven@1.22.0 init --agents claude` |
+| Codex | `npx -y viberaven@1.22.0 init --agents codex` |
+| Cursor | `npx -y viberaven@1.22.0 init --agents cursor` |
+| Gemini CLI | `gemini extensions install https://github.com/ohad6k/VibeRaven --ref v1.22.0` |
 
 Skills for any agent that reads them: `npx -y skills@1.7.0 add ohad6k/VibeRaven --skill viberaven`, and `--skill real-postgres` for tests that need a database.
 
 One line in `CLAUDE.md` or `AGENTS.md` is enough for the database case:
 
-> If no PostgreSQL is reachable, run tests as `npx -y viberaven@1.21.0 pg -- <command>`.
+> If no PostgreSQL is reachable, run tests as `npx -y viberaven@1.22.0 pg -- <command>`.
 
 More clients and their limits: [agent hub](./AGENTS-HUB.md).
 
@@ -150,7 +155,7 @@ More clients and their limits: [agent hub](./AGENTS-HUB.md).
 
 ## Packages
 
-One product, a few npm packages. `npx -y viberaven@1.21.0` is all you need.
+One product, a few npm packages. `npx -y viberaven@1.22.0` is all you need.
 
 | Package | What it is | License |
 | --- | --- | --- |
@@ -159,6 +164,8 @@ One product, a few npm packages. `npx -y viberaven@1.21.0` is all you need.
 | `@viberaven/mcp` | Local tools over MCP stdio | MIT |
 | `@viberaven/sessions` | Several PostgreSQL sessions in one process | Apache-2.0, with upstream notices |
 | `@viberaven/pg` | The program behind `viberaven pg` | Apache-2.0 |
+
+CLI, MCP and command package: **1.22.0**. Sessions: **0.3.15** and pg: **0.2.0**, exact CLI dependencies.
 
 ## Limitations
 
