@@ -1,26 +1,31 @@
-<p align="center"><a href="https://viberaven.dev"><img src="./assets/hero.png" alt="VibeRaven: find production bugs without production" width="100%" /></a></p>
+<p align="center"><a href="https://viberaven.dev"><img src="./assets/logo.png" alt="VibeRaven" width="110" /></a></p>
 
-<h1 align="center">Find production bugs without production</h1>
+<h1 align="center">VibeRaven</h1>
 
-<p align="center"><b>Give your AI agent real users before you have any.</b></p>
-
-<p align="center">
-  <a href="https://github.com/ohad6k/VibeRaven/releases"><img src="https://img.shields.io/npm/v/viberaven?label=npm&color=111" alt="npm version" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-111" alt="MIT license" /></a>
-  <a href="https://github.com/ohad6k/VibeRaven/stargazers"><img src="https://img.shields.io/github/stars/ohad6k/VibeRaven?style=social" alt="GitHub stars" /></a>
-</p>
+<p align="center"><i>Find production bugs without production.</i></p>
+<p align="center"><i>Race conditions, double charges and silent data loss, caught on real Postgres before a single user hits them.</i></p>
 
 <p align="center">
-  Run real PostgreSQL, reproduce hidden bugs, and verify what changes in your app.<br />
-  Open source, on your machine, with no Docker and no account.
+  <a href="https://www.npmjs.com/package/viberaven"><img src="https://img.shields.io/npm/v/viberaven?label=version&color=2f81f7&style=flat" alt="version" /></a>
+  <a href="./docs/pg.md"><img src="https://img.shields.io/badge/postgres-18-8b5cf6?style=flat" alt="postgres 18" /></a>
+  <a href="#use-with-your-agent"><img src="https://img.shields.io/badge/works%20with-4%20agents-f0883e?style=flat" alt="works with 4 agents" /></a>
+  <a href="./docs/mcp.md"><img src="https://img.shields.io/badge/mcp-33%20tools-2f81f7?style=flat" alt="mcp 33 tools" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea043?style=flat" alt="license MIT" /></a>
 </p>
+
+<p align="center"><b>24 of 60</b> runs double-booked the last seat · <b>0</b> after the fix · no Docker · one command</p>
 
 <p align="center">
   <a href="https://viberaven.dev">Website</a> ·
   <a href="https://viberaven.dev/docs">Docs</a> ·
   <a href="#use-with-your-agent">Use with your agent</a> ·
-  <a href="./CHANGELOG.md">Changelog</a>
+  <a href="./CHANGELOG.md">Changelog</a> ·
+  <code> npx -y viberaven@1.22.0 </code>
 </p>
+
+Give your AI agent real users before you have any.
+
+Run real PostgreSQL, reproduce hidden bugs, and verify what changes in your app. Open source, on your machine, with no Docker and no account.
 
 ## Quick start
 
