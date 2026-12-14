@@ -1,9 +1,4 @@
-<!-- TODO: hero image from the image model goes here, then drop the logo below.
-<p align="center"><a href="https://viberaven.dev"><img src="./assets/hero.png" alt="VibeRaven" width="100%" /></a></p>
--->
-<p align="center">
-  <a href="https://viberaven.dev"><img src="./assets/logo.png" alt="VibeRaven" width="120" /></a>
-</p>
+<p align="center"><a href="https://viberaven.dev"><img src="./assets/hero.png" alt="VibeRaven: find production bugs without production" width="100%" /></a></p>
 
 <h1 align="center">Find production bugs without production</h1>
 
