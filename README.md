@@ -1,8 +1,31 @@
 <p align="center"><a href="https://viberaven.dev"><img src="./assets/logo.png" alt="VibeRaven" width="110" /></a></p>
 
-# Git for running software
+<h1 align="center">VibeRaven</h1>
 
-**Production without production.** Fork your app together with its Postgres data, change the code, replay the same requests and rewind code and rows together. Everything runs on your computer. No Docker, no cloud account.
+<p align="center"><i>Git for running software.</i></p>
+<p align="center"><i>Fork your app together with its Postgres data, change the code, replay the same requests and rewind code and rows together. Production without production.</i></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/viberaven"><img src="https://img.shields.io/npm/v/viberaven?label=version&color=2f81f7&style=flat" alt="version" /></a>
+  <a href="./docs/pg.md"><img src="https://img.shields.io/badge/postgres-18-8b5cf6?style=flat" alt="postgres 18" /></a>
+  <a href="#use-with-your-agent"><img src="https://img.shields.io/badge/works%20with-4%20agents-f0883e?style=flat" alt="works with 4 agents" /></a>
+  <a href="./docs/mcp.md"><img src="https://img.shields.io/badge/mcp-stdio-2f81f7?style=flat" alt="mcp stdio" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea043?style=flat" alt="license MIT" /></a>
+</p>
+
+<p align="center">Both versions pass · <b>112 of 256</b> ways to switch between them fail · <b>1</b> moved request fixes it · no Docker · one command</p>
+
+<p align="center">
+  <a href="https://viberaven.dev">Website</a> ·
+  <a href="https://viberaven.dev/docs">Docs</a> ·
+  <a href="#use-with-your-agent">Use with your agent</a> ·
+  <a href="./CHANGELOG.md">Changelog</a> ·
+  <code> npx -y viberaven@2.0.0 </code>
+</p>
+
+Everything runs on your computer. No Docker, no cloud account.
+
+## Quick start
 
 ```sh
 npx -y viberaven@2.0.0 run --app --example
@@ -20,7 +43,7 @@ The example needs Node 24.12+ and no project. It replays a recorded, controlled 
 
 It recomputes the decision from recorded transitions. It changes no traffic and deploys nothing. Mixed-version routing is a preview for small CommonJS Express apps; [see its limits](#both-versions-pass-can-the-rollout-fail).
 
-## Run it on your app
+On your own app:
 
 ```sh
 npx -y viberaven@2.0.0 run --app
@@ -28,7 +51,62 @@ npx -y viberaven@2.0.0 run --app
 
 Use a trusted Git root with dependencies installed, Node 24.12+, a supported PostgreSQL schema or numbered SQL migrations, and a Next.js app or a Node server that reads `PORT` and `DATABASE_URL` or `POSTGRES_URL`. The Node server should bind to 127.0.0.1. VibeRaven uses the installed dependencies and launches local app code with your OS permissions.
 
-### Start with your project
+<details>
+<summary><b>More commands</b></summary>
+
+- `npx -y viberaven@2.0.0 race --example`: two users at once on a bundled booking example.
+- `npx -y viberaven@2.0.0 pg -- npm test`: your test suite on real PostgreSQL 18.
+- `npx -y viberaven@2.0.0 check`: repository checks before launch on Supabase and Vercel.
+- `npx -y viberaven@2.0.0`: the local Studio in your browser, for you or your coding agent.
+
+`check` runs on Node 20+. `run`, `race` and `pg` need Node 24+. On Windows PowerShell, use `npx.cmd` if the execution policy blocks `npx`.
+
+</details>
+
+## What it finds
+
+- **A rollout that breaks between two passing versions.** `run --app` replays the same requests across both versions and every way one session can move between them, then names the smallest change that passes (Preview).
+- **Two users at once.** `race` runs two users on real PostgreSQL in the statement orders a normal test never hits, then replays the broken order byte for byte.
+- **The same payment twice.** A duplicate credit grant, two first checkouts at once, or a late Stripe webhook that turns a cancelled plan back on.
+- **What a change did to your data (Preview).** After your agent's edit, `verify` replays the same requests and names the first response or database row that changed.
+
+<p align="center"><img src="./assets/card-race.jpg" alt="Two buyers try to book the last seat. Of 60 orderings, 12 failed under read committed, 12 under repeatable read and none under serializable." width="100%" /></p>
+
+## Real bugs it caught
+
+| What the user did | What HTTP said | What happened to the data |
+| --- | --- | --- |
+| Placed a bet, and the client sent the request again | 200 on both calls | Two coupons, and the stake taken from the balance twice |
+| Deleted a linked resource | 204 | The row was still there. The delete went to the wrong table |
+| Duplicated a product | 201 | The copy lost its weight (`weight_grams` null), which shipping is computed from |
+
+From 36 real bug fixes in public Lovable + Supabase apps. `verify --base --head` (Preview) compared the code before and after each fix, reached a verdict on some of them, and caught these. Some of those runs used verify fixes made during the test. It can't run Edge Functions, Storage or Auth yet.
+
+Fixes merged upstream: [supabase-community/nextjs-subscription-payments#8](https://github.com/supabase-community/nextjs-subscription-payments/pull/8), [octree-labs/octree#452](https://github.com/octree-labs/octree/pull/452), [timgit/pg-boss#1039](https://github.com/timgit/pg-boss/pull/1039), and a contribution to Supabase's RLS testing guide, [supabase/supabase#54021](https://github.com/supabase/supabase/pull/54021): two-session write checks.
+
+## How it works
+
+1. A real PostgreSQL 18 runs in-process on your machine, with no Docker.
+2. Your app runs against it with its migrations and data, and the requests it serves are recorded.
+3. Change the code, then replay the same requests on both versions, as two users at once or as the same request twice, and compare the responses and rows.
+
+## Use with your agent
+
+Run the setup command in your app's terminal. Add `--dry-run` first to preview file changes. Then ask the agent to write `viberaven.race.json` for your changed SQL rule, run `npx -y viberaven race`, fix and rerun.
+
+| Agent | Setup | What it uses |
+| --- | --- | --- |
+| Claude Code | `npx -y viberaven init --agents claude` | `CLAUDE.md` and a project skill |
+| Codex | `npx -y viberaven init --agents codex` | `AGENTS.md` and a project skill |
+| Cursor | `npx -y viberaven init --agents cursor` | `.cursor/rules/` guidance |
+| ChatGPT | Add `https://viberaven.dev/mcp` in custom MCP app settings, where available | Hosted guides only; no access to your local repo or race runtime |
+
+For local MCP tools, use `npx -y @viberaven/mcp` as a stdio server. Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
+
+## More
+
+<details>
+<summary><b>Start with your project</b> (<code>run --plan</code>)</summary>
 
 ```sh
 viberaven run --plan
@@ -47,7 +125,10 @@ The first command lists candidate workflows from filenames and SQL text. It does
 
 An OBSERVED result describes what ran and cannot approve a change. Missing evidence can give INCONCLUSIVE. A formula comparison describes source declarations under the supported arithmetic model. Rename rehearsals model serial writes to one row. Neither predicts real traffic. Running the installed Node app or a batch of Node edits requires explicit app mode.
 
-## Replay 200 changes in one command
+</details>
+
+<details>
+<summary><b>Replay 200 changes in one command</b> (<code>run --example --benchmark</code>)</summary>
 
 ```sh
 npx -y viberaven@2.0.0 run --example --benchmark
@@ -55,7 +136,10 @@ npx -y viberaven@2.0.0 run --example --benchmark
 
 This local benchmark needs Node 24.12+ and no project. It replays captured PostgreSQL statements from 200 controlled edits to [Domain Locker's tag repository](https://github.com/lissy93/domain-locker/blob/9236db70f8928176ecbf8230f4ff4e8901b03f98/src/server/db/repos/tags.ts), plus the original. Five actions per version. The engine runs 95 distinct overwrites and 61 reads for the 1,005 steps. The earlier path-sharing algorithm executes 328. These counts exclude validation, transaction control and setup. A qualifying write replaces every mutable value on one fixed key, so its result can be reused even when histories disagree. Every earlier observation and rule failure stays visible. The benchmark replays all 201 paths without sharing in the same disposable database and compares every step. Timings cover SQL replay only. These are generated edits to one component.
 
-## Compare your changes
+</details>
+
+<details>
+<summary><b>Compare your changes</b> (<code>viberaven.variants.json</code>)</summary>
 
 For an installed, trusted Node app, put this array in `viberaven.variants.json`. References resolve locally. A `files` overlay supplies complete UTF-8 contents, or null to delete a file.
 
@@ -65,7 +149,7 @@ For an installed, trusted Node app, put this array in `viberaven.variants.json`.
 
 Run `viberaven run --app --variants viberaven.variants.json --json`. Edit the example to use your real paths. The baseline is your working tree. By default each version starts a separate Node server with the same SQL and HTTP steps. VibeRaven reuses one database setup and verifies row and sequence restoration between servers. Only use deterministic, trusted apps without background writes, startup writes, external side effects or runtime schema changes. Dependencies, schema and checks must stay fixed. This batch path excludes Next.js and Supabase emulation.
 
-### Preview · share work between Express versions
+#### Preview · share work between Express versions
 
 For deterministic CommonJS Express APIs that use pg.Pool, set `"execution": "shared-express"` in the existing `viberaven.app.json`. Provide `viberaven.variants.json` as above. Run the base and all variants against the same HTTP contract, with full controls, in one command.
 
@@ -79,7 +163,7 @@ The engine suspends handlers at SQL calls. It can share reads across different r
 
 The benchmark repeats each version with no SQL sharing from the restored seed in the same database and HTTP adapter. Its timing comparison excludes setup. For fewer controls use `run --app --variants viberaven.variants.json --controls 2`. Remove the execution field to return to the default server runner.
 
-### Both versions pass. Can the rollout fail?
+#### Both versions pass. Can the rollout fail?
 
 ```sh
 viberaven run --app --example
@@ -100,7 +184,7 @@ viberaven run --app --routing ../routes.json
 
 Live comparison returns exit 1 on BLOCK or DIFFERENCE and 2 on INCONCLUSIVE. Offline planning uses only the supplied evidence. Use `--prefer` with one comma-separated version per request and `--past` for the immutable prefix. It returns 0 for a match or feasible reroute, 1 when no completion passes, 2 for invalid input. It changes no traffic. For the tested sequence, a small decision table keeps every passing route and a separate calculation minimizes same-version links. The graph uses fresh stateless handlers, one plain scalar table with an integer primary key, sequential restricted CRUD and a persistent local database within each history. It stops on unsupported behavior or an exploration limit. Validate proposed changes against real traffic and provider semantics separately.
 
-### Check combinations of edits
+#### Check combinations of edits
 
 In shared-express mode, you can also give `viberaven.variants.json` a set of up to ten independent literal JS edits instead of a list of complete variants. Each anchor must occur once in the original UTF-8 source. Overlapping edits are rejected. For example, with two existing source files:
 
@@ -134,7 +218,10 @@ Both paths check the base and last change separately by default. Choose `--contr
 
 In an interactive session, `viberaven run --app --autosave` saves a private plaintext fork checkpoint before explicit fork, rewind and quit commands. It does not recover a crash or an interrupted session.
 
-## Try a change
+</details>
+
+<details>
+<summary><b>Try a change</b></summary>
 
 1. Open the two printed URLs. Edit files in the temporary **Fork** directory. Your original source stays in place.
 2. Type `restart` to reload the fork with its current data. Type `diff` to replay HTTP requests against both branches. POST steps can change both local databases.
@@ -142,7 +229,10 @@ In an interactive session, `viberaven run --app --autosave` saves a private plai
 4. Type `merge reviewed` to try a three-way merge in a third local app. It exports a checkpoint if declared checks pass. It leaves Git and both live branches intact. Conflicting edits to the same file or row, schema changes and unrelated snapshots require manual review.
 5. Type `quit` to dispose of the session. Reopen a saved point with `viberaven run --app --restore draft`.
 
-## Compare your working tree with HEAD
+</details>
+
+<details>
+<summary><b>Compare your working tree with HEAD</b></summary>
 
 ```sh
 npx -y viberaven@2.0.0 run --app --check --base HEAD --probe /api/items --json
@@ -168,14 +258,14 @@ The app mode covers public tables with primary keys, supported sequences, up to 
 
 Studio → Timeline → Compare a running app with HEAD runs a one-shot comparison. Agents can use `viberaven_verify_compare` with `{"mode":"app","trusted":true}` after the user authorizes executing the installed app. For database history and supported workflow checks, run `viberaven run`. Try `viberaven run --example` without a project.
 
-### Start from a real project
+#### Start from a real project
 
 - **Run.** Discover numbered PostgreSQL migrations in supported Prisma, Drizzle, Supabase or conventional SQL folders, or a standalone schema. Replay working SQL once in file order and inspect up to eight logical database fingerprints. Detected workflows include a reviewed SQL view in `viberaven.rule.sql`, a local concurrency spec, supported subscription checkout code, and `verify.recipe.json` for committed application revisions. Use `--base main --head HEAD` for an explicit checkout or recipe comparison.
 - **Branch.** Use `viberaven run --live`, connect your own local app to the printed URL, then type `branch experiment`. Use `--at 3` to stop after the third migration. Live sessions and historical runs do not execute the optional application and race adapters. A rule file must work at the selected revision.
 - **Check the calculation.** `viberaven run --benchmark` also rebuilds each sampled SQL prefix in a fresh Postgres process and compares exact C4 fingerprints. It reports file counts and wall times for the history step. Rows using the clock or random defaults can legitimately differ. Divergence stays inconclusive. Checkpoints are samples of ordered SQL files, not historical Git commits.
 - **Check a merge.** The pull request check below evaluates your reviewed rule against a real Git merge. A data-branch preview is available independently in a live session.
 
-### Restore committed code with test data
+#### Restore committed code with test data
 
 ```sh
 viberaven run --live --code
@@ -193,19 +283,14 @@ Code checkpoints exclude uncommitted files, dependencies, symlinks, submodules, 
 
 **Read the result.** OBSERVED indicates a history or inferred behavior without a reviewed passing rule. MATCH applies only to the reported checks. BLOCK means a rule failed, DIFFERENCE means application behavior changed, and INCONCLUSIVE means evidence was incomplete. A CLI exit of 0 can mean OBSERVED. For enforcement use the dedicated gate.
 
-### Try the running checkout
+#### Try the running checkout
 
 VibeRaven gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, locally, before launch and after a change.
 
-## Two successful checkouts, one extra customer
+</details>
 
-With Node 24.12+ and a build containing this preview, run `viberaven verify --example`. Two calls return the stored ID while the local customer model creates an extra record. No provider account or live payment is involved. Add `--benchmark` to check shared execution against a full run.
-
-Use `viberaven verify --checkout` in a trusted compatible Supabase subscription template to compare the last two commits. See `viberaven verify --help` for details.
-
-## Two users at once
-
-<p align="center"><img src="./assets/card-race.jpg" alt="Two buyers try to book the last seat. Of 60 orderings, 12 failed under read committed, 12 under repeatable read and none under serializable." width="100%" /></p>
+<details>
+<summary><b>Two users at once</b> (<code>race</code>)</summary>
 
 `race` tests your app’s database with two users at once, on real PostgreSQL, without Docker, and replays exactly what broke. It runs on `@viberaven/sessions`: several real PostgreSQL 18.6 sessions in one PGlite WebAssembly instance.
 
@@ -233,7 +318,7 @@ command writes the example in `.viberaven/race-example`, runs it and its exact
 replay, then prints one next command to test the bundled guard-row fix.
 It works in an empty folder and preserves your repository's migrations.
 
-## Quick start
+**In your repo**
 
 In your repo, for you or your coding agent:
 
@@ -246,11 +331,34 @@ the flag itself. `npx -y viberaven check` is the free repository check (Node 20+
 `npx -y viberaven` opens the local Studio. On Windows PowerShell, use `npx.cmd` if
 execution policy blocks `npx`.
 
-[![npm version](https://img.shields.io/npm/v/viberaven?label=npm)](https://www.npmjs.com/package/viberaven) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/ohad6k/VibeRaven/blob/main/LICENSE)
+**How race works**
 
-[Docs](https://viberaven.dev/docs) · [Race guide](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md) · [Agent setup](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md) · [Changelog](https://github.com/ohad6k/VibeRaven/blob/main/CHANGELOG.md)
+1. Read `supabase/migrations` verbatim into a fresh pinned database image.
+2. Generate a supported count-limit candidate or load your explicit test spec.
+3. Run two independent PostgreSQL sessions inside one PGlite WebAssembly instance.
+4. Enumerate bounded statement issue orders and record invariant failures and waits.
+5. Replay a selected prefix with the same inputs and verify its failure record bytes.
 
-## Replay an app workflow after an edit (Preview)
+The synthetic example breaks in 24/60 orders and its selected replay is
+byte-identical. The bundled guard-row fix completes 60 orders with zero broken
+invariants and real waits in 36 orders. These are offline database scenarios,
+not production incidents or whole-app certification. Repeat the
+[small test](https://github.com/ohad6k/VibeRaven/tree/main/examples/race-capacity);
+read the [method and limits](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md).
+
+</details>
+
+<details>
+<summary><b>Two successful checkouts, one extra customer</b> (<code>verify --example</code>)</summary>
+
+With Node 24.12+ and a build containing this preview, run `viberaven verify --example`. Two calls return the stored ID while the local customer model creates an extra record. No provider account or live payment is involved. Add `--benchmark` to check shared execution against a full run.
+
+Use `viberaven verify --checkout` in a trusted compatible Supabase subscription template to compare the last two commits. See `viberaven verify --help` for details.
+
+</details>
+
+<details>
+<summary><b>Replay an app workflow after an edit</b> (<code>verify</code>)</summary>
 
 <p align="center"><img src="./assets/card-verify.jpg" alt="At the first POST /api/items, the replay returns blue mug instead of Blue Mug. The saved row changes too." width="100%" /></p>
 
@@ -261,7 +369,10 @@ compares the selected HTTP responses and database state. Open **Studio → Explo
 Verify** to see the latest local receipt and its first difference.
 [Example and commands](https://www.npmjs.com/package/@viberaven/cli#check-an-edit-against-a-recorded-run-preview)
 
-## Real Postgres for tests and agents, no Docker
+</details>
+
+<details>
+<summary><b>Real Postgres for tests and agents, no Docker</b> (<code>pg</code>)</summary>
 
 <p align="center"><img src="./assets/card-pg.jpg" alt="Eight connections reach Postgres. Connection B waits for A to release the lock, then the tests finish." width="100%" /></p>
 
@@ -271,37 +382,10 @@ npx -y viberaven pg -- npm test
 
 `viberaven pg` starts PostgreSQL 18 in memory, sets `DATABASE_URL` for the command, runs it and stops. Every connection gets its own backend in one WebAssembly process, so connection pools, row locks, deadlocks and `SERIALIZABLE` behave as on a server. Prisma migrations, Django tests and psql work. Use it where Docker is not available, such as a coding agent's sandbox. It listens on 127.0.0.1 on a free port and never touches an existing database. Needs Node 24+. [Examples and limits](https://github.com/ohad6k/VibeRaven/tree/main/packages/pg#readme)
 
-## What it found
+</details>
 
-The synthetic example breaks in 24/60 orders and its selected replay is
-byte-identical. The bundled guard-row fix completes 60 orders with zero broken
-invariants and real waits in 36 orders. These are offline database scenarios,
-not production incidents or whole-app certification. Repeat the
-[small test](https://github.com/ohad6k/VibeRaven/tree/main/examples/race-capacity);
-read the [method and limits](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md).
-
-## How it works
-
-1. Read `supabase/migrations` verbatim into a fresh pinned database image.
-2. Generate a supported count-limit candidate or load your explicit test spec.
-3. Run two independent PostgreSQL sessions inside one PGlite WebAssembly instance.
-4. Enumerate bounded statement issue orders and record invariant failures and waits.
-5. Replay a selected prefix with the same inputs and verify its failure record bytes.
-
-## Use with your agent
-
-Run the setup command in your app's terminal. Add `--dry-run` first to preview file changes. Then ask the agent to write `viberaven.race.json` for your changed SQL rule, run `npx -y viberaven race`, fix and rerun.
-
-| Agent | Setup | What it uses |
-| --- | --- | --- |
-| Claude Code | `npx -y viberaven init --agents claude` | `CLAUDE.md` and a project skill |
-| Codex | `npx -y viberaven init --agents codex` | `AGENTS.md` and a project skill |
-| Cursor | `npx -y viberaven init --agents cursor` | `.cursor/rules/` guidance |
-| ChatGPT | Add `https://viberaven.dev/mcp` in custom MCP app settings, where available | Hosted guides only; no access to your local repo or race runtime |
-
-For local MCP tools, use `npx -y @viberaven/mcp` as a stdio server. Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
-
-## Local Studio
+<details>
+<summary><b>Local Studio</b></summary>
 
 Open **Race test** to run the local test and replay a broken order.
 
@@ -309,7 +393,10 @@ For an AI-built app, run `npx -y viberaven@2.0.0` to open chat, the provider boa
 
 ![VibeRaven local Studio](https://raw.githubusercontent.com/ohad6k/VibeRaven/main/assets/studio-3d.png)
 
-## Packages
+</details>
+
+<details>
+<summary><b>Packages</b></summary>
 
 | Package | Purpose | License |
 | --- | --- | --- |
@@ -321,13 +408,18 @@ For an AI-built app, run `npx -y viberaven@2.0.0` to open chat, the provider boa
 
 CLI, MCP and command package: **2.0.0**. Sessions: **0.3.15** and pg: **0.2.1**, exact CLI dependencies. If it was omitted, see the [runtime installation notes](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#run-in-your-repository).
 
-## Limitations
+</details>
+
+<details>
+<summary><b>Limitations</b></summary>
 
 - `check` reads repository evidence. It does not establish which policies or settings are live in Supabase or Vercel. A clear result is not a production-readiness certification or a security audit.
 - `race` covers supplied SQL, inputs and enumerated statement orders. Complex business rules need explicit specs; review generated assumptions and role/claims. Omitted roles run as `postgres`.
 - An incomplete run is not a pass. Replay needs the same migrations, spec, options, runtime and deterministic inputs.
 - Cloud Auth, HTTP flows, external I/O and nontransactional effects are outside the offline test. Run only SQL you trust; the runtime is not a security sandbox.
 - Selected tests do not establish universal PostgreSQL or extension compatibility, or better bug finding than a plain coding agent.
+
+</details>
 
 ## Contribute and report
 
