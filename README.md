@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/ohad6k/VibeRaven/main/assets/favicon.svg" alt="VibeRaven" width="40" height="40" />
+<p align="center"><a href="https://viberaven.dev"><img src="./assets/logo.png" alt="VibeRaven" width="110" /></a></p>
 
 # Git for running software
 
@@ -205,10 +205,12 @@ Use `viberaven verify --checkout` in a trusted compatible Supabase subscription 
 
 ## Two users at once
 
+<p align="center"><img src="./assets/card-race.jpg" alt="Two buyers try to book the last seat. Of 60 orderings, 12 failed under read committed, 12 under repeatable read and none under serializable." width="100%" /></p>
+
 `race` tests your app’s database with two users at once, on real PostgreSQL, without Docker, and replays exactly what broke. It runs on `@viberaven/sessions`: several real PostgreSQL 18.6 sessions in one PGlite WebAssembly instance.
 
 ```sh
-npx -y viberaven@2.0.0 race --example
+npx -y viberaven race --example
 ```
 
 Recorded output from the bundled example (elapsed time varies):
@@ -235,13 +237,13 @@ It works in an empty folder and preserves your repository's migrations.
 
 In your repo, for you or your coding agent:
 
-1. Run `npx -y viberaven@2.0.0 check` to find repository risks before launch.
-2. Write `viberaven.race.json` for the rule you changed: setup, two requests and the SQL that must stay true. Run `npx -y viberaven@2.0.0 race` to find what breaks when two users act at once. Start from the [spec template](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#explicit-spec).
+1. Run `npx -y viberaven check` to find repository risks before launch.
+2. Write `viberaven.race.json` for the rule you changed: setup, two requests and the SQL that must stay true. Run `npx -y viberaven race` to find what breaks when two users act at once. Start from the [spec template](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#explicit-spec).
 3. Fix, run `race` again, and replay the reported order to confirm. Keep the test in the repo. Exit 0: no enumerated order breaks the rule. Exit 1: a broken order. Exit 2: incomplete, with the cause. Review generated assumptions and role/claims.
 
 `race` is a free preview and needs Node 24+ with JSPI; the CLI enables
-the flag itself. `npx -y viberaven@2.0.0 check` is the free repository check (Node 20+).
-`npx -y viberaven@2.0.0` opens the local Studio. On Windows PowerShell, use `npx.cmd` if
+the flag itself. `npx -y viberaven check` is the free repository check (Node 20+).
+`npx -y viberaven` opens the local Studio. On Windows PowerShell, use `npx.cmd` if
 execution policy blocks `npx`.
 
 [![npm version](https://img.shields.io/npm/v/viberaven?label=npm)](https://www.npmjs.com/package/viberaven) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/ohad6k/VibeRaven/blob/main/LICENSE)
@@ -250,17 +252,21 @@ execution policy blocks `npx`.
 
 ## Replay an app workflow after an edit (Preview)
 
+<p align="center"><img src="./assets/card-verify.jpg" alt="At the first POST /api/items, the replay returns blue mug instead of Blue Mug. The saved row changes too." width="100%" /></p>
+
 Start the app on disposable local PostgreSQL and write the requests you want to
 check in `viberaven.verify.json`. Record once with `viberaven verify record`, reset
 the database, then run `viberaven verify` after your agent's edit. Each replay
-compares the selected HTTP responses and database state. Open **Studio → More →
+compares the selected HTTP responses and database state. Open **Studio → Explore flows →
 Verify** to see the latest local receipt and its first difference.
 [Example and commands](https://www.npmjs.com/package/@viberaven/cli#check-an-edit-against-a-recorded-run-preview)
 
 ## Real Postgres for tests and agents, no Docker
 
+<p align="center"><img src="./assets/card-pg.jpg" alt="Eight connections reach Postgres. Connection B waits for A to release the lock, then the tests finish." width="100%" /></p>
+
 ```
-npx -y viberaven@2.0.0 pg -- npm test
+npx -y viberaven pg -- npm test
 ```
 
 `viberaven pg` starts PostgreSQL 18 in memory, sets `DATABASE_URL` for the command, runs it and stops. Every connection gets its own backend in one WebAssembly process, so connection pools, row locks, deadlocks and `SERIALIZABLE` behave as on a server. Prisma migrations, Django tests and psql work. Use it where Docker is not available, such as a coding agent's sandbox. It listens on 127.0.0.1 on a free port and never touches an existing database. Needs Node 24+. [Examples and limits](https://github.com/ohad6k/VibeRaven/tree/main/packages/pg#readme)
@@ -284,16 +290,16 @@ read the [method and limits](https://github.com/ohad6k/VibeRaven/blob/main/docs/
 
 ## Use with your agent
 
-Run the setup command in your app's terminal. Add `--dry-run` first to preview file changes. Then ask the agent to write `viberaven.race.json` for your changed SQL rule, run `npx -y viberaven@2.0.0 race`, fix and rerun.
+Run the setup command in your app's terminal. Add `--dry-run` first to preview file changes. Then ask the agent to write `viberaven.race.json` for your changed SQL rule, run `npx -y viberaven race`, fix and rerun.
 
 | Agent | Setup | What it uses |
 | --- | --- | --- |
-| Claude Code | `npx -y viberaven@2.0.0 init --agents claude` | `CLAUDE.md` and a project skill |
-| Codex | `npx -y viberaven@2.0.0 init --agents codex` | `AGENTS.md` and a project skill |
-| Cursor | `npx -y viberaven@2.0.0 init --agents cursor` | `.cursor/rules/` guidance |
+| Claude Code | `npx -y viberaven init --agents claude` | `CLAUDE.md` and a project skill |
+| Codex | `npx -y viberaven init --agents codex` | `AGENTS.md` and a project skill |
+| Cursor | `npx -y viberaven init --agents cursor` | `.cursor/rules/` guidance |
 | ChatGPT | Add `https://viberaven.dev/mcp` in custom MCP app settings, where available | Hosted guides only; no access to your local repo or race runtime |
 
-For local MCP tools, use `npx -y @viberaven/mcp@2.0.0` as a stdio server. Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
+For local MCP tools, use `npx -y @viberaven/mcp` as a stdio server. Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
 
 ## Local Studio
 
