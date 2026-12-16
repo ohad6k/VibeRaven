@@ -1,6 +1,17 @@
 # VibeRaven Agent Context
 
-VibeRaven gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, locally, before launch and after a change.
+Git for running software. Fork your app with its Postgres data, replay requests, rewind code and rows together. VibeRaven 2.0 runs on the person's computer, with no Docker and no cloud account. It also gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, before launch and after a change.
+
+## Git for running software (2.0.0)
+
+`run` needs Node.js 24.12 or newer. It runs project code and SQL with the person's OS permissions, so use it on a trusted repository with local test data, and ask before running someone's app.
+
+- `npx -y viberaven@2.0.0 run --app --example` needs no project. It recomputes a routing decision from a recorded experiment: two versions of a small Express and Postgres app each pass the same eight requests on their own, 112 of 256 ways to move one session between them fail, and moving one remaining request to the new version passes. It changes no traffic and deploys nothing.
+- `npx -y viberaven@2.0.0 run --app` starts two local copies of a trusted, installed Node or Next.js app with its Postgres data, a base and a fork. Edit the fork, type `diff` to replay HTTP requests against both, `save draft` to keep a private checkpoint and `rewind` to return code and rows to the fork point.
+- `npx -y viberaven@2.0.0 run --app --check --base HEAD` compares the working tree with HEAD once: HTTP responses and database state after each step. Exit 0 matched, 1 a difference or failed check, 2 incomplete evidence.
+- `npx -y viberaven@2.0.0 run --plan` lists the workflows it finds without running code or SQL.
+
+Then, by task: `npx -y viberaven@2.0.0 race --example` for two users at once on real PostgreSQL, `npx -y viberaven@2.0.0 pg -- npm test` for tests on PostgreSQL 18 without Docker, `npx -y viberaven@2.0.0 check` for repository checks before launch, and `npx -y viberaven@2.0.0` for the local Studio. OBSERVED describes what ran and is not an approval; MATCH covers only the reported checks. Flags and exit codes: [CLI reference: run](https://viberaven.dev/docs/cli#run).
 
 ## Two users at once
 
@@ -140,7 +151,7 @@ Install bounded VibeRaven rules into native AI instruction files (AGENTS.md, CLA
 
 **Valid agent targets:** all, codex, claude, cursor, cursor-legacy, copilot, github-copilot, gemini, devin, windsurf, cline, roo, junie, zed
 
-Current command examples pin CLI 1.7.8, verified on disposable synthetic fixtures on 2026-11-03. Historical quoted outputs retain their captured CLI release and date; they are not new 1.7.8 quotations.
+CLI 1.7.8 was verified on disposable synthetic fixtures on 2026-11-03. Historical quoted outputs retain their captured CLI release and date.
 
 The init description below is from a local 1.7.0-rc.5 candidate run on 2026-10-25 in a disposable fixture; this candidate is not published. It verifies local rule installation, not npm publication, independent adoption or live provider state. Historical 1.6.2 task and action output below retains its original version.
 

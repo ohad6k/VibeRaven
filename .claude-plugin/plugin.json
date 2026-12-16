@@ -1,7 +1,7 @@
 {
   "name": "viberaven",
   "version": "2.0.0",
-  "description": "Production context and checks for AI-built apps across their providers. Local race tests two users at once on real PostgreSQL and replays exactly what broke.",
+  "description": "Git for running software. Fork an app with its Postgres data, replay requests and rewind code and rows together, locally. Also tests two users at once on real PostgreSQL and checks Supabase and Vercel repos before launch.",
   "author": {
     "name": "VibeRaven",
     "url": "https://github.com/ohad6k/VibeRaven"

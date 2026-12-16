@@ -1,7 +1,7 @@
 {
   "name": "viberaven",
   "version": "2.0.0",
-  "description": "Production context and checks for AI-built apps across their providers. Local race tests two users at once on real PostgreSQL and replays exactly what broke.",
+  "description": "Git for running software. Fork an app with its Postgres data, replay requests and rewind code and rows together, locally. Also tests two users at once on real PostgreSQL and checks Supabase and Vercel repos before launch.",
   "author": {
     "name": "VibeRaven",
     "url": "https://github.com/ohad6k/VibeRaven"
@@ -20,8 +20,8 @@
   "hooks": "./hooks/viberaven-supabase-safety.json",
   "interface": {
     "displayName": "VibeRaven",
-    "shortDescription": "Production context, checks and two-user PostgreSQL race tests.",
-    "longDescription": "VibeRaven gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, locally, before launch and after a change. Run npx -y viberaven@2.0.0 race --example, then check, race, fix and replay in your repo. Open the Studio for provider context, releases and diffs.",
+    "shortDescription": "Git for running software: fork, replay and rewind an app with its Postgres data.",
+    "longDescription": "Git for running software. Fork your app with its Postgres data, replay the same requests and rewind code and rows together, on your computer with no Docker. Start with npx -y viberaven@2.0.0 run --app --example, which needs no project, then run --app in a trusted Node or Next.js app. VibeRaven also tests two users at once on real PostgreSQL (race), runs tests on PostgreSQL 18 (pg), checks Supabase and Vercel repos (check) and opens the Studio.",
     "developerName": "VibeRaven",
     "category": "Developer Tools",
     "capabilities": [
@@ -33,6 +33,7 @@
     ],
     "websiteURL": "https://github.com/ohad6k/VibeRaven",
     "defaultPrompt": [
+      "Use fork-and-replay when a code change needs to run on a copy of the app with its Postgres data, replay the same requests and rewind code and rows before merging.",
       "Use architecture-context at the start of real app work to ask low-level product questions, then route answered work to architecture-plan before a fix.",
       "Use the VibeRaven flow: architecture questions -> architecture plan -> version/release context -> provider boundary -> MCP/Studio context -> scoped fix.",
       "Ask concise missing-context questions before planning when architecture, last working version, provider, or deploy target is unclear.",

@@ -3,37 +3,37 @@
 Real PostgreSQL 18 for tests and coding agents. No Docker, no system install.
 
 ```
-npx -y viberaven@1.22.0 pg -- npm test
+npx -y viberaven@2.0.0 pg -- npm test
 ```
 
 It starts PostgreSQL in memory, sets `DATABASE_URL` for your command, runs it, stops, and exits with your command's exit code.
 
 Every client connection gets its own PostgreSQL backend inside one WebAssembly process. Two connections can hold two open transactions at once, so connection pools, row locks, deadlock detection and `SERIALIZABLE` behave as they do on a server.
 
-`viberaven pg` is one of [VibeRaven](https://github.com/ohad6k/VibeRaven)'s commands. VibeRaven runs real checks for AI-built apps on your machine: it finds what breaks before launch, runs it on real Postgres and replays the evidence. This package is the same program on its own: `npx -y @viberaven/pg@0.2.0 -- npm test`.
+`viberaven pg` is part of [VibeRaven](https://github.com/ohad6k/VibeRaven). This package is the same program on its own: `npx -y @viberaven/pg@0.2.1 -- npm test`.
 
 ## Examples
 
 ```
 # Node test suite
-npx -y viberaven@1.22.0 pg -- npm test
+npx -y viberaven@2.0.0 pg -- npm test
 
 # Prisma: migrations need a shadow database, which works
-npx -y viberaven@1.22.0 pg -- npx prisma migrate dev --name init
+npx -y viberaven@2.0.0 pg -- npx prisma migrate dev --name init
 
 # Django: the test runner creates and drops its own test database
-npx -y viberaven@1.22.0 pg -- python manage.py test
+npx -y viberaven@2.0.0 pg -- python manage.py test
 
 # Load a schema first, then run tests
-npx -y viberaven@1.22.0 pg --sql supabase/schema.sql -- npm test
+npx -y viberaven@2.0.0 pg --sql supabase/schema.sql -- npm test
 
 # Keep a server running and connect with any client
-npx -y viberaven@1.22.0 pg
+npx -y viberaven@2.0.0 pg
 #   DATABASE_URL=postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable
 psql "postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable"
 ```
 
-If your app reads another variable name, map it: `npx -y viberaven@1.22.0 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
+If your app reads another variable name, map it: `npx -y viberaven@2.0.0 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
 
 In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGSSLMODE`.
 
@@ -42,10 +42,14 @@ In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGS
 Run your own supabase-js code and tests against real Postgres 18, with no Docker and no Supabase project.
 
 ```
-npx -y viberaven@1.22.0 pg --supabase -- npm test
+npx -y viberaven@2.0.0 pg --supabase -- npm test
 ```
 
-It loads a pinned Supabase platform stand-in: the `anon`, `authenticated` and `service_role` roles, the `auth` and `storage` schemas, `auth.uid()`, `auth.role()`, `auth.jwt()` and `auth.email()`, the `extensions` schema with `uuid-ossp` and `pgcrypto`, and the default grants. Then it applies `supabase/migrations` in name order, each file in its own transaction. A failing file is rolled back and reported with its line and SQLSTATE, and the rest still run. Files that are not named `<timestamp>_name.sql` are skipped, as the Supabase CLI does.
+It loads a pinned Supabase platform stand-in with the `anon`, `authenticated` and `service_role` roles, the `auth` and `storage` schemas, `auth.uid()`, `auth.role()`, `auth.jwt()` and `auth.email()`, the `extensions` schema with `uuid-ossp` and `pgcrypto`, and the default grants. It applies `supabase/migrations` in name order and skips files outside the `<timestamp>_name.sql` convention.
+
+Each file starts in its own transaction. Ordinary errors roll back the file and the report gives the SQLSTATE and line when available. If a mixed file hits an unavailable extension, the CLI retries one statement at a time with savepoints. Concurrent index operations run outside the transaction when necessary. Review **partly applied** files even when the command exits successfully. The report lists skipped statements and schema substitutions, including in quiet mode.
+
+In mixed files, the vector stand-in stores `real[]` values without dimension checks, distance operators or vector indexes. The pg_cron stand-in records `cron.schedule` calls in `cron.job` and never executes those jobs. A migration containing only an unavailable extension still fails. Use PostgreSQL with the real extensions to test those features.
 
 It serves a PostgREST-compatible API at `SUPABASE_URL/rest/v1` and sets these for your command:
 
@@ -58,10 +62,10 @@ Each request runs as the role in its JWT, with `request.jwt.claims` set, so row 
 
 ```
 # Seed after the migrations
-npx -y viberaven@1.22.0 pg --supabase --sql supabase/seed.sql -- npm test
+npx -y viberaven@2.0.0 pg --supabase --sql supabase/seed.sql -- npm test
 
 # Keep it running and print the URL and keys in .env form
-npx -y viberaven@1.22.0 pg --supabase > .env.test
+npx -y viberaven@2.0.0 pg --supabase > .env.test
 ```
 
 | Option | Default | |

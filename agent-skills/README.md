@@ -5,6 +5,7 @@ Skills that teach AI coding agents to use VibeRaven — the control layer for AI
 Install with the Agent Skills CLI:
 
 ```bash
+npx -y skills@1.7.0 add ohad6k/VibeRaven --skill fork-and-replay
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill vercel-supabase-launch-check
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill viberaven
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill real-postgres
@@ -16,6 +17,8 @@ npx -y skills@1.7.0 add ohad6k/VibeRaven --skill go-live
 ```
 
 ## The skills
+
+**`fork-and-replay`**: Git for running software. Forks a trusted Node or Next.js app with its Postgres data, replays the same requests on both versions and rewinds code and rows together, with `npx -y viberaven@2.0.0 run --app`. Starts from `npx -y viberaven@2.0.0 run --app --example`, which needs no project.
 
 **`vercel-supabase-launch-check`**: the pre-launch entry point. Triggers on the questions people actually ask before shipping a Vercel + Supabase app (tables missing RLS, a leaked service role key, env vars that differ in production, a Stripe webhook failing after deploy), runs the free local check, and explains each finding without calling the app secure.
 

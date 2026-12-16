@@ -4,7 +4,7 @@
     "name": "Ohad Krispin"
   },
   "metadata": {
-    "description": "VibeRaven production context and checks, local two-user race tests and hosted SQL guidance."
+    "description": "VibeRaven: Git for running software (fork, replay and rewind locally), two-user race tests and hosted SQL guidance."
   },
   "plugins": [
     {

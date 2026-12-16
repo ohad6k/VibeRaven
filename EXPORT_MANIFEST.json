@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-16T19:51:32.971Z",
+  "exportedAt": "2026-12-16T23:23:51.161Z",
   "sourceRepo": "ohad6k/viberaven-dev",
   "targetRepo": "ohad6k/VibeRaven",
   "held": [
@@ -440,6 +440,14 @@
     [
       "export/public-discovery-staging/commands/viberaven-launch.toml",
       "commands/viberaven-launch.toml"
+    ],
+    [
+      "export/public-discovery-staging/commands/viberaven-check.toml",
+      "commands/viberaven-check.toml"
+    ],
+    [
+      "docs/public-repo/pg.md",
+      "docs/pg.md"
     ],
     [
       "export/public-discovery-staging/plugins/viberaven/.claude-plugin/plugin.json",

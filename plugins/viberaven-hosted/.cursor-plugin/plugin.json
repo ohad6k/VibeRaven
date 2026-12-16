@@ -1,5 +1,5 @@
 {
-  "description": "Production context and checks for AI-built apps across their providers. Hosted SQL and error guidance; use local race tests for two users at once on real PostgreSQL.",
+  "description": "Hosted Supabase SQL and error guidance for AI-built apps. This server runs no local code: forking an app with its Postgres data, replay, rewind and race tests run on your computer with the viberaven npm package.",
   "author": {
     "name": "Ohad Krispin",
     "email": "ohadkrispin@gmail.com",
@@ -16,7 +16,7 @@
     "security-review"
   ],
   "name": "viberaven-hosted",
-  "version": "1.10.0",
+  "version": "2.0.0",
   "logo": "assets/logo.png",
   "displayName": "VibeRaven",
   "hooks": "./hooks/cursor.json"
