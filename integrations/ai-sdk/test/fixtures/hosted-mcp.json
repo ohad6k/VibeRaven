@@ -1365,7 +1365,7 @@
           {
             "name": "explain_finding",
             "title": "Explain a VibeRaven finding",
-            "description": "explain_finding({\"gap_id\":\"rls_disabled\"})\nUse after a check returns a finding id, such as rls_disabled or env_var_drift, to understand and fix that VibeRaven 1.10.0 finding. Returns detection scope, impact, fix guidance and coverage limits quoted from viberaven.dev with source links. Unknown ids return found: false and known ids. For a raw error without a finding id, use search_guides.\nLimits: explains published rules only; does not read your repo, database or Vercel project.",
+            "description": "explain_finding({\"gap_id\":\"rls_disabled\"})\nUse after a check returns a finding id, such as rls_disabled or env_var_drift, to understand and fix that VibeRaven 2.0.0 finding. Returns detection scope, impact, fix guidance and coverage limits quoted from viberaven.dev with source links. Unknown ids return found: false and known ids. For a raw error without a finding id, use search_guides.\nLimits: explains published rules only; does not read your repo, database or Vercel project.",
             "inputSchema": {
               "type": "object",
               "properties": {

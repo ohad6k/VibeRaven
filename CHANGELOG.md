@@ -7,21 +7,120 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-16
+
+**Git for running software.** Fork your app together with its Postgres data, change the code, replay the same requests and rewind code and rows together, on your computer. No Docker, no cloud account. Start with `npx -y viberaven@2.0.0 run --app --example`. 1.22.1 was never published to npm; its fixes ship here.
+
+### Preview: run, fork, replay and route
+
+- Preview mixed-version routing for trusted CommonJS Express and Postgres apps. Each sequential request can run on a different version. `run --app --example` replays a recorded PERN experiment where both versions pass alone and 112 of 256 mixed routes fail. `run --app --routing report.json --prefer ... --past N` replans offline and returns the closest passing route, or BLOCK when no completion passes. Nothing is deployed and no traffic changes. Studio shows the example under Timeline, and MCP `viberaven_verify_compare` accepts `mode: "routing"`.
+- Share SQL work across running Express versions in the `shared-express` preview, with full unshared controls. Check every subset of up to ten literal edits and report the smallest failing and largest passing groups.
+- Accept PUT, PATCH and DELETE steps in `viberaven.app.json`.
+
+- Preview project workflows with `run --plan`. The trusted project run now discovers fixed query batches, incident cases, generated column changes relative to HEAD and supported rename rehearsals.
+- Integrate Splice, Replay and Reconcile. Review a rollback model, check a candidate bridge and request the missing evidence for a decision through the CLI or Studio. MCP now includes viberaven_reconcile.
+
+- Reuse fixed-key PostgreSQL overwrites across divergent histories. Preserve the rule outcome and state at each step, even when the final rows match. The example compares the new execution plan with the previous one and independent controls.
+- Scope response checks to a unique pair of literal `within` boundaries. The GitHub Action supports `fail-on: strict`.
+- Accept Express 5 and Zod 4 as optional replay peers. Verify both peer generations in the packaged CI workflow.
+- Share fixed SQL prefixes and identical continuations after state convergence. Compare every step with unshared controls using `run --example --benchmark`.
+- Compare batches of trusted Node edits with verified database resets. Inspect both batch modes in Studio and MCP.
+- Opt into private fork checkpoints before explicit fork, rewind and quit commands with `run --app --autosave`.
+
+- Start two local Node or Next.js app branches with separate Postgres instances using `run --app`.
+- Save working source and rows together, rewind, and test a file and row merge in a third process.
+- Compare HTTP results and database changes with HEAD through CLI, Studio and MCP. Flag inconclusive repeatability controls.
+
+- Add one project run across the CLI, Studio and MCP. Discover migration history and supported workflow adapters.
+- Add local Git-backed data checkpoints, replay at a migration boundary and optional independent prefix verification.
+
+### Studio
+
+- Redesigned local Studio. A first visit starts with an explicit agent connection test and a one-click rollout example; returning visits open the current conversation with drafts kept.
+- Findings, race, verify and agent actions are explicit panels with their own result views, and an example fix is rechecked in isolation.
+- The project board can be viewed in 3D, race and rollback outcomes are illustrated on the booked seat, and every panel fits phones.
+
+### Opt-in GitHub Actions gate
+
+- Generate the workflow with `init --ci --gate`. Check the proposed merge against the target branch's SQL and RACE rules. Incomplete checks return a separate nonzero exit code.
+
+### Git for running software (CLI preview)
+
+- Branch, diff, restore and merge local Postgres data under one running app with `viberaven timeline`.
+- Rehearse a merge with `preview`. Check database constraints and an optional SQL rule, then roll back. Export committed history privately with `save`.
+- Run `viberaven timeline --example` to reproduce a checkout conflict between two different rows.
+
+### Virtual users preview
+
+- Save a supported checkout, SQL rule or migration check as a local .vr file. Inspect it without execution, reproduce in a clean folder, or compare a saved checkout with a new commit. Studio can save and open files. The MCP comparison tool can open a trusted file.
+
+- Run `viberaven users --example` to replay eight overlapping checkout attempts and a controlled edit, or `viberaven users` on supported local projects.
+- Use `verify --auto` for one trusted checkout revision. Studio and MCP now share the local execution paths and return scoped evidence.
+
+### Filesystem compatibility
+
+- Studio reports and RACE proof files can be created where hard links are unavailable. Exclusive creation preserves existing files. Incomplete owner records still block publication.
+
+### Security
+
+- MCP tools run only inside allowed folders: the workspace roots the MCP client shares, plus the folders listed in `VIBERAVEN_MCP_ALLOWED_ROOTS`. A tool's `cwd` and path arguments can no longer reach other folders through absolute paths, `../`, symlinks or Windows junctions (CWE-22, path traversal). Every earlier `@viberaven/mcp` release accepted any folder, as did the `viberaven mcp` server in every `@viberaven/cli` release up to 1.22.0. Reported privately by a security researcher.
+- The CLI refuses to write `.viberaven/` files, agent rules files and fixes through a link that leads out of the project, whether it runs directly or through MCP.
+
 ### Added
 
-- Plan to build database schemas without Docker from Supabase and SQL migrations, Prisma, Drizzle, Django and Rails repositories.
-- Plan to ship PGlite with the CLI. Extra runtime setup requires a privacy review.
-- Plan for `init` to add a Repository checks section to `AGENTS.md`.
-- Plan for a Studio board with Scan, Fix, Re-check and Launch steps, a fix panel and prompts for connected agents.
+- `verify --checkout --base deployed --head fix-a,fix-b` shares database transitions between alternatives on the reviewed schema and reports a minimum set of recorded schedules that expose all failing candidates. `verify --example --fixes` shows why an edit can pass alone and fail alongside old code.
+- `verify --example --benchmark` reproduces an extra customer with two bundled revisions of a Supabase Community checkout. `verify --checkout` tests committed revisions in a compatible project. Requires Node 24.12+. Customer search and creation are simulated. The example exits successfully when the expected failure reproduces.
+- `init --github --runner` writes one GitHub Actions workflow, `.github/workflows/viberaven.yml`, that compares base and head data on each pull request and keeps one updated comment. It needs no GitHub App, secret or VibeRaven account. Preview it with `--dry-run`.
+- `verify --base --head` has a built-in Stripe fake: a binding of kind `stripe` or a `{"$stripe": true}` argument, with per-method responses, deterministic ids and injected failures. Every call is recorded in `stripe-fake.calls` and compared like a table, so a head that calls `refunds.create` twice is a DIFFERENCE.
+- `.viberaven/replay.json` can declare `scenarios`: events with payload overrides, explicit duplicates, one-time checkouts, and SQL or app-function steps between events. Each scenario is compared with its baseline and reported as BREAK, OK or UNCLEAR. Example app: `examples/money-paths`.
+- When replay needs seed data, `check --replay` prints the replay.json path and a template with the tables and keys the handler looked up and did not find.
 
 ### Fixed
 
-- Forward migration findings would omit explicitly marked rollback SQL.
-- Prisma scalar lists would use the correct nullability. Foreign-key findings would account for partial and multi-column indexes.
 
-### Experimental
+- `race --auto` also runs functions only the service role may call, as that role, and runs functions over money, stock, capacity, credits, quotas or bookings first and admin tools last. Functions the diff touches run before those: against `--base <ref>`, or uncommitted changes by default. It prints the plan before any check runs, takes `--scope <glob|function>` and `--budget <seconds>` (default 600), and says why when no check could run.
+- `race --real` reads application source before tests, so a large test tree no longer uses up the inventory before the modules a handler imports, and it follows a relative tsconfig `extends` for path aliases. On a 3,600-file Next.js app, 6 handlers now reach execution instead of 0.
+- `race --deep` explores orders inside function bodies by their number of preemptions, fewest first. When it reaches its limit it reports the bound that finished (every order with at most N preemptions held) and what to try, instead of only "deep scheduling limit reached". A broken order found before the limit is reported as broken. The in-function search in plain `race` and `race --auto` uses the same order and states its bound.
+- `race` labels a rule that breaks with one request finished before the other began as not a race, and a break only at repeatable read or serializable as such when read committed held. When the check read returned no rows, the fix hint suggests a unique index, an exclusion constraint or an advisory lock instead of `SELECT ... FOR UPDATE`.
+- `race` applies a Supabase migration that fails only on an extension unavailable offline one statement at a time, as `check` does. Skipped statements are listed with file and line, and the schema is marked conditional. An explicit `--bootstrap` now runs after the Supabase prelude; `--no-supabase-prelude` opts out.
+- `.viberaven/replay.json` can name the handlers to replay as `"handlers": [{ "path", "httpPath", "framework" }]`, and a Hono module can export its app as `app`.
+- A failed replay control names the app file and line it failed at, with the stack under `VIBERAVEN_REPLAY_DEBUG=1`. A route that only verifies and dispatches has its event cases read from the app modules it imports.
+- `check --replay` works from a plain install: the replay database engine is a CLI dependency. Node built-ins with no outside effect (such as `node:async_hooks`) and local `.json` imports load as they are.
+- `race` reads migrations laid out as one folder per migration with a `migration.sql` file (Prisma, Drizzle 1.x), from `--migrations` or from `prisma/migrations` and `drizzle` when the project has no Supabase folder.
+- A failed replay control now leaves untested cases unclear and prevents another handler's pass from making the report clear. Executed breaks still take precedence.
+- Revision comparisons support project-root modules, per-revision TypeScript path aliases and local client factories or arguments in plain calls.
+- Idle `pg` clients receive committed `LISTEN` notifications without sending another query.
+- `pg --supabase` keeps usable statements in mixed migrations with unavailable extensions and runs concurrent indexes outside transactions. It reports skipped statements and schema-only vector and pg_cron substitutions as partial migrations.
+- `viberaven verify` (Preview) now replays real migration chains. When a migration file fails as a whole, verify applies it again one statement at a time and skips the statements that fail, such as an extension the local engine lacks or an object made in the dashboard. The result lists every skipped statement per revision, and a missing recipe table or column names the statement that failed. Before, verify stopped at the first failing file, so most real apps never reached a comparison.
+- `viberaven verify` (Preview) pins the clock and generated ids before the migrations run, so rows a migration seeds are the same in every run. The JSON result lists every differing step, not only the first.
+- `viberaven verify` (Preview) reports DIFFERENCE when a database call fails on one revision only, for example a write the base refuses and the head saves. The failed call is in `failed`. Failures in the recipe or its bindings, and failures on both revisions, stay INCONCLUSIVE. A base/base or head/head control only asks whether two runs of one revision are identical, failed steps included.
+- `viberaven verify` (Preview) signs the client in as the recipe user when the recipe role is `authenticated`: `auth.getUser`, `getSession` and `onAuthStateChange` return that user. `auth.users` has a row for it and for every user a seeded row points at, so the app's own inserts pass those foreign keys.
+- `viberaven verify` (Preview) gives React to a plain-call recipe whose module imports react. Nothing is rendered.
+- `viberaven verify` (Preview) shows the differing values of rows past the first twenty in a table, for tables up to 256 KB. Verdicts do not change.
+- `viberaven check` finishes on a Supabase repo with migrations without a separate PGlite install. PGlite 0.5.8 is now a regular dependency of the CLI. The install hint appears only when PGlite really fails to load, and a replay that ran but could not settle the migrations says so instead of repeating the same command.
+- `viberaven check --replay` reports incomplete with exit code 2 when no sequence reached OK or BREAK. Before, a replay where every sequence stayed unclear reported clear with exit code 0 and "No executed breaks".
+- `viberaven check --replay` loads packages such as supabase-js, stripe and zod from the app's own `node_modules` first, then from the CLI. Any other package import gets a lazy stub that is recorded and only matters when the handler calls it. A sequence that calls a stub is UNCLEAR and names the module.
+- `viberaven check` counts a hand-written HMAC over the raw body as Stripe signature verification when it compares with `timingSafeEqual` (also inside `signatures.some(...)`) or with `===` / `!==`.
+- `viberaven check` identifies the provider by its signature header before it calls a webhook handler Stripe. A handler that reads another provider's signature header, such as `x-paystack-signature` or `verif-hash`, and no Stripe signature, is no longer reported as an unverified Stripe webhook.
+- `viberaven check` accepts a Content-Security-Policy set with `response.headers.set` in a middleware helper the handler returns, and reads matchers with escaped characters such as the Supabase SSR template.
+- `viberaven check` finds `app/not-found.tsx` in repos with more than 1000 files.
+- `viberaven check` treats a partial unique index on the provider reference column as durable dedup when the insert's fixed values match the index condition, for example `WHERE status = 'success' AND provider_reference IS NOT NULL`.
+- `viberaven check` replays migrations that create `pg_cron`. The local Supabase setup now stands in for it with a `cron` schema, a `cron.job` table and `cron.schedule`, `cron.unschedule` and `cron.alter_job` that record jobs and never run them. Before, `CREATE EXTENSION pg_cron` in a first migration stopped the SQL replay for the whole project.
+- `viberaven check` counts a route as a Stripe webhook only with Stripe evidence: a Stripe import, a stripe-signature header read, or a Stripe event type. An app's own invoice routes and an outgoing webhook catalog that lists `invoice.paid` are no longer reported as unverified Stripe webhooks.
+- `viberaven check` follows middleware passed to `app.post` and `app.use` (Hono, Express), including a middleware factory such as Hono's `createMiddleware`, when it looks for Stripe signature verification.
+- `viberaven changes` no longer reports the Supabase Data API grants change for tables the migrations revoke from anon and authenticated, or grant to service_role only, or tables outside the public schema.
+- `viberaven check` no longer lists migration files named after a service account, OpenPGP or git-crypt encrypted files, or an env file holding only the Supabase CLI's local default keys on a localhost URL as private credential files.
+- `viberaven check` replays migrations with verify's statement-by-statement fallback. When a file fails as a whole, it applies again one statement at a time, and the statements that fail, such as an extension the local engine lacks, are skipped and listed with file, line and reason in `sqlRuntime[].skipped`. The summary gives the count. A finding on a table or function a skipped statement names stays needs_runtime_check, and a skipped statement that changes privileges broadly or runs dynamic SQL keeps the whole project open and is named in the reason. Before, one unavailable extension stopped the SQL replay for the whole project.
+- `viberaven check` proves server fields on migrations with the same fallback. A statement a migration ran inside its own `BEGIN` before a failing one is no longer lost, and a function body with a numbered dollar tag such as `$fn1$` is no longer split into failing pieces that left the finding UNPROVEN.
+- `viberaven check --replay` loads the schema with the same fallback, so one failing statement no longer drops its whole file. The result counts the skipped statements, and a sequence that touches a table a skipped statement names is UNCLEAR with the file and line.
+- `viberaven verify` (Preview) keeps the rest of a migration file when a statement has a syntax error, for example a psql meta-command. Before, the error aborted the file's transaction and its applied statements were rolled back. A statement that cannot run inside a transaction, such as `CREATE INDEX CONCURRENTLY`, now runs on its own instead of being skipped.
+- `viberaven check` replays only a project's migration chain when `supabase/migrations` exists: the files directly inside that folder plus `supabase/seed.sql`. Declarative schemas, scripts, docs, rollback scripts and moved or nested migrations are listed in `sqlRuntime[].notApplied` and never applied. Before, they ran after the migrations, so a rollback script or an ops script could change the result. `viberaven check --replay` leaves nested migration folders and ORM SQL out of the schema load the same way.
+- `viberaven check` reports an INSERT policy with `WITH CHECK (true)` for signed-in users as a warning, not critical, when the table has no user, company or tenant column and no read policy for those users. It has its own title, "Any signed-in user can append rows to this table", and the message says what such a caller can do: append made-up rows that a service-role reader may trust. A table with an account key, a read policy for the same users, or an anonymous insert policy stays critical.
 
-- `check --serial` compares concurrent requests with serial runs. `check --rollout` checks compatibility between app versions during a deploy. An incomplete run gives no verdict.
+### Changed
+
+- The CLI pins `@viberaven/pg` 0.2.1. It adds `applyMigrations(run, dir, { statements: true })`, which verify uses, and `applyStatementsWith` in `@viberaven/pg/supabase/split.mjs`, which check and replay share with it. `viberaven pg` applies migrations as before. Sessions stays at 0.3.15.
+- Express 5 and Zod 4 are accepted as optional replay peers next to Express 4 and Zod 3.
 
 ## [1.22.0] - 2026-12-14
 
@@ -39,10 +138,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- `viberaven verify` (Preview) records and replays a local app workflow and reports the first response or database change. When a response, a database state or a step is missing, verify reports INCOMPLETE (exit 3), never the same result.
+- `viberaven verify` (Preview) records and replays a local app workflow and reports the first response or database change.
 - `snapshot`, `fork` and `restore` stage disposable local PostgreSQL state for verification. Verify can run against a fork and report the restore result.
 - Studio shows the latest local verify receipt and diff under More → Verify.
-- `viberaven pg` starts real PostgreSQL 18 for tests and coding agents without Docker: `npx -y viberaven pg -- npm test`. Each connection gets its own backend in one WebAssembly process, so pools, row locks, deadlocks and `SERIALIZABLE` behave as on a server. It listens on 127.0.0.1 on a free port, keeps data in memory and stops with the command. Also published alone as `@viberaven/pg` 0.1.0. The agent rules, the `viberaven` skill and a new `real-postgres` skill tell agents when to use it.
+- `viberaven pg` starts real PostgreSQL 18 for tests and coding agents without Docker: `npx -y viberaven@2.0.0 pg -- npm test`. Each connection gets its own backend in one WebAssembly process, so pools, row locks, deadlocks and `SERIALIZABLE` behave as on a server. It listens on 127.0.0.1 on a free port, keeps data in memory and stops with the command. Also published alone as `@viberaven/pg` 0.1.0. The agent rules, the `viberaven` skill and a new `real-postgres` skill tell agents when to use it.
 
 ### Changed
 
@@ -61,34 +160,29 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - `race --real` explains when Docker cannot start.
 - On Windows, `check` retries for about two seconds when another process briefly holds `.viberaven/source-check.json` open, instead of failing with EPERM.
 
-## [1.20.2] - 2026-12-01
+## [1.20.2] - Release candidate
 
 ### Fixed
 
-- The feedback workflow generated by `viberaven init --github` uses separate npm user and global configuration files so installation succeeds on GitHub-hosted runners.
+- Generated GitHub workflows use distinct empty npm user and global config files so the CLI install can run on GitHub-hosted runners.
 
-## [1.20.1] - 2026-12-01
+## [1.20.1] - Release candidate
 
 ### Fixed
 
-- A cold install sets up the local race engine automatically when a race candidate needs it. The CLI reports setup progress and records setup time in JSON output.
+- The first `check --race` that needs extra engine packages installs them in the VibeRaven cache. The CLI shows setup progress and keeps the project files unchanged.
 
-## [1.20.0] - 2026-12-01
-
-### Added
+## [1.20.0] - Release candidate
 
 - Run `viberaven init --github` to set up VibeRaven PR Check and add guidance to `AGENTS.md`. The GitHub workflow checks the exact commit at the head of each pull request by reading its source files.
-- Run `viberaven check --scene <file.scene.mjs> [path]` to test a route, job, or webhook with two or three actors and a local PostgreSQL database. `exactly_once` checks that an effect happens once, `no_lost_write` checks that acknowledged writes are kept, and `latest_wins` checks that an older event cannot overwrite a newer result. A failure must replay twice. If VibeRaven cannot reach a verdict, it explains why. See the scene guide in `race-explore/SCENE2.md`.
-
-### Changed
-
 - Source checks produce fewer false alarms for debug routes, Supabase access and storage rules, and Stripe webhooks. They use evidence from imports, access checks, and what the code reads or writes.
+- Run `viberaven check --scene <file.scene.mjs> [path]` to test a route, job, or webhook with two or three actors and a local PostgreSQL database. `exactly_once` checks that an effect happens once, `no_lost_write` checks that acknowledged writes are kept, and `latest_wins` checks that an older event cannot overwrite a newer result. A failure must replay twice. If VibeRaven cannot reach a verdict, it explains why. See the scene guide in `race-explore/SCENE2.md`.
 
 ## [1.19.0] - 2026-11-30
 
 ### Added
 
-- Run `npx -y viberaven check --race` before shipping code that enforces a quota, invitation cap, or similar limit. It runs two requests against a local PostgreSQL database and reports a race only if the failing order reproduces twice. The result includes a replay command.
+- Run `npx -y viberaven@2.0.0 check --race` before shipping code that enforces a quota, invitation cap, or similar limit. It runs two requests against a local PostgreSQL database and reports a race only if the failing order reproduces twice. The result includes a replay command.
 - Race checks can run supported Prisma, Drizzle, pg, postgres.js, and supabase-js code, including Supabase Edge Functions and SQL functions called through RPC. If a candidate cannot run, the result gives the reason. Follow the CLI's install prompt to add the optional local engine packages.
 - Pass `--scene <file>` to give the race check test data and tell it which app code to call. VibeRaven still runs both requests and checks the outcome. See the [scene contract](https://unpkg.com/@viberaven/cli@1.19.0/race-explore/SCENE.md) shipped with the CLI.
 - `viberaven init` adds instructions in `AGENTS.md` to run the check before launch or after a migration and read the task list. Use `init --dry-run` to preview the changes. A local text-mode `check` suggests `init` when it cannot find VibeRaven instructions.
@@ -102,106 +196,125 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [1.18.1] - 2026-11-29
 
+### Fixed
+
+- If a required check cannot finish, `viberaven check` returns `incomplete` with the reason and exit code 2.
+- If the report writer is interrupted mid-write, the next check recovers the report before it starts a new one.
+- If npm stops with `EBADDEVENGINES` in a repository that requires pnpm, run `npx -y viberaven@1.18.1 check /path/to/repo` from a neutral directory.
+
+## [1.18.0] - 2026-11-29
+
 ### Added
 
-- `check --fix` can write locally verified fixes for supported Supabase access rules. Use `check --replay --fix` for supported Stripe webhook handlers, or `--dry-run` to preview supported migration fixes. The report flags findings that still need an intent review.
-- `prove` checks cross-user access rules against a local database built from your migrations. Use `--claim` to check a specific access rule.
-- `check --db` can compare database schema, policy and grant metadata with your migrations using a read-only connection. It reads no application rows.
-- Expanded checks for Supabase Storage, database functions, Edge Functions and Auth settings, and for Stripe handlers that suppress retries or apply stale events.
+- A bug the check finds is only useful if you can close it without breaking your app. `viberaven check --fix` writes a migration for a column a signed-in user can set on their own row, and for a policy that lets one user reach another user's rows, and keeps it only if the same in-memory Postgres run shows the hole closed, the owner's own updates still working and `service_role` unaffected. `viberaven check --replay --fix` patches a Stripe handler that broke on a repeated or out-of-order event and replays the patched copy. `--dry-run` prints the migration without writing it.
+- Not every open policy is a mistake: a public sign-up form is meant to accept anonymous inserts. `viberaven check` now reads your own code (who writes the column, what the forms and policies say, comments and names) and labels each proved finding BUG, BY_DESIGN or REVIEW, with the file and line behind the label. A fix is offered only for BUG. A REVIEW or BY_DESIGN finding keeps the proof and asks you to confirm the intent.
+- `viberaven prove --claim '<json>'` runs one claim about your policies, such as "user B cannot read user A's orders", in the in-memory Postgres and answers with the statement and its result. `viberaven prove` runs the cross-owner proof on every table with owner-based policies.
+- Your migrations can say one thing and your database another. `viberaven check --db <postgres-url>` (or `VIBERAVEN_DB_URL`) reads table, policy and grant metadata from the database in a read-only transaction, never row data, saves it to `.viberaven/schema-snapshot.sql`, runs the usual checks on it and lists what differs from the migrations.
+- Nine new Supabase checks for what the first release of `check` skipped: a public Storage bucket holding private files, a Storage policy that ignores the object path, a `SECURITY DEFINER` function without a pinned `search_path`, a server-only function callable by clients, an Edge Function with JWT verification off, an Edge Function that writes with the service role and checks no caller, and production Auth settings that skip email confirmation, allow a localhost URL or keep the default password length.
+- Two new Stripe webhook checks: a handler that returns success after its own processing failed, so Stripe never retries, and one that writes subscription state from the event without checking its age or asking Stripe for the current state.
+
+### Changed
+
+- `viberaven check` skips the Supabase RLS, pooler and Data API checks when no Supabase integration appears in the repository, and says so, instead of reporting them against a database the app does not use.
+- Source reading on large repositories is batched by file size. Output is unchanged on the repositories we compared it on.
+- The server-field proof starts with the scan instead of after it, so a repository with a column the server should own no longer waits an extra second for it.
 
 ### Fixed
 
-- Required checks that could not finish return `incomplete` with a reason and exit code 2. After an interrupted report write, the next run recovers the report.
-- Reduced false alarms for webhook signature verification, environment settings and Supabase checks in repositories that do not use Supabase.
-- If npm rejects an ad hoc run in a pnpm-only repository with `EBADDEVENGINES`, run `npx -y viberaven@1.18.1 check /path/to/repo` from another directory.
+- A Stripe webhook that verifies the signature through a delegated route, a workspace package, Remix, Nest or a re-exported `POST` was reported as unverified, and a billing plugin registered on the server was reported as having no webhook.
+- An example-env check no longer reports names that are documented in a setup README or a tracked defaults file, and no longer counts test and config files as code that reads them.
+- A `findMany` inside a comment was reported as an unbounded query. A debug-route finding no longer fires when the secret is only used as a signing key. A Content-Security-Policy set through a known config wrapper is recognized. A database URL configured in Prisma, Cloudflare D1 or Auth.js template files is recognized.
+- On 20 large public apps, the false alarms from five rules (RLS disabled, pooler port, unverified webhook, Data API grant without RLS, missing auth secret) went from 31 to 1.
 
 ## [1.17.0] - 2026-11-28
 
 ### Added
 
-- `check` tests whether a signed-in user can change fields your server should control, such as account roles, using a local database built from your migrations.
-- `check --replay` tests Stripe handlers with duplicate and out-of-order events in a local sandbox. Events that cannot reach a database write or side effect are marked unclear.
+- A signed-in user can sometimes change a column your server is meant to own, such as `plan` or `role`, and nothing in the code shows it. `viberaven check` now proves this in an in-memory Postgres built from your migrations: it runs the update as a signed-in user, prints the statement and result, and drops findings Postgres refuses. Each finding also lists where the code writes that column.
+- A Stripe webhook that works once can break when Stripe sends the same event twice or out of order: a cancelled subscription comes back, a receipt goes out twice, a payout is written twice. `viberaven check --replay` runs your webhook handlers against duplicate and out-of-order test events in a local sandbox with the network closed, and reports the sequences that changed state or repeated a side effect. When an event never reaches a database write or side effect, the result is marked unclear with a reason instead of passing.
 
 ### Changed
 
-- Improved scan speed on larger repositories.
+- `viberaven check` runs about twice as fast on larger repositories: a median of 2.9 seconds became 1.5 seconds on 100 repositories, with the same findings. A repository with a column the server should own spends about another second on the new proof.
 
 ### Fixed
 
-- Recognizes webhook signature checks delegated to a local helper. Ignores attempted field changes that a database trigger undoes.
+- A Stripe webhook that verifies the signature in a helper in your own code was reported as having no verification.
+- A server-field finding was reported when a trigger put the old value back after an update. It now counts only when the new value stays in the row.
 
-## [1.16.0] - 2026-11-28
+## [1.16.0] - 2026-11-27
 
 ### Added
 
-- Checks now follow billing state through Supabase Edge Functions and their helpers. They also flag duplicate notifications and payment writes that can fail because of a database trigger.
+- Webhooks can leave billing state out of date in Supabase Edge Functions and their helpers, send duplicate emails or notifications on redelivery, or fail to record a paid action when a database trigger breaks. `viberaven check` now catches these paths.
 
 ## [1.15.0] - 2026-11-27
 
 ### Added
 
-- Checks now flag payment webhook handlers that can apply the same event twice or let an older event overwrite newer billing state.
+- Payment webhook events can change billing state out of order or apply the same change twice. `viberaven check` now flags both cases and shows how to fix them.
 
 ## [1.14.1] - 2026-11-27
 
 ### Security
 
-- Proof uploads restrict GitHub OIDC tokens and repository keys to VibeRaven and local test endpoints. The upload fields are documented.
+- `race --proof` limits GitHub OIDC tokens and repository keys to the VibeRaven origin and loopback test endpoints, and documents the fields it uploads.
 
 ## [1.14.0] - 2026-11-25
 
-### Added
-
-- After a clean check or a verified fix, the CLI can offer to save the rule as a pull request check or an agent reminder for you to review.
-- AI SDK agents can call VibeRaven migration checks and look up provider guidance through the AI SDK integration.
-
 ### Fixed
 
-- Supabase migration checks support `config.jsonc` in the CLI and hosted MCP, including when a TOML file also exists.
-
-## [1.13.0] - 2026-11-21
+- Supabase projects that use `config.jsonc` now get the same migration checks as TOML projects. The CLI and hosted MCP use JSONC when both files exist.
 
 ### Added
 
-- Race tests cover more SQL inside functions and triggers. Automatic setup can use other schema files and generated types when migrations are incomplete, and reports which results rely on that reconstruction.
-- The migration-check workflow can run supported race tests without a hand-written spec and update a single pull request comment.
+- After a clean check or a verified fix, the CLI can offer to save the rule as a PR check or agent reminder. Review the offer before adding it to your repo.
+- AI SDK agents can call VibeRaven migration checks and look up provider guidance through `@viberaven/ai-sdk@0.1.0`.
 
-### Fixed
+## [1.13.0] - Release candidate
 
-- A race test that runs out of time without a verdict exits with code 2.
+- `race` checks the order of SQL inside functions and triggers. If it runs out of time without a verdict, it exits 2.
+- `race --auto` can fill gaps in local migrations using other schema files and generated types. It reports which findings depend on that reconstruction and tries sample data that meets the app's access checks.
+- `init --ci` installs an advisory check for Supabase migration pull requests. For supported counter changes, it can run a race without a spec and update one PR comment.
 
-## [1.12.1] - 2026-11-20
+## [1.12.1] - Release candidate
 
-### Changed
+- Generated race checks run locally by default and print a PR-ready result. Add `--proof` to upload a hosted Proof Record.
+- If app migrations are missing, the retry command keeps your app spec, bootstrap file and migration path.
 
-- Generated race checks stay local by default and print a summary for your pull request. Use `--proof` to upload a shareable record.
-
-### Fixed
-
-- If migrations are missing, the retry command preserves your spec, bootstrap file and migration path.
-
-## [1.12.0] - 2026-11-20
+## [1.12.0] - Release candidate
 
 ### Added
 
-- `init --ci` sets up a pull request check for changed Supabase migrations. `race --load-only` checks whether migrations load in the local test database.
-- `race --real` can test supported webhook handlers with duplicate or out-of-order events and reports handlers it could not check.
-- Check, race, connect and init return structured results with a next step. Commands that need an app folder explain where to run when started from an empty folder.
+- Windows first-run and replay commands support paths across drives. Init preserves existing UTF-8 BOMs and line endings.
+- Check, race, connect and init provide structured command receipts with one next step. An empty project exits 2 and points to the app folder.
+- Offline migration recovery records reconstructed or omitted SQL. Conditional results stay local. The CLI pins `@viberaven/sessions@0.3.0`.
+- Real-handler checks use installed application dependencies, local provider recordings and event-linked seed data.
 
-### Fixed
+- Run two simulated signups against your Supabase migrations or declarative schema offline. The local database supplies auth, storage, common extensions and roles without a bootstrap file.
+- `init` puts the pinned database race check first in agent instructions. A passing local race prints a result line for the PR. JSON includes the line and the next step.
+- `race` automatically loads a root `viberaven.bootstrap.sql`. An explicit bootstrap takes precedence. UTF-8 BOMs are accepted in SQL and specs, and missing migrations report the searched paths and the folder override.
+- Use `race --load-only` to check migration compatibility. The offline database includes Auth identities and sessions, Realtime database objects and seven additional bundled extensions. The report lists any omitted offline service extension declarations. Runs with omissions are ineligible for proof uploads.
+- Run `viberaven race --real` to check how your webhook handlers store events delivered out of order or retried. Supported handlers run against disposable databases. The report identifies unchecked handlers and gives a replay ID for a broken order.
+- Generate a pull-request workflow with `viberaven init --ci`. The Action checks changed Supabase migrations and updates the same PR comment when the result changes.
+- Prepare a proof upload offline. Proof Records can show which committed outcomes the server independently replayed and which results are self-reported.
 
-- First-run and replay commands handle paths across Windows drives. Init preserves existing UTF-8 byte-order marks and line endings.
-
-## [1.11.0] - 2026-11-19
+## [1.11.0] - Unreleased
 
 ### Added
 
-- Run deeper local race tests without signing in. Completed runs can optionally produce a shareable proof for a pull request. Broken runs stay local.
-- `connect` can link the current GitHub repository to your VibeRaven account after you approve it in a browser.
+- `viberaven race --deep` runs locally without sign-in or usage limits. The exit code reports the verdict: 0 holds, 1 broken, 2 incomplete.
+- `viberaven race --deep` explores in-function PostgreSQL scheduling with two to four requests. Catalog footprints for triggers, row-level security, foreign keys and upserts let it prune certified independent orders. The CLI reports the total orders covered or a shortest broken order. `--json --proof` adds the uploaded proof receipt to the JSON result.
+- `@viberaven/sessions@0.2.0` adds hash-verified, opt-in in-function runtimes while retaining the L4 runtime for plain `race`.
+- The whole-app race finder (R1, #433) finds and ranks competing writes, builds runnable PostgreSQL rules for supported patterns, and reports candidates it cannot run.
+- A completed `viberaven race` offers `viberaven connect`. Use `--quiet` to omit the hint or `--json` to read it in `next`.
+- Opt in with `viberaven race --proof` to upload a full race verdict. Holding runs write a token-free `PROOF.md` at the repository root after upload. If `PROOF.md` was edited, the CLI writes `PROOF.vr.md`. The terminal and Markdown comment provide the PR description line `Proven by VibeRaven, every order holds: <record URL>` for exhausted deep proofs. Where the service supports claiming from a PR, it requires GitHub push access to the repository. Broken runs and single-order replays stay local.
+- `viberaven connect` prints a browser approval link and code for the user, then links the current GitHub repository to their VibeRaven account. Use `--no-wait` to relay the code and resume afterward. Automatic race re-checks on migration changes require a paired runner and Pro.
 
 ### Fixed
 
-- Race setup can install its runtime when npm omits optional dependencies. Setup no longer requires a local CLI dependency to run the project handoff.
+- Race installs its Sessions runtime with npm's optional dependencies omitted. On older supported Node versions, it can restart under Node 24. Set `VIBERAVEN_RACE_NO_NODE_BOOTSTRAP=1` to use the printed command instead.
+- `init` adds a `setup` script that runs `npx -y viberaven@2.0.0 handoff` in projects without a local CLI dependency.
 
 ## [1.10.0] - 2026-11-16
 
@@ -237,7 +350,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 - `live`: the first live check on a computer can run before sign-in.
   - **When:** the site flag `firstLiveBeforeSignIn` (https://viberaven.dev/flags.json) is on, no account is stored and this computer has not run one before.
-  - **What runs:** the Supabase read on this computer with your own token, as before. It ends in `completed_unclaimed`, and `npx -y viberaven@1.10.0 login` is offered to keep checking.
+  - **What runs:** the Supabase read on this computer with your own token, as before. It ends in `completed_unclaimed`, and `npx -y viberaven@2.0.0 login` is offered to keep checking.
   - **What it saves:** a timestamp-only marker (`first-live-used.json`) in the config folder, so the next live check uses the usual account flow.
   - **What it sends:** one path-only request to `/go/live-first`, which counts these checks.
   - **When it stays off:** a missing or unreachable flag, a signed-in user or an existing marker keep the previous flow unchanged.
@@ -246,7 +359,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- On a Supabase app, `check` now opens with a `Next step:` line that tells the agent to offer the user the optional live check of their Supabase project (`npx -y viberaven@1.10.0 live start --provider supabase --project <project-ref>`), what it reads (RLS flags, policy presence and grants, not rows) and that the user signs in themselves.
+- On a Supabase app, `check` now opens with a `Next step:` line that tells the agent to offer the user the optional live check of their Supabase project (`npx -y viberaven@2.0.0 live start --provider supabase --project <project-ref>`), what it reads (RLS flags, policy presence and grants, not rows) and that the user signs in themselves.
 - The agent section that `init` writes to AGENTS.md and CLAUDE.md now asks the agent to end its answer on a Supabase app with that same offer. It never starts the check or signs in for the user.
 - In local tests with fresh agents, the offer reached the user in 9 of 16 runs (Codex 6/8, Claude Code 3/8), up from 0 of 16.
 
@@ -259,7 +372,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [1.7.9] - 2026-11-06
 
-- `init` writes a shorter agent section to AGENTS.md and CLAUDE.md that asks the agent to run `npx -y viberaven@1.10.0 check` itself for Supabase access, migration, policy or webhook work, and to use the real output. In local tests with fresh agents, Codex and Claude Code each ran the check 8/8 times with the section (agents without it: 0/37), and 11/12 times in six real repositories that already had their own instructions, where the task asked the agent to read them. An older VibeRaven section is replaced in place; the user's own text is kept.
+- `init` writes a shorter agent section to AGENTS.md and CLAUDE.md that asks the agent to run `npx -y viberaven@2.0.0 check` itself for Supabase access, migration, policy or webhook work, and to use the real output. In local tests with fresh agents, Codex and Claude Code each ran the check 8/8 times with the section (agents without it: 0/37), and 11/12 times in six real repositories that already had their own instructions, where the task asked the agent to read them. An older VibeRaven section is replaced in place; the user's own text is kept.
 - `check` ends with a short "For agents" note: the report reads local repository evidence only, not live provider settings, and the agent should list expected allowed and denied cases per role. With it, Claude Code used the result correctly 7/8 times (4/8 before).
 - The CLI no longer ships an unused copy of anime.js (115 KB of minified code no page loaded). Socket flagged it as minified code in the `viberaven` dependency tree.
 - `init --proactive` opts the repository into provider-sensitive checks; `--dry-run` previews the generated instructions and optional reminder. `check --changed [--base <ref>] [--json]` checks affected provider areas with full repository context, reports unavailable evidence explicitly, and preserves full-scan artifacts.
@@ -271,7 +384,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 ## [1.7.8] - 2026-11-02
 
 - `changes` and `check` cover five more dated provider changes, each with file and line: the Next.js October 14 security release (critical fixes in 16.4.1 and 15.5.28), Stripe API version Endive rejecting `payment_method_types` (stripe 23 pins it, and models still write `payment_method_types: ['card']`), OpenAI model shutdowns (2026-10-23, 2026-12-11, 2027-01-14), Lovable AI Gemini retirements, and Claude model retirements. Exact model IDs only: `gpt-4` never matches `gpt-4o`, and Bedrock or OpenRouter IDs are left alone. `changes` now reads every entry in the pack; the MCP tool still returns at most 8.
-- The account step at the end of `.viberaven/agent-tasklist.md` is a command an agent can offer, not a link: `npx -y viberaven@1.10.0 login --json` opens a free account the person approves in their own browser (steps at viberaven.dev/auth.md), asked first. Agents never opened the old /go/ link. `check --json` adds the same command as `nextStep.signup`.
+- The account step at the end of `.viberaven/agent-tasklist.md` is a command an agent can offer, not a link: `npx -y viberaven@2.0.0 login --json` opens a free account the person approves in their own browser (steps at viberaven.dev/auth.md), asked first. Agents never opened the old /go/ link. `check --json` adds the same command as `nextStep.signup`.
 - The publishable key guide opens with what a pasted `sb_publishable_` key is: public by design, not a leak by itself (Bing shows agents searching literal keys).
 
 
@@ -289,7 +402,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 - Precision: four false positives found by hand in a 25-repo sample are gone. A file named `auth.js` is not Auth.js; React Native's `ios/.xcode.env` is not a credential file; the grants check orders migrations by timestamp only when both files carry one; a `security_invoker` view no longer needs its own grant, and an owner-rights view gets a view-specific fix. Critical findings judged correct went from 14 of 20 to 15 of 16.
 - New checks: a debug or diagnostic API route that returns env or request internals (`public_debug_endpoint`), and a private key pasted into a tracked Markdown or docs file (`secret_in_docs`).
-- In a coding-agent shell (Claude Code, Codex, Cursor, Gemini CLI), the bare `npx -y viberaven@1.10.0` runs `check` instead of starting the Studio server that never returns.
+- In a coding-agent shell (Claude Code, Codex, Cursor, Gemini CLI), the bare `npx -y viberaven@2.0.0` runs `check` instead of starting the Studio server that never returns.
 - init rules teach one phrase, "check this with viberaven", tell the agent to prefer the current CLI output and `.viberaven/` files over what it remembers, and look at the project before running the check.
 - The npm pages for `@viberaven/cli` and `@viberaven/mcp` no longer pin 1.6.12; `check` comes first and `changes` is listed. `--agent-mode` from older releases still runs.
 - The hosted `check_supabase_migrations` uses the same rules as the CLI again.
@@ -297,14 +410,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 ## [1.7.6] - 2026-11-01
 
 - `check` prints `Guide: <url>` under each finding that has a published fix page, and `--json` adds `guide` (ten finding ids, each page live and naming its id).
-- When provider changes are found and the project has no VibeRaven rules, `check` and `changes` offer init with what was found: "Found N provider changes in this repo. So your agent checks the next ones before each deploy: npx -y viberaven@1.10.0 init". `--json` agentSetup carries `reason: provider_changes_found`.
-- `recent_provider_changes` answers with entries end with how to see which of them affect a repo (`npx -y viberaven@1.10.0 changes`).
+- When provider changes are found and the project has no VibeRaven rules, `check` and `changes` offer init with what was found: "Found N provider changes in this repo. So your agent checks the next ones before each deploy: npx -y viberaven@2.0.0 init". `--json` agentSetup carries `reason: provider_changes_found`.
+- `recent_provider_changes` answers with entries end with how to see which of them affect a repo (`npx -y viberaven@2.0.0 changes`).
 
 ## [1.7.5] - 2026-11-01
 
 - `check` lists the provider changes that affect the repo (file:line and why), adds `providerChanges` to `--json`, and adds a table to the PR comment (`--markdown`); fix and official source stay in `viberaven changes`. Score and exit code are unchanged. Found by a rules lab: with init's rules an agent ran `check` in 2 of 3 tasks but got no blockers on a repo with a new table missing its grant and a Node 20 pin.
 - CLI dead ends name the next command: an unknown command prints one line with the closest command instead of the whole help; `check <path>` on a missing folder exits 1 instead of reporting no blockers; `changes --path` says to pass the folder as an argument.
-- `recent_provider_changes` with no match names the providers, the error-code retry and `npx -y viberaven@1.10.0 changes`.
+- `recent_provider_changes` with no match names the providers, the error-code retry and `npx -y viberaven@2.0.0 changes`.
 
 ## [1.7.4] - 2026-11-01
 
@@ -346,8 +459,8 @@ Published to `next` and moved to `latest` on 2026-10-31, for all three packages.
 
 Published to `next` on 2026-10-29 and moved to `latest` on 2026-10-30, for all three packages.
 
-- `npx -y viberaven@1.10.0 init` installs the repository Skill for Codex at `.agents/skills/viberaven/SKILL.md` and for Claude Code at `.claude/skills/viberaven/SKILL.md`; `init --agents codex` installs the Codex one. A Skill someone else wrote at that path is left alone.
-- The experimental RLS test no longer passes blind UPDATE, DELETE or reassignment probes merely because a SELECT policy hides another user's row.
+- `npx -y viberaven@2.0.0 init` installs the repository Skill for Codex at `.agents/skills/viberaven/SKILL.md` and for Claude Code at `.claude/skills/viberaven/SKILL.md`; `init --agents codex` installs the Codex one. A Skill someone else wrote at that path is left alone.
+- The experimental RLS test no longer passes blind UPDATE, DELETE or reassignment probes merely because a SELECT policy hides another user's row (private PR #162).
 - Local MCP prefers a matching installed CLI and reports execution failures separately from completed findings.
 - This export preparation restores the synthetic Resend provider-boundary example from public PR #53 and production-context sample from #54 with contributor credit, and adds a dry-run-first sync guard that preserves public files. The runnable candidate starter is held from the export until its published package, wrapper, workflows and README are reconciled.
 - No dependency upgrades, and no API deployment or migration is needed.
@@ -366,7 +479,7 @@ All three packages were published to `next`; `latest` remains 1.6.12. Recorded C
 - Adds bounded OpenAI browser credential wiring detection; values are omitted and deployed exposure is not claimed. Local MCP retains structured CLI results despite npm diagnostics.
 - Hosted changes prepared alongside the packages include recoverable MCP input errors, client attribution and task-oriented descriptions, plus the approved sign-in, apps and account design. They require their own deployment and are not installed by npm.
 - `viberaven init` writes a short rule block (about 180 words) into AGENTS.md, CLAUDE.md, GEMINI.md and copilot-instructions.md, moves the full loop to `.viberaven/agent-rules.md`, and installs the Claude Code project skill at `.claude/skills/viberaven/SKILL.md`. A skill file someone else wrote at that path is left alone.
-- `viberaven init` adds one package.json script, `viberaven:check` (`npx -y viberaven@1.10.0 check`), instead of `viberaven:gate`, `viberaven:verify` and `viberaven:strict`, which ran the older `--agent-mode`, `--verify` and `--strict` flows. Scripts an earlier init wrote are left as they are.
+- `viberaven init` adds one package.json script, `viberaven:check` (`npx -y viberaven@2.0.0 check`), instead of `viberaven:gate`, `viberaven:verify` and `viberaven:strict`, which ran the older `--agent-mode`, `--verify` and `--strict` flows. Scripts an earlier init wrote are left as they are.
 - The `viberaven` and `@viberaven/cli` npm descriptions and keywords name the same checks (adds `launch-checklist` and `vibe-coding`), as described by public PR #80.
 - `viberaven check --json` adds `nextStep`: one link to viberaven.dev tagged `?src=cli&tool=check`, so a sign-up that follows can be attributed. The terminal verdict is unchanged, and check still sends nothing anywhere. The README's Try it links carry `?src=readme&tool=try_it`.
 

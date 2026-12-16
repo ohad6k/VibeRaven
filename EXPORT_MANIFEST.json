@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-14T16:11:13.154Z",
+  "exportedAt": "2026-12-16T19:51:32.971Z",
   "sourceRepo": "ohad6k/viberaven-dev",
   "targetRepo": "ohad6k/VibeRaven",
   "held": [
@@ -10,20 +10,20 @@
   ],
   "files": [
     [
-      "docs/public-repo/mcp-registry/viberaven-guides/server.json",
-      "mcp-registry/viberaven-guides/server.json"
+      "actions/viberaven-behavior/README.md",
+      "actions/viberaven-behavior/README.md"
     ],
     [
-      "docs/public-repo/mcp-registry/viberaven/server.json",
-      "mcp-registry/viberaven/server.json"
+      "actions/viberaven-behavior/action.yml",
+      "actions/viberaven-behavior/action.yml"
     ],
     [
-      "docs/public-repo/assets/readme-banner.jpg",
-      "assets/readme-banner.jpg"
+      "actions/viberaven-behavior/src/behavior.mjs",
+      "actions/viberaven-behavior/src/behavior.mjs"
     ],
     [
-      "docs/public-repo/assets/race-result.png",
-      "assets/race-result.png"
+      "actions/viberaven-behavior/src/behavior.test.mjs",
+      "actions/viberaven-behavior/src/behavior.test.mjs"
     ],
     [
       "export/public-discovery-staging/plugins/viberaven-hosted/hooks/hooks.json",
@@ -52,10 +52,6 @@
     [
       "agent-skills/supabase-migration-safety/SKILL.md",
       "plugins/viberaven-hosted/skills/supabase-migration-safety/SKILL.md"
-    ],
-    [
-      "agent-skills/supabase-migration-safety/SKILL.md",
-      "skills/supabase-migration-safety/SKILL.md"
     ],
     [
       "packages/ai-sdk/.gitignore",
@@ -274,10 +270,6 @@
       "docs/race.md"
     ],
     [
-      "packages/pg/README.md",
-      "docs/pg.md"
-    ],
-    [
       "docs/public-repo/AGENTS-HUB.md",
       "AGENTS-HUB.md"
     ],
@@ -300,26 +292,6 @@
     [
       "docs/public-repo/assets/favicon-192.png",
       "assets/favicon-192.png"
-    ],
-    [
-      "docs/public-repo/assets/hero-dark.svg",
-      "assets/hero-dark.svg"
-    ],
-    [
-      "docs/public-repo/assets/hero-light.svg",
-      "assets/hero-light.svg"
-    ],
-    [
-      "docs/public-repo/assets/card-pg.jpg",
-      "assets/card-pg.jpg"
-    ],
-    [
-      "docs/public-repo/assets/card-race.jpg",
-      "assets/card-race.jpg"
-    ],
-    [
-      "docs/public-repo/assets/card-verify.jpg",
-      "assets/card-verify.jpg"
     ],
     [
       "docs/public-repo/assets/cards-binder.png",
@@ -390,6 +362,10 @@
       "docs/github-repo-metadata.md"
     ],
     [
+      "docs/GITHUB-SETTINGS.md",
+      "GITHUB-SETTINGS.md"
+    ],
+    [
       "docs/badge-snippet.md",
       "docs/badge-snippet.md"
     ],
@@ -452,10 +428,6 @@
     [
       "export/public-discovery-staging/commands/viberaven-help.toml",
       "commands/viberaven-help.toml"
-    ],
-    [
-      "export/public-discovery-staging/commands/viberaven-check.toml",
-      "commands/viberaven-check.toml"
     ],
     [
       "export/public-discovery-staging/commands/viberaven-work.toml",

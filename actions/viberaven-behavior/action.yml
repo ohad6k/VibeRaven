@@ -1,0 +1,43 @@
+name: 'VibeRaven Behavior Check'
+description: 'Run your app at the base branch and at the pull request, replay the same requests on fresh Postgres, and report what changed.'
+author: 'ohad6k'
+branding:
+  icon: git-pull-request
+  color: green
+inputs:
+  base:
+    description: 'Git ref or commit to compare against. Defaults to the pull request base commit.'
+    default: ''
+  working-directory:
+    description: 'App folder with package.json, viberaven.app.json and SQL. Dependencies must already be installed.'
+    default: '.'
+  version:
+    description: 'viberaven version from npm when packages is empty.'
+    default: '2.0.0'
+  packages:
+    description: 'Optional folder of viberaven .tgz archives to install instead of npm (prerelease testing).'
+    default: ''
+  comment:
+    description: 'Keep one VibeRaven comment updated on same-repository pull requests.'
+    default: 'true'
+  fail-on:
+    description: 'block (default): fail only when a rule breaks or the app fails. difference: also fail when behavior changed. strict: require MATCH. never: report only.'
+    default: 'block'
+outputs:
+  decision:
+    description: 'MATCH, DIFFERENCE, BLOCK or INCONCLUSIVE.'
+    value: ${{ steps.check.outputs.decision }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        VR_BASE: ${{ inputs.base || github.event.pull_request.base.sha }}
+        VR_VERSION: ${{ inputs.version }}
+        VR_PACKAGES: ${{ inputs.packages }}
+        VR_COMMENT: ${{ inputs.comment }}
+        VR_FAIL_ON: ${{ inputs.fail-on }}
+        VR_TOKEN: ${{ github.token }}
+      run: node "$GITHUB_ACTION_PATH/src/behavior.mjs"
