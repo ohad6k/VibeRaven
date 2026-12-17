@@ -432,3 +432,5 @@ This public repository is a curated distribution of docs, skills, plugin metadat
 
 Each npm package includes `THIRD_PARTY_NOTICES` with the licenses and attributions
 for its bundled libraries. The [package notices](https://github.com/ohad6k/VibeRaven/tree/main/notices) include the engine, CLI, MCP and command wrapper.
+
+<sub>Git is a trademark of Software Freedom Conservancy. VibeRaven is not affiliated with the Git project.</sub>
