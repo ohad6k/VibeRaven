@@ -7,6 +7,42 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-18
+
+### Fixed: comparing versions with `run --app`
+
+- `run --app --variants` compares versions whose migrations differ, such as a fix that adds a unique index. Each migration set gets its own database, and rows are compared table by table without sequence counters or indexes. A change to the SQL rule is still refused.
+- `run --app --variants` and `run --app --check` report the rows each step inserted, updated or deleted, per table and in total, in JSON and in the terminal. Shared Express runs say that they do not sample them.
+- A base version that fails its own declared step is reported as `BASE_BLOCKED` with that step, and the other versions are still compared with it. `INCONCLUSIVE` now only means the runs cannot be compared, and it says why.
+- `run --app --check` compares a branch with different migrations by rows, so an added index no longer marks every step as changed.
+
+### Changed
+
+- Studio opens on the project scan and reviews findings with the agent you selected. Navigation, inline replays and the dock are simpler.
+- When a hosted allowance runs out, the CLI and MCP say what to do next. Resume the same task after upgrading.
+- `init --ci` pins the GitHub Action to its v2.0.0 commit, so new workflows run the 2.0 CLI.
+
+### Fixed
+
+- Two checks writing the same project at once no longer stop with "a link on the way does not resolve". A real dangling link, or a link out of the project, is still refused.
+- On Windows, overlapping checks no longer fail while another check removes its staging folder.
+- The hosted `check_supabase_migrations` tool runs the same SQL rules as this CLI and reports their version.
+- A `using (true)` read policy on a table with no column or key that ties rows to a user, such as a product catalog, is now a warning that asks you to confirm the table is public on purpose. Per-user tables, write policies and tables with unknown columns stay high.
+
+### Fixed: `run --app` on real projects
+
+Tested on 15 popular public Next.js and Postgres repositories. 2.0.0 reached a verdict on none of them; this release reaches MATCH or DIFFERENCE on 9, and every other stop names its cause.
+
+- `run --app` says up front that it needs Node 24, and when it stops it says why, with the app's last output.
+- Finds migrations in more layouts (Prisma, Drizzle, Supabase, `db/migrations`, `src/server/db/migrations`), runs `CREATE INDEX CONCURRENTLY` migrations, and supports Supabase apps and Next.js 16 with Turbopack.
+- App settings come from the repository's committed `.env.example` and an optional non-secret `env` in `viberaven.app.json`. Real `.env` files are still never copied, and every Postgres URL points at the local fork.
+- Blocked network calls fail the way an offline network does, so apps that handle network errors keep running. Nothing leaves your machine.
+- The local database accepts 32 connections (was 6), enough for job queues such as pg-boss, and says so when an app wants more.
+- State capture handles generated and dropped columns, triggers, unique keys without a primary key, and partitioned tables. A migration that needs an extension the local engine lacks names that limit.
+- pgvector works in the local engine: `create extension vector`, the vector types, distance operators and HNSW indexes. The CLI pins `@viberaven/pg` 0.2.2, which adds it. Sessions stays at 0.3.15.
+- A probe follows the app's own redirects, such as `/` to `/login`, and compares every hop.
+- Fewer false results: dev-only tokens are ignored, and an unchanged app whose output or startup data varies by itself is reported as INCONCLUSIVE, never as a DIFFERENCE.
+
 ## [2.0.0] - 2026-12-16
 
 **Git for running software.** Fork your app together with its Postgres data, change the code, replay the same requests and rewind code and rows together, on your computer. No Docker, no cloud account. Start with `npx -y viberaven@2.0.0 run --app --example`. 1.22.1 was never published to npm; its fixes ship here.
