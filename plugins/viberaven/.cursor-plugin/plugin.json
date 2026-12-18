@@ -21,7 +21,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@viberaven/mcp@2.0.0"
+        "@viberaven/mcp@2.0.1"
       ]
     }
   },

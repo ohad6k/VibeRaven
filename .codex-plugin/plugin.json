@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "VibeRaven",
     "shortDescription": "Git for running software: fork, replay and rewind an app with its Postgres data.",
-    "longDescription": "Git for running software. Fork your app with its Postgres data, replay the same requests and rewind code and rows together, on your computer with no Docker. Start with npx -y viberaven@2.0.0 run --app --example, which needs no project, then run --app in a trusted Node or Next.js app. VibeRaven also tests two users at once on real PostgreSQL (race), runs tests on PostgreSQL 18 (pg), checks Supabase and Vercel repos (check) and opens the Studio.",
+    "longDescription": "Git for running software. Fork your app with its Postgres data, replay the same requests and rewind code and rows together, on your computer with no Docker. Start with npx -y viberaven@2.0.1 run --app --example, which needs no project, then run --app in a trusted Node or Next.js app. VibeRaven also tests two users at once on real PostgreSQL (race), runs tests on PostgreSQL 18 (pg), checks Supabase and Vercel repos (check) and opens the Studio.",
     "developerName": "VibeRaven",
     "category": "Developer Tools",
     "capabilities": [

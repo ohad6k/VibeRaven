@@ -1,6 +1,6 @@
 # VibeRaven MCP
 
-VibeRaven 2.0 is Git for running software: it forks an app with its Postgres data, replays requests and rewinds code and rows together. That runs on the person's computer from the npm package (`npx -y viberaven@2.0.0 run --app --example` needs no project; see [CLI reference: run](https://viberaven.dev/docs/cli#run)). The hosted server below cannot run local code. Its tools check supplied SQL and public migrations and return published guidance.
+VibeRaven 2.0 is Git for running software: it forks an app with its Postgres data, replays requests and rewinds code and rows together. That runs on the person's computer from the npm package (`npx -y viberaven@2.0.1 run --app --example` needs no project; see [CLI reference: run](https://viberaven.dev/docs/cli#run)). The hosted server below cannot run local code. Its tools check supplied SQL and public migrations and return published guidance.
 
 If you already have migration SQL, call `check_supabase_migrations` with the SQL text or named file contents. For a public GitHub URL, call `check_github_repo` with the URL and the revision if supplied. For a Supabase RLS or Data API grants question without SQL, call `provider_playbook` with `provider: "supabase"` and the topic. These hosted calls need no account or provider credentials.
 
@@ -8,12 +8,12 @@ Read the finding, location and scope. If a check returns `user_next_step` with a
 
 To run a first public repository check in your browser, open the [public migration checker](https://viberaven.dev/check?public=1&src=mcp_docs), paste the repository URL and run the check. No account required.
 
-The launch checklist's optional repo scan is `npx -y viberaven@2.0.0 check --json`. Use it only in the matching checkout. It returns a JSON verdict and can write a local `.viberaven/` report directory.
+The launch checklist's optional repo scan is `npx -y viberaven@2.0.1 check --json`. Use it only in the matching checkout. It returns a JSON verdict and can write a local `.viberaven/` report directory.
 
 A complete, clean migration check on a public repo or a passing guided repair can return a single
 optional offer as the final text line and in `structuredContent.footprint`. Relay the line, keep
 the report URL with the evidence, and ask before adding any workflow or agent rule. The offer
-starts with `npx -y viberaven@2.0.0 check` in the authorized checkout. Its `guide` explains the check
+starts with `npx -y viberaven@2.0.1 check` in the authorized checkout. Its `guide` explains the check
 or the first finding. The hosted tool does not write into the repo or commit anything.
 
 ## Hosted MCP server
@@ -75,7 +75,7 @@ curl --silent --show-error --fail-with-body --max-time 100 \
 
 Read `result.structuredContent.status`, `complete`, `ordersTried` and `brokenOrders`. The example should return `no_break` with `complete: true`, a positive order count and an empty `brokenOrders` array. These results cover the supplied SQL and the orders tested.
 
-For your own booking rule on a public repo, use the repo URL, an immutable commit and a synthetic [race spec](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md). After fixing the transaction, use the same spec at the new commit. If you need the full trace from a checkout you already have, run `npx -y viberaven@2.0.0 race --spec viberaven.race.json` in that checkout.
+For your own booking rule on a public repo, use the repo URL, an immutable commit and a synthetic [race spec](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md). After fixing the transaction, use the same spec at the new commit. If you need the full trace from a checkout you already have, run `npx -y viberaven@2.0.1 race --spec viberaven.race.json` in that checkout.
 
 ### Server and tools
 
@@ -171,7 +171,7 @@ The registry lists it as this remote entry:
 The MCP server is the `@viberaven/mcp` package, listed in the official MCP registry as `io.github.ohad6k/viberaven`. Add to your MCP config:
 
 ```json
-{ "viberaven": { "command": "npx", "args": ["-y", "@viberaven/mcp@2.0.0"] } }
+{ "viberaven": { "command": "npx", "args": ["-y", "@viberaven/mcp@2.0.1"] } }
 ```
 
 The `viberaven` CLI package is not an MCP server. In 1.6.3 it has no `--mcp` flag: the unknown flag is ignored and the default Studio launch runs (local server on 127.0.0.1, browser opened, and a first scan only when `.viberaven/last-scan.json` does not exist yet).
@@ -205,14 +205,14 @@ These local tools are marked Preview. Each one runs the matching local CLI comma
 ## CLI fallback
 
 ```bash
-npx -y viberaven@2.0.0 check
+npx -y viberaven@2.0.1 check
 ```
 
-Agents should read `.viberaven/agent-tasklist.md` first, then `.viberaven/gate-result.json` for the machine verdict and `.viberaven/context-map.json`. Work the gaps in `topGapIds` order, starting with the action printed between `VIBERAVEN_NEXT_ACTION_START` and `VIBERAVEN_NEXT_ACTION_END`. `npx -y viberaven@2.0.0 next --json` is a different, simpler output: it reads the last scan and returns `type` (`repo-fix`, `provider-guide`, or `done`), `title`, `detail`, `command` (for a gap, `viberaven prompt --gap <id>`), `productionCorePercent`, and `score`. It has no `batchSize` or `requiresUserAction`, and it labels any remaining gap `repo-fix`, even one only a provider dashboard can clear. To decide whether a gap needs the user or a dashboard, trust the stdout block (`type: "provider-action"`, `requiresUserAction: true`) and the `VIBERAVEN_PROVIDER_ACTION` block, not `next --json`. Apply safe repo-code fixes directly or with a supported heal action, respect `batchSize` from that block, and verify once per batch. A `clear` status covers the repo half; the user decides when to ship.
+Agents should read `.viberaven/agent-tasklist.md` first, then `.viberaven/gate-result.json` for the machine verdict and `.viberaven/context-map.json`. Work the gaps in `topGapIds` order, starting with the action printed between `VIBERAVEN_NEXT_ACTION_START` and `VIBERAVEN_NEXT_ACTION_END`. `npx -y viberaven@2.0.1 next --json` is a different, simpler output: it reads the last scan and returns `type` (`repo-fix`, `provider-guide`, or `done`), `title`, `detail`, `command` (for a gap, `viberaven prompt --gap <id>`), `productionCorePercent`, and `score`. It has no `batchSize` or `requiresUserAction`, and it labels any remaining gap `repo-fix`, even one only a provider dashboard can clear. To decide whether a gap needs the user or a dashboard, trust the stdout block (`type: "provider-action"`, `requiresUserAction: true`) and the `VIBERAVEN_PROVIDER_ACTION` block, not `next --json`. Apply safe repo-code fixes directly or with a supported heal action, respect `batchSize` from that block, and verify once per batch. A `clear` status covers the repo half; the user decides when to ship.
 
 ```bash
-npx -y viberaven@2.0.0 --verify
-npx -y viberaven@2.0.0 --strict
+npx -y viberaven@2.0.1 --verify
+npx -y viberaven@2.0.1 --strict
 ```
 
 `--strict` exits 1 when `gate.status` is `not_clear`; a `warning` status exits 0 unless you use `--strict=warning`. It is for a CI step the user chooses to add.
@@ -222,7 +222,7 @@ npx -y viberaven@2.0.0 --strict
 Call `viberaven_validate_npm_package`. It checks that the name exists on the public npm registry and flags a name published in the last 14 days within 2 edits of a popular package, or one with empty metadata. An older lookalike name passes, so it is not a full typosquat or malware check. After dependency changes on a Vercel + Supabase app, run:
 
 ```bash
-npx -y viberaven@2.0.0 check
+npx -y viberaven@2.0.1 check
 ```
 
 ## Boundaries

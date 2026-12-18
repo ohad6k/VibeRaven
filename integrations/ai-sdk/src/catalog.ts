@@ -505,7 +505,7 @@ export const catalog = {
   },
   "explain_finding": {
     "name": "explain_finding",
-    "description": "explain_finding({\"gap_id\":\"rls_disabled\"})\nUse after a check returns a finding id, such as rls_disabled or env_var_drift, to understand and fix that VibeRaven 2.0.0 finding. Returns detection scope, impact, fix guidance and coverage limits quoted from viberaven.dev with source links. Unknown ids return found: false and known ids. For a raw error without a finding id, use search_guides.\nLimits: explains published rules only; does not read your repo, database or Vercel project.\nUse hosted calls only for approved public or synthetic evidence. Never send private files, credentials, personal data, or identifiers.",
+    "description": "explain_finding({\"gap_id\":\"rls_disabled\"})\nUse after a check returns a finding id, such as rls_disabled or env_var_drift, to understand and fix that VibeRaven 2.0.1 finding. Returns detection scope, impact, fix guidance and coverage limits quoted from viberaven.dev with source links. Unknown ids return found: false and known ids. For a raw error without a finding id, use search_guides.\nLimits: explains published rules only; does not read your repo, database or Vercel project.\nUse hosted calls only for approved public or synthetic evidence. Never send private files, credentials, personal data, or identifiers.",
     "inputSchema": {
       "type": "object",
       "properties": {
