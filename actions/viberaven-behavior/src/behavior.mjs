@@ -69,7 +69,7 @@ export function render(result, { base, cwd, version }) {
   const rule = readRule(cwd);
   const d = result?.decision ?? 'INCONCLUSIVE';
   const list = steps.map((s, i) => `${i + 1}. ${requestLine(s)}`).join('\n');
-  const replay = ['npx -y viberaven@2.0.1', version || '2.0.0'].join('@') + ` run --app --check --base ${short(base)}`;
+  const replay = ['npx -y viberaven@2.0.2', version || '2.0.0'].join('@') + ` run --app --check --base ${short(base)}`;
   const how = `Ran the app twice in this job, once at ${code(short(base))} and once with this pull request, each on its own fresh Postgres, and sent both the same requests:`;
   let title, body;
   if (d === 'MATCH') {

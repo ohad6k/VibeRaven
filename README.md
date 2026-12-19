@@ -18,7 +18,7 @@
 Try the recorded rollout example with Node 24.12+ on your machine. No project or Docker required.
 
 ```sh
-npx -y viberaven@2.0.1 run --app --example
+npx -y viberaven@2.0.2 run --app --example
 ```
 
 Both versions pass the same eight requests on their own. During a rollout, one version writes `delivery%20delayed` and the other reads it back without decoding it. **112 of 256** ways of routing the requests fail.
@@ -28,7 +28,7 @@ The example keeps the first six requests in place and finds a fix by moving one 
 ### Compare your own app
 
 ```sh
-npx -y viberaven@2.0.1 run --app
+npx -y viberaven@2.0.2 run --app
 ```
 
 Start in a trusted Git repository with dependencies installed and Node 24.12+. You need a supported PostgreSQL schema or numbered SQL migrations, and a Next.js app or a Node server that reads `PORT` and `DATABASE_URL` or `POSTGRES_URL`. Bind a custom server to `127.0.0.1`. VibeRaven runs your app with your OS permissions.
@@ -49,18 +49,18 @@ A client that loses the response retries. Put the retry in `viberaven.app.json`,
 Commit it, change the code, then compare your last commit with your working copy:
 
 ```sh
-npx -y viberaven@2.0.1 run --app --check --base HEAD
+npx -y viberaven@2.0.2 run --app --check --base HEAD
 ```
 
-Each version starts from a fresh local database built from its own migrations, so a fix that adds a unique constraint is compared too. Each step shows its HTTP status and the rows it wrote. If step 2 writes rows, the retry ran the action again. If step 3 writes none, the fix also blocks a real second order. Paths, bodies and the ID field are yours; the check only sees the requests you list.
+Each version starts from a fresh local database built from its own migrations, so a fix that adds a unique constraint is compared too. Each step shows its HTTP status and the rows it wrote. If step 2 writes rows, the retry ran the action again. If step 3 writes none, the fix also blocks a real second order. Paths, bodies and the ID field are yours; the check only sees the requests you list. A concurrent step runs in one timing, so a race that timing does not hit can still give `MATCH`.
 
 <details>
 <summary><b>More commands</b></summary>
 
-- `npx -y viberaven@2.0.1 race --example`: two users at once on a bundled booking example.
-- `npx -y viberaven@2.0.1 pg -- npm test`: your test suite on real PostgreSQL 18.
-- `npx -y viberaven@2.0.1 check`: repository checks before launch on Supabase and Vercel.
-- `npx -y viberaven@2.0.1`: the local Studio in your browser, for you or your coding agent.
+- `npx -y viberaven@2.0.2 race --example`: two users at once on a bundled booking example.
+- `npx -y viberaven@2.0.2 pg -- npm test`: your test suite on real PostgreSQL 18.
+- `npx -y viberaven@2.0.2 check`: repository checks before launch on Supabase and Vercel.
+- `npx -y viberaven@2.0.2`: the local Studio in your browser, for you or your coding agent.
 
 `check` runs on Node 20+. `run`, `race` and `pg` need Node 24+. On Windows PowerShell, use `npx.cmd` if the execution policy blocks `npx`.
 
@@ -95,16 +95,16 @@ Fixes merged upstream: [supabase-community/nextjs-subscription-payments#8](https
 
 ## Use with your agent
 
-Run the setup command in your app's terminal. Add `--dry-run` first to preview file changes. Then ask the agent to write `viberaven.race.json` for your changed SQL rule, run `npx -y viberaven@2.0.1 race`, fix and rerun.
+Run the setup command in your app's terminal. Add `--dry-run` first to preview file changes. Then ask the agent to write `viberaven.race.json` for your changed SQL rule, run `npx -y viberaven@2.0.2 race`, fix and rerun.
 
 | Agent | Setup | What it uses |
 | --- | --- | --- |
-| Claude Code | `npx -y viberaven@2.0.1 init --agents claude` | `CLAUDE.md` and a project skill |
-| Codex | `npx -y viberaven@2.0.1 init --agents codex` | `AGENTS.md` and a project skill |
-| Cursor | `npx -y viberaven@2.0.1 init --agents cursor` | `.cursor/rules/` guidance |
+| Claude Code | `npx -y viberaven@2.0.2 init --agents claude` | `CLAUDE.md` and a project skill |
+| Codex | `npx -y viberaven@2.0.2 init --agents codex` | `AGENTS.md` and a project skill |
+| Cursor | `npx -y viberaven@2.0.2 init --agents cursor` | `.cursor/rules/` guidance |
 | ChatGPT | Add `https://viberaven.dev/mcp` in custom MCP app settings, where available | Hosted guides only; no access to your local repo or race runtime |
 
-For local MCP tools, use `npx -y @viberaven/mcp@2.0.1` as a stdio server. Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
+For local MCP tools, use `npx -y @viberaven/mcp@2.0.2` as a stdio server. Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
 
 ## More
 
@@ -134,7 +134,7 @@ An OBSERVED result describes what ran and cannot approve a change. Missing evide
 <summary><b>Replay 200 changes in one command</b> (<code>run --example --benchmark</code>)</summary>
 
 ```sh
-npx -y viberaven@2.0.1 run --example --benchmark
+npx -y viberaven@2.0.2 run --example --benchmark
 ```
 
 This local benchmark needs Node 24.12+ and no project. It replays captured PostgreSQL statements from 200 controlled edits to [Domain Locker's tag repository](https://github.com/lissy93/domain-locker/blob/9236db70f8928176ecbf8230f4ff4e8901b03f98/src/server/db/repos/tags.ts), plus the original. Five actions per version. The engine runs 95 distinct overwrites and 61 reads for the 1,005 steps. The earlier path-sharing algorithm executes 328. These counts exclude validation, transaction control and setup. A qualifying write replaces every mutable value on one fixed key, so its result can be reused even when histories disagree. Every earlier observation and rule failure stays visible. The benchmark replays all 201 paths without sharing in the same disposable database and compares every step. Timings cover SQL replay only. These are generated edits to one component.
@@ -238,7 +238,7 @@ In an interactive session, `viberaven run --app --autosave` saves a private plai
 <summary><b>Compare your working tree with HEAD</b></summary>
 
 ```sh
-npx -y viberaven@2.0.1 run --app --check --base HEAD --probe /api/items --json
+npx -y viberaven@2.0.2 run --app --check --base HEAD --probe /api/items --json
 ```
 
 Use `--check` without a base for a repeatability check. The default probe is GET /. For a project-specific contract, commit a `viberaven.app.json` such as the following and omit `--probe`.
@@ -298,7 +298,7 @@ VibeRaven gives AI-built apps production context and checks across Supabase, Ver
 `race` tests your app’s database with two users at once, on real PostgreSQL, without Docker, and replays exactly what broke. It runs on `@viberaven/sessions`: several real PostgreSQL 18.6 sessions in one PGlite WebAssembly instance.
 
 ```sh
-npx -y viberaven@2.0.1 race --example
+npx -y viberaven@2.0.2 race --example
 ```
 
 Recorded output from the bundled example (elapsed time varies):
@@ -325,13 +325,13 @@ It works in an empty folder and preserves your repository's migrations.
 
 In your repo, for you or your coding agent:
 
-1. Run `npx -y viberaven@2.0.1 check` to find repository risks before launch.
-2. Write `viberaven.race.json` for the rule you changed: setup, two requests and the SQL that must stay true. Run `npx -y viberaven@2.0.1 race` to find what breaks when two users act at once. Start from the [spec template](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#explicit-spec).
+1. Run `npx -y viberaven@2.0.2 check` to find repository risks before launch.
+2. Write `viberaven.race.json` for the rule you changed: setup, two requests and the SQL that must stay true. Run `npx -y viberaven@2.0.2 race` to find what breaks when two users act at once. Start from the [spec template](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#explicit-spec).
 3. Fix, run `race` again, and replay the reported order to confirm. Keep the test in the repo. Exit 0: no enumerated order breaks the rule. Exit 1: a broken order. Exit 2: incomplete, with the cause. Review generated assumptions and role/claims.
 
 `race` is a free preview and needs Node 24+ with JSPI; the CLI enables
-the flag itself. `npx -y viberaven@2.0.1 check` is the free repository check (Node 20+).
-`npx -y viberaven@2.0.1` opens the local Studio. On Windows PowerShell, use `npx.cmd` if
+the flag itself. `npx -y viberaven@2.0.2 check` is the free repository check (Node 20+).
+`npx -y viberaven@2.0.2` opens the local Studio. On Windows PowerShell, use `npx.cmd` if
 execution policy blocks `npx`.
 
 **How race works**
@@ -382,7 +382,7 @@ Verify** to see the latest local receipt and its first difference.
 Use Node 24+ to run your existing tests against an embedded Postgres instance.
 
 ```sh
-npx -y viberaven@2.0.1 pg -- npm test
+npx -y viberaven@2.0.2 pg -- npm test
 ```
 
 VibeRaven starts an ephemeral PostgreSQL 18 database on a free port on `127.0.0.1`, sets `DATABASE_URL` for the command and stops when it exits. Each connection gets its own backend in one WebAssembly process. This lets you test connection pools, row locks, deadlocks and serializable transactions. Your suite needs to create its tables. Check that it uses the supplied URL before running migrations. A hardcoded connection can still reach a shared database.
@@ -390,7 +390,7 @@ VibeRaven starts an ephemeral PostgreSQL 18 database on a free port on `127.0.0.
 **Test Supabase row level security (RLS) over REST**
 
 ```sh
-npx -y viberaven@2.0.1 pg --supabase -- npm test
+npx -y viberaven@2.0.2 pg --supabase -- npm test
 ```
 
 This loads timestamped SQL files from `supabase/migrations` and serves a local subset of the PostgREST API. The test receives `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. For example, check that a visitor can see published items while a server using the service role can also see drafts. Use the full Supabase stack for Auth, Storage or Edge Functions.
@@ -402,7 +402,7 @@ This loads timestamped SQL files from `supabase/migrations` and serves a local s
 <details>
 <summary><b>Local Studio</b></summary>
 
-Run `npx -y viberaven@2.0.1` in your project folder. Choose **Connect an agent**, select Codex, Claude Code or Gemini, then run **Test connection**. Review your access mode before sending a request. You can also check the project without an agent.
+Run `npx -y viberaven@2.0.2` in your project folder. Choose **Connect an agent**, select Codex, Claude Code or Gemini, then run **Test connection**. Review your access mode before sending a request. You can also check the project without an agent.
 
 ![VibeRaven 2.0 Studio with the Box Office sample project and the agent connection step](./assets/studio-3d.png)
 
@@ -423,7 +423,7 @@ Local checks stay free. When a hosted allowance runs out, Studio or your agent s
 | [`@viberaven/sessions`](https://www.npmjs.com/package/@viberaven/sessions) | Independent PostgreSQL sessions and scheduling API | Apache-2.0, with upstream notices |
 | [`@viberaven/pg`](https://www.npmjs.com/package/@viberaven/pg) | `viberaven pg`: real PostgreSQL 18 for tests and agents, one backend per connection | Apache-2.0 |
 
-CLI, MCP and command package: **2.0.1**. Sessions: **0.3.15** and pg: **0.2.2**, exact CLI dependencies. If it was omitted, see the [runtime installation notes](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#run-in-your-repository).
+CLI, MCP and command package: **2.0.2**. Sessions: **0.3.15** and pg: **0.2.3**, exact CLI dependencies. If it was omitted, see the [runtime installation notes](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#run-in-your-repository).
 
 </details>
 

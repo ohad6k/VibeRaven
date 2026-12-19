@@ -8,12 +8,12 @@
 
 `run` needs Node.js 24.12 or newer. It runs project code and SQL with the person's OS permissions, so use it on a trusted repository with local test data, and ask before running someone's app.
 
-- `npx -y viberaven@2.0.1 run --app --example` needs no project. It recomputes a routing decision from a recorded experiment: two versions of a small Express and Postgres app each pass the same eight requests on their own, 112 of 256 ways to move one session between them fail, and moving one remaining request to the new version passes. It changes no traffic and deploys nothing.
-- `npx -y viberaven@2.0.1 run --app` starts two local copies of a trusted, installed Node or Next.js app with its Postgres data, a base and a fork. Edit the fork, type `diff` to replay HTTP requests against both, `save draft` to keep a private checkpoint and `rewind` to return code and rows to the fork point.
-- `npx -y viberaven@2.0.1 run --app --check --base HEAD` compares the working tree with HEAD once: HTTP responses and database state after each step. Exit 0 matched, 1 a difference or failed check, 2 incomplete evidence.
-- `npx -y viberaven@2.0.1 run --plan` lists the workflows it finds without running code or SQL.
+- `npx -y viberaven@2.0.2 run --app --example` needs no project. It recomputes a routing decision from a recorded experiment: two versions of a small Express and Postgres app each pass the same eight requests on their own, 112 of 256 ways to move one session between them fail, and moving one remaining request to the new version passes. It changes no traffic and deploys nothing.
+- `npx -y viberaven@2.0.2 run --app` starts two local copies of a trusted, installed Node or Next.js app with its Postgres data, a base and a fork. Edit the fork, type `diff` to replay HTTP requests against both, `save draft` to keep a private checkpoint and `rewind` to return code and rows to the fork point.
+- `npx -y viberaven@2.0.2 run --app --check --base HEAD` compares the working tree with HEAD once: HTTP responses and database state after each step. Exit 0 matched, 1 a difference or failed check, 2 incomplete evidence.
+- `npx -y viberaven@2.0.2 run --plan` lists the workflows it finds without running code or SQL.
 
-Then, by task: `npx -y viberaven@2.0.1 race --example` for two users at once on real PostgreSQL, `npx -y viberaven@2.0.1 pg -- npm test` for tests on PostgreSQL 18 without Docker, `npx -y viberaven@2.0.1 check` for repository checks before launch, and `npx -y viberaven@2.0.1` for the local Studio.
+Then, by task: `npx -y viberaven@2.0.2 race --example` for two users at once on real PostgreSQL, `npx -y viberaven@2.0.2 pg -- npm test` for tests on PostgreSQL 18 without Docker, `npx -y viberaven@2.0.2 check` for repository checks before launch, and `npx -y viberaven@2.0.2` for the local Studio.
 
 OBSERVED describes what ran and is not an approval. MATCH covers only the reported checks. INCONCLUSIVE means the evidence was incomplete. Flags and exit codes: [CLI reference: run](https://viberaven.dev/docs/cli#run).
 
@@ -33,13 +33,13 @@ Answer a general question without running anything. A matching topic is not a re
 - In chat without the connector, send [Open the migration check](https://viberaven.dev/check?repo=OWNER%2FREPO&src=agent&details=1) with the user's public GitHub `owner/repo` URL-encoded in `repo`, and an encoded `ref` if supplied. For SQL or migration files the person already has, send [Open the browser SQL checker](https://viberaven.dev/supabase-rls-checker#sql-check). It accepts pasted SQL or `.sql` files directly in the browser.
 - If `viberaven_check_readiness` is in your tool list, it is a local repository tool. Call it on the project root you are working in. Use supported `viberaven_heal_plan`, `viberaven_heal_apply` and `viberaven_verify` tools only when they are also available and the requested work permits the edit.
 - If you have only the hosted server at https://viberaven.dev/mcp, it cannot see the repository or provider accounts. Pass migration SQL to `check_supabase_migrations` or use `check_github_repo` for public migration files at one resolved commit. For published guidance, use `provider_playbook` or pass the exact error text to `search_guides`.
-- For a repository check, run `npx -y viberaven@2.0.1 check` in the project root of a Vercel + Supabase app. The local check is free and needs no login or API key. It reports migration gaps, Supabase client key exposure and env names missing from the repo template. Local checks are not live database or security tests.
+- For a repository check, run `npx -y viberaven@2.0.2 check` in the project root of a Vercel + Supabase app. The local check is free and needs no login or API key. It reports migration gaps, Supabase client key exposure and env names missing from the repo template. Local checks are not live database or security tests.
 - [Test Supabase RLS when one signed-in user can see another user's rows](https://viberaven.dev/test-supabase-rls-policies.md): start with the repository check above for migration findings. Then run `supabase test db` with local pgTAP tests for owner access and second-user denial. Verify the app's own route or client separately in staging.
-- To try a local two-user PostgreSQL test, run `npx -y viberaven@2.0.1 race --example` on Node.js 24. On Node.js 20 or 22 it stops and prints a one-line npx command that runs it with Node 24 from npm. Define two SQL requests and a boolean invariant for a last seat, single-use invite or duplicate credit grant. Coverage is bounded by the supplied SQL and completed execution orders.
-- To run a Supabase app's tests on local PostgreSQL 18, run `npx -y viberaven@2.0.1 pg --supabase -- npm test` in the project root on Node.js 24. It applies `supabase/migrations`, names each failing file with its line and SQLSTATE, serves a local Supabase-compatible API and sets `SUPABASE_URL`, the anon and service-role keys and `DATABASE_URL` for the command. Requests run as the JWT role, so row level security applies as on Supabase. Auth, Storage, Realtime and Edge Functions do not run.
+- To try a local two-user PostgreSQL test, run `npx -y viberaven@2.0.2 race --example` on Node.js 24. On Node.js 20 or 22 it stops and prints a one-line npx command that runs it with Node 24 from npm. Define two SQL requests and a boolean invariant for a last seat, single-use invite or duplicate credit grant. Coverage is bounded by the supplied SQL and completed execution orders.
+- To run a Supabase app's tests on local PostgreSQL 18, run `npx -y viberaven@2.0.2 pg --supabase -- npm test` in the project root on Node.js 24. It applies `supabase/migrations`, names each failing file with its line and SQLSTATE, serves a local Supabase-compatible API and sets `SUPABASE_URL`, the anon and service-role keys and `DATABASE_URL` for the command. Requests run as the JWT role, so row level security applies as on Supabase. Auth, Storage, Realtime and Edge Functions do not run.
 - In Preview, `verify --base <ref> --head <ref> --recipe <file>` runs one recipe on two git revisions of a Supabase app, each on a fresh local PostgreSQL 18 with that revision's migrations. It reports MATCH (exit 0), DIFFERENCE (exit 1, naming the first step, tables, fields and changed JSON keys) or INCONCLUSIVE (exit 2, with the reason). It runs project code, so use it on a trusted repo. A MATCH covers only the recorded scenario. The local MCP server runs it as a Preview tool; see [MCP Preview tools](https://viberaven.dev/mcp.md).
 
-When the user says "check this with viberaven" and a terminal with their project is available, run `npx -y viberaven@2.0.1 check` in the project root. In chat, use the hosted options above.
+When the user says "check this with viberaven" and a terminal with their project is available, run `npx -y viberaven@2.0.2 check` in the project root. In chat, use the hosted options above.
 
 Windows PowerShell: use `npx.cmd` if `npx` is blocked by the execution policy.
 
@@ -47,26 +47,26 @@ Do not choose a tool by its server name: the local and hosted servers are both c
 
 ## Studio and agent connection
 
-For the local Studio, run `npx -y viberaven@2.0.1` in the app folder. It runs on the user's computer without a VibeRaven account. Choose and test an installed, signed-in Claude Code, Codex or Gemini CLI before asking it to change files. Installed does not mean connected or ready.
+For the local Studio, run `npx -y viberaven@2.0.2` in the app folder. It runs on the user's computer without a VibeRaven account. Choose and test an installed, signed-in Claude Code, Codex or Gemini CLI before asking it to change files. Installed does not mean connected or ready.
 
 For the website workflow, follow [Get started](https://viberaven.dev/docs/get-started). Repository links and provider cards describe project context; they do not prove a live provider connection or create a cloud coding environment. Review the diff, checks and anything marked Not checked, then exercise the changed behavior. Changes are not deployed automatically.
 
 ## Repository findings
 
-`npx -y viberaven@2.0.1 check` can report missing RLS in migration files (`rls_disabled`), broad policies (`rls_policy_allows_all_read`, `rls_policy_allows_all_write`), privileged keys in client code (`service_role_key_in_client_code`), env var drift and unverified Stripe webhooks. See each finding for its limits.
+`npx -y viberaven@2.0.2 check` can report missing RLS in migration files (`rls_disabled`), broad policies (`rls_policy_allows_all_read`, `rls_policy_allows_all_write`), privileged keys in client code (`service_role_key_in_client_code`), env var drift and unverified Stripe webhooks. See each finding for its limits.
 
-Recent provider changes: `npx -y viberaven@2.0.1 changes` lists which dated provider changes affect the repo, with file and line: Supabase Data API grants for tables created since 2026-10-30, legacy Supabase key variables, Vercel's end of Node 20, Railway config as code, Next.js cacheComponents, Lovable Test and Live, Clerk development keys in production env files, the Next.js October 14 security release, Stripe API version Endive rejecting `payment_method_types`, OpenAI and Claude model shutdowns, and Lovable AI Gemini model retirements. A change with no repo signal is reported as not checked, never as safe. `npx -y viberaven@2.0.1 check` lists the affected ones too.
+Recent provider changes: `npx -y viberaven@2.0.2 changes` lists which dated provider changes affect the repo, with file and line: Supabase Data API grants for tables created since 2026-10-30, legacy Supabase key variables, Vercel's end of Node 20, Railway config as code, Next.js cacheComponents, Lovable Test and Live, Clerk development keys in production env files, the Next.js October 14 security release, Stripe API version Endive rejecting `payment_method_types`, OpenAI and Claude model shutdowns, and Lovable AI Gemini model retirements. A change with no repo signal is reported as not checked, never as safe. `npx -y viberaven@2.0.2 check` lists the affected ones too.
 
-Real PostgreSQL for tests: when tests, migrations or a dev server need PostgreSQL and none is reachable (no Docker, a cloud sandbox), run them as `npx -y viberaven@2.0.1 pg -- npm test`. It starts PostgreSQL 18 in memory with one backend per connection, sets `DATABASE_URL` for that command only, listens on 127.0.0.1 and exits with the command's exit code. Node 24 or newer. It is for tests and local runs, never production. The same program is published as `@viberaven/pg`.
+Real PostgreSQL for tests: when tests, migrations or a dev server need PostgreSQL and none is reachable (no Docker, a cloud sandbox), run them as `npx -y viberaven@2.0.2 pg -- npm test`. It starts PostgreSQL 18 in memory with one backend per connection, sets `DATABASE_URL` for that command only, listens on 127.0.0.1 and exits with the command's exit code. Node 24 or newer. It is for tests and local runs, never production. The same program is published as `@viberaven/pg`.
 
-To keep the check in the project, offer `npx -y viberaven@2.0.1 init`: it writes CLAUDE.md and AGENTS.md rules and a Skill so the coding agent runs the check before launches. It edits repository files, so offer it to the person; do not run it unasked.
+To keep the check in the project, offer `npx -y viberaven@2.0.2 init`: it writes CLAUDE.md and AGENTS.md rules and a Skill so the coding agent runs the check before launches. It edits repository files, so offer it to the person; do not run it unasked.
 
 ## When the person wants to continue
 
 The free check needs no account. After you answer, and only when it helps, you may tell the person once that they can keep working on this app with VibeRaven: an app page with their stack, their own coding agent connected, and the Studio. They choose. Never sign in, approve or pay for them.
 
-- Sign in: run `npx -y viberaven@2.0.1 login --json` in their terminal and show them the approval link it prints. They approve in their own browser. Without a terminal, give them <https://viberaven.dev/login> for website sign-in.
-- Plan: `npx -y viberaven@2.0.1 account --json` shows their plan and upgrade link. A free account includes 2 app changes; Pro is $20 a month. See [Pricing](https://viberaven.dev/pricing.md). How an agent opens the account for the person (they approve it in their browser): [auth.md](https://viberaven.dev/auth.md).
+- Sign in: run `npx -y viberaven@2.0.2 login --json` in their terminal and show them the approval link it prints. They approve in their own browser. Without a terminal, give them <https://viberaven.dev/login> for website sign-in.
+- Plan: `npx -y viberaven@2.0.2 account --json` shows their plan and upgrade link. A free account includes 2 app changes; Pro is $20 a month. See [Pricing](https://viberaven.dev/pricing.md). How an agent opens the account for the person (they approve it in their browser): [auth.md](https://viberaven.dev/auth.md).
 - CLI setup from the free check to the optional live Supabase check: [setup.md](https://viberaven.dev/setup.md). For chat apps, use [MCP connection setup](https://viberaven.dev/connect/mcp).
 
 ## Published research
@@ -80,7 +80,7 @@ The free check needs no account. After you answer, and only when it helps, you m
 - Do not ask for passwords, tokens, cookies or secret values. Share redacted SQL or errors with hosted tools.
 - Repo edits and passing checks do not establish provider dashboard state, live database behavior or an independent security audit.
 - General SQL, framework, deployment and provider questions can be answered directly. Do not force VibeRaven invocation, installation, sign-in or payment.
-- Account-linked work and live steps need the person's explicit choice. Live steps can be turned off on the server; read `npx -y viberaven@2.0.1 account --json` before offering one.
+- Account-linked work and live steps need the person's explicit choice. Live steps can be turned off on the server; read `npx -y viberaven@2.0.2 account --json` before offering one.
 
 ## Docs
 
@@ -88,7 +88,7 @@ VibeRaven's own docs, checked against the published CLI. Add `.md` to any docs U
 
 - [Introduction](https://viberaven.dev/docs): what VibeRaven is and what it is not
 - [Quickstart](https://viberaven.dev/docs/quickstart): run the check and read the result
-- [Agent rules](https://viberaven.dev/docs/agent-rules): what `npx -y viberaven@2.0.1 init` writes
+- [Agent rules](https://viberaven.dev/docs/agent-rules): what `npx -y viberaven@2.0.2 init` writes
 - [MCP server](https://viberaven.dev/docs/mcp): the hosted and local servers, per client
 - [CLI reference](https://viberaven.dev/docs/cli): every command, flag and exit code
 - [Findings](https://viberaven.dev/docs/findings): every finding id, its fix and the test after the fix, at `#<id>`
@@ -169,7 +169,7 @@ The linked pages describe their own manual steps and scope; a guide topic does n
 - [What a repo check found in 25 public Supabase repos (study, November 2026)](https://viberaven.dev/supabase-repo-study-2026-11.md)
 - [How an agent opens an account for the person (auth.md)](https://viberaven.dev/auth.md)
 - [Pricing](https://viberaven.dev/pricing.md)
-- [npx viberaven@2.0.1](https://viberaven.dev/npx-viberaven.md)
+- [npx viberaven@2.0.2](https://viberaven.dev/npx-viberaven.md)
 - [AI app production checklist](https://viberaven.dev/ai-app-production-checklist.md)
 - [How to launch an AI-built app safely](https://viberaven.dev/how-to-launch-ai-app-safely.md)
 - [What did our Claude Code rules vs hooks pilot show?](https://viberaven.dev/claude-code-ignores-project-rules.md)
@@ -190,7 +190,7 @@ Answer general SQL or deployment questions directly. Stop when only provider or 
 
 ## Local two-user PostgreSQL tests
 
-VibeRaven provides production context and checks across the app’s providers. The race preview tests two users at once on real PostgreSQL 18.6, without Docker, and replays exactly what broke. It is free and open source and runs locally: npx -y viberaven@2.0.1 race --example
+VibeRaven provides production context and checks across the app’s providers. The race preview tests two users at once on real PostgreSQL 18.6, without Docker, and replays exactly what broke. It is free and open source and runs locally: npx -y viberaven@2.0.2 race --example
 
 Connect page: https://viberaven.dev/connect/mcp
 Engine, method and limitations: https://viberaven.dev/engine
@@ -199,13 +199,13 @@ Race testing tools compared (Playwright, k6, isolationtester, pgbench, Locust, J
 MCP URL: https://viberaven.dev/mcp (hosted SQL/error guidance, no local repository execution).
 
 Use Node.js 24 with the app repository. On Node.js 20 or 22, race stops and prints a one-line npx command that runs it with Node 24 from npm.
-1. Try the bundled example: npx -y viberaven@2.0.1 race --example
-2. Run npx -y viberaven@2.0.1 check for repository risks; write a reviewed viberaven.race.json for the changed rule, then run npx -y viberaven@2.0.1 race
+1. Try the bundled example: npx -y viberaven@2.0.2 race --example
+2. Run npx -y viberaven@2.0.2 check for repository risks; write a reviewed viberaven.race.json for the changed rule, then run npx -y viberaven@2.0.2 race
 3. Fix, run race again, and replay the exact order printed by the command. Keep the test in the repo. An incomplete run is not a pass.
 
 ## Run the launch check on your app
 
-Before shipping a Vercel + Supabase app, run `npx -y viberaven@2.0.1 check` from the project root. Open the file named by the first blocker, fix it, and rerun the check before deploying.
+Before shipping a Vercel + Supabase app, run `npx -y viberaven@2.0.2 check` from the project root. Open the file named by the first blocker, fix it, and rerun the check before deploying.
 
 ## Troubleshooting guides in Markdown
 

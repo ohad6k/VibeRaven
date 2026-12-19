@@ -3,37 +3,37 @@
 Real PostgreSQL 18 for tests and coding agents. No Docker, no system install.
 
 ```
-npx -y viberaven@2.0.1 pg -- npm test
+npx -y viberaven@2.0.2 pg -- npm test
 ```
 
 It starts PostgreSQL in memory, sets `DATABASE_URL` for your command, runs it, stops, and exits with your command's exit code.
 
 Every client connection gets its own PostgreSQL backend inside one WebAssembly process. Two connections can hold two open transactions at once, so connection pools, row locks, deadlock detection and `SERIALIZABLE` behave as they do on a server.
 
-`viberaven pg` is part of [VibeRaven](https://github.com/ohad6k/VibeRaven). This package is the same program on its own: `npx -y @viberaven/pg@0.2.2 -- npm test`.
+`viberaven pg` is part of [VibeRaven](https://github.com/ohad6k/VibeRaven). This package is the same program on its own: `npx -y @viberaven/pg@0.2.3 -- npm test`.
 
 ## Examples
 
 ```
 # Node test suite
-npx -y viberaven@2.0.1 pg -- npm test
+npx -y viberaven@2.0.2 pg -- npm test
 
 # Prisma: migrations need a shadow database, which works
-npx -y viberaven@2.0.1 pg -- npx prisma migrate dev --name init
+npx -y viberaven@2.0.2 pg -- npx prisma migrate dev --name init
 
 # Django: the test runner creates and drops its own test database
-npx -y viberaven@2.0.1 pg -- python manage.py test
+npx -y viberaven@2.0.2 pg -- python manage.py test
 
 # Load a schema first, then run tests
-npx -y viberaven@2.0.1 pg --sql supabase/schema.sql -- npm test
+npx -y viberaven@2.0.2 pg --sql supabase/schema.sql -- npm test
 
 # Keep a server running and connect with any client
-npx -y viberaven@2.0.1 pg
+npx -y viberaven@2.0.2 pg
 #   DATABASE_URL=postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable
 psql "postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable"
 ```
 
-If your app reads another variable name, map it: `npx -y viberaven@2.0.1 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
+If your app reads another variable name, map it: `npx -y viberaven@2.0.2 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
 
 In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGSSLMODE`.
 
@@ -42,7 +42,7 @@ In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGS
 Run your own supabase-js code and tests against real Postgres 18, with no Docker and no Supabase project.
 
 ```
-npx -y viberaven@2.0.1 pg --supabase -- npm test
+npx -y viberaven@2.0.2 pg --supabase -- npm test
 ```
 
 It loads a pinned Supabase platform stand-in with the `anon`, `authenticated` and `service_role` roles, the `auth` and `storage` schemas, `auth.uid()`, `auth.role()`, `auth.jwt()` and `auth.email()`, the `extensions` schema with `uuid-ossp` and `pgcrypto`, and the default grants. It applies `supabase/migrations` in name order and skips files outside the `<timestamp>_name.sql` convention.
@@ -62,10 +62,10 @@ Each request runs as the role in its JWT, with `request.jwt.claims` set, so row 
 
 ```
 # Seed after the migrations
-npx -y viberaven@2.0.1 pg --supabase --sql supabase/seed.sql -- npm test
+npx -y viberaven@2.0.2 pg --supabase --sql supabase/seed.sql -- npm test
 
 # Keep it running and print the URL and keys in .env form
-npx -y viberaven@2.0.1 pg --supabase > .env.test
+npx -y viberaven@2.0.2 pg --supabase > .env.test
 ```
 
 | Option | Default | |

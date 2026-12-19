@@ -7,6 +7,39 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-19
+
+`@viberaven/cli`, `@viberaven/mcp` and `viberaven` 2.0.2, with `@viberaven/pg` 0.2.3.
+
+### Fixed: comparing versions with `run --app`
+
+- `run --app --check` no longer reports `DIFFERENCE` on an unchanged app because each copy read its own clock. Before, a table with `created_at default now()`, or a response that returned the current time, differed by a few milliseconds in every step. A time that both copies wrote during the same step now counts as the same, in rows and in responses. So does the same whole-minute shift from that step, such as `now() + interval '7 days'`. These still count as changes: a time written in another step, a fixed date, a different shift, and any other changed field in the row. The terminal and `--json` (`normalizedRows`, `clockValues`) say when this matching was used.
+- `run --app --check` no longer reports `DIFFERENCE` on an unchanged app because each copy generated its own random ids. Before, a table with `id uuid default gen_random_uuid()`, or an app that calls `crypto.randomUUID()`, paired no new rows between the copies. A UUID that only one copy produced is now numbered in the order it first appeared (starting rows, then each step's response and rows), in keys, references, response bodies and redirects. These still count as changes: a reference to another row, such as an order attached to the wrong user, a different number of new ids, and any UUID written in either version's source, so a changed constant id is caught. `--json` reports `idValues`.
+- `run --app` compares a table with no primary key, such as a join table, as a multiset of rows instead of stopping. An edited row shows as one deleted and one inserted. A merge that touches such a table is refused and asks for a primary key.
+- `run --app` prints `1 file changed` and `1 HTTP step`.
+- `run --app --check` no longer stops with `SQL rules differ` on Windows when the repository uses `core.autocrlf=true`, Git's default there. The base revision was read with CRLF line endings and the working tree with LF. Line endings alone are not a rule change.
+- `run --app --check` matches clock values with the offset between processes measured. On Windows the app's clock ran 8 ms behind the checker's, and the database clock from 2 ms behind to 5 ms ahead, so under load an unchanged app could report `DIFFERENCE` (two of three runs of one test while the full test suite ran). Each window now has a 20 ms tolerance plus the database offset measured during the run, reported as `clockOffsetMs`. Responses are matched with the same final windows as rows.
+- `run --app --check` no longer reports `DIFFERENCE` on an unchanged Next.js page in dev mode. React adds debug rows (async I/O timings such as `RSC stream`) to the page's server component payload, and how many it adds depends on timing, so every row after an extra one was numbered differently. Measured on an unchanged Next.js 15 app: 9 differences, all debug rows or shifted ids. Debug rows, the rows only they reach and the stream's push boundaries are now left out, and the other rows are numbered in order. The page's HTML and every model row are still compared, so a changed label or link is still `DIFFERENCE`. A payload that cannot be read is compared byte for byte, as before.
+
+### Added
+
+- With no `steps` in `viberaven.app.json`, `run --app --check` checks the GET routes it finds in the source instead of only `GET /`: literal Express-style routes (`app.get('/users')`), Next.js app router pages and `GET` route handlers, and pages router pages, up to 8. A route with a parameter is skipped. Each accepts any status below 500, since nothing says what it should return. Routes that write data are listed with a ready step to add, because a request body cannot be guessed. On two sample apps the first run went from `GET /` only (one answered 404) to checking `/users` and `/todos`.
+- When `viberaven_violations` returns rows after a step, `run --app --check` reports `BLOCK` with the step and the rows (`blocked.violations`, and `baseViolations` or `forkViolations` on each step) instead of stopping with `RULE_CONFLICT`. A base version that breaks its own rule is `BASE_BLOCKED` with its rows.
+- A concurrent step can send different requests with `"bodies"`, one per request, such as two users booking the last seat. They start in their listed order 20 ms apart in both versions and overlap in flight. If the same outcomes were won by a different request in each version, the result is `INCONCLUSIVE` with the reason, never `MATCH` or `DIFFERENCE`. This is one timing, not every timing: the terminal and `--json` (`timing`) say so, because a race this timing does not hit can still give `MATCH`. In a pilot, an unlocked check-then-write lost 3 of 3 trials with both requests at the same instant and 1 of 3 with them 20 ms apart in one run, none in another, and the check reported `MATCH` both times.
+- `examples/booking-evidence`: a booking API with three invariants and six scenarios (no-op, an intended change, a race, a tenant leak, a fix, an untested route), the expected verdict written before each run, and the measured results.
+- A `run --app` step can send identical requests at the same time with `"concurrent": 2` (2 to 8), and list the statuses it expects in any order, such as `"status": [201, 409]`. Statuses are compared as a set and bodies in a stable order, so both versions are judged on the same outcome whichever request finished first. A version that lets both through, `201+201`, is `BLOCK`. Concurrent steps cannot be used with `contains`, `within`, `compare` or `execution`.
+
+### Changed
+
+- The npm description says what the package does in the words agents search with: run a Supabase or PostgreSQL app locally without Docker and compare API responses and database writes before and after a change.
+- A `run --app` step can expect a 4xx status, such as 409 for a repeated request. A version that accepts the duplicate is then `BLOCK`. A 5xx is still not accepted as an expectation.
+- `pg -- <command>`, when its output is captured (an agent's shell, CI), ends with what the run proved: passed, failed and skipped tests from Vitest, Jest, `node --test`, Mocha or pytest, database URL names the project uses that the run did not set, and a `package.json` script that repeats the run. One `VIBERAVEN_PG_RESULT` JSON line carries the same facts. `--no-report` turns it off.
+- `pg --supabase` loads the `seed.sql` beside the migrations folder after the migrations, as `supabase start` and `supabase db reset` do. `--no-seed` skips it, and a seed also passed with `--sql` runs once.
+
+### Fixed
+
+- `pg`: `prisma migrate dev` no longer stops the server. When Prisma dropped its shadow database with `FORCE`, a late request from the closed connection reached a retired backend, failed with `unknown backend`, and the migration hung. Late requests on a closed connection are now ignored, and other clients keep working.
+
 ## [2.0.1] - 2026-12-18
 
 ### Fixed: comparing versions with `run --app`

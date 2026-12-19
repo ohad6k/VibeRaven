@@ -18,13 +18,13 @@ npx -y skills@1.7.0 add ohad6k/VibeRaven --skill go-live
 
 ## The skills
 
-**`fork-and-replay`**: Git for running software. Forks a trusted Node or Next.js app with its Postgres data, replays the same requests on both versions and rewinds code and rows together, with `npx -y viberaven@2.0.1 run --app`. Starts from `npx -y viberaven@2.0.1 run --app --example`, which needs no project.
+**`fork-and-replay`**: Git for running software. Forks a trusted Node or Next.js app with its Postgres data, replays the same requests on both versions and rewinds code and rows together, with `npx -y viberaven@2.0.2 run --app`. Starts from `npx -y viberaven@2.0.2 run --app --example`, which needs no project.
 
 **`vercel-supabase-launch-check`**: the pre-launch entry point. Triggers on the questions people actually ask before shipping a Vercel + Supabase app (tables missing RLS, a leaked service role key, env vars that differ in production, a Stripe webhook failing after deploy), runs the free local check, and explains each finding without calling the app secure.
 
-**`viberaven`**: the router. Teaches agents the local loop: run `npx -y viberaven@2.0.1 check` for an offline repository check, read `.viberaven/` artifacts, apply fixes with `npx -y viberaven@2.0.1 fix --gap <id>`, and check again once per batch of fixes. It is advice, not a gate: the user decides when to ship. Points at the Studio (`npx -y viberaven@2.0.1`) when the user wants to see and control the product.
+**`viberaven`**: the router. Teaches agents the local loop: run `npx -y viberaven@2.0.2 check` for an offline repository check, read `.viberaven/` artifacts, apply fixes with `npx -y viberaven@2.0.2 fix --gap <id>`, and check again once per batch of fixes. It is advice, not a gate: the user decides when to ship. Points at the Studio (`npx -y viberaven@2.0.2`) when the user wants to see and control the product.
 
-**`real-postgres`**: tests and migrations on real PostgreSQL without Docker. Wraps the command as `npx -y viberaven@2.0.1 pg -- <command>`: PostgreSQL 18 in memory with one backend per connection, `DATABASE_URL` set for that command, stopped when it exits.
+**`real-postgres`**: tests and migrations on real PostgreSQL without Docker. Wraps the command as `npx -y viberaven@2.0.2 pg -- <command>`: PostgreSQL 18 in memory with one backend per connection, `DATABASE_URL` set for that command, stopped when it exits.
 
 **`architecture-context`** — the question gate. For vague feature work, asks the missing low-level product questions before any edit, then hands the answers to `architecture-plan`.
 
@@ -41,10 +41,10 @@ Each skill can end with `Next skill:`; continue with that skill unless user inpu
 ## The loop agents follow
 
 ```bash
-npx -y viberaven@2.0.1 check          # offline checks, 🔴/🟡/⚪ verdict, CI exit codes
-npx -y viberaven@2.0.1 fix            # list gaps with safe automatic recipes
-npx -y viberaven@2.0.1 fix --gap <id> # apply one recipe
-npx -y viberaven@2.0.1 --strict       # the verdict as an exit code for CI, if you want one
+npx -y viberaven@2.0.2 check          # offline checks, 🔴/🟡/⚪ verdict, CI exit codes
+npx -y viberaven@2.0.2 fix            # list gaps with safe automatic recipes
+npx -y viberaven@2.0.2 fix --gap <id> # apply one recipe
+npx -y viberaven@2.0.2 --strict       # the verdict as an exit code for CI, if you want one
 ```
 
 Agents read `.viberaven/agent-tasklist.md`, `.viberaven/gate-result.json`, and `.viberaven/context-map.json`, fix one repo-code gap, then re-run `check`. Scans are local and free.
@@ -52,5 +52,5 @@ Agents read `.viberaven/agent-tasklist.md`, `.viberaven/gate-result.json`, and `
 For Vercel + Supabase launch checks:
 
 ```bash
-npx -y viberaven@2.0.1 audit --vercel-supabase
+npx -y viberaven@2.0.2 audit --vercel-supabase
 ```
