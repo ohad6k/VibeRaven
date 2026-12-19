@@ -1,56 +1,37 @@
-<p align="center"><a href="https://viberaven.dev"><img src="./assets/logo.png" alt="VibeRaven" width="110" /></a></p>
+<p align="center"><a href="https://viberaven.dev"><img src="./assets/logo.png" alt="VibeRaven" width="88" /></a></p>
 
 <h1 align="center">VibeRaven</h1>
 
-<p align="center"><i>Did the retry charge twice? Did the change alter what your app saves?</i></p>
-<p align="center"><i>Replay the same requests, including the same request twice, against your app before and after a change, on local Postgres. See which step's response or rows changed: a duplicate charge, a double booking, a fix that blocks real orders. Git for running software.</i></p>
+<p align="center"><strong>Git for running software.</strong></p>
+
+<p align="center">Replay the same requests on two versions of your app.<br />See which responses changed and which rows each version wrote.</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/viberaven"><img src="https://img.shields.io/npm/v/viberaven?label=version&color=2f81f7&style=flat" alt="version" /></a>
-  <a href="./docs/pg.md"><img src="https://img.shields.io/badge/postgres-18-8b5cf6?style=flat" alt="postgres 18" /></a>
-  <a href="#use-with-your-agent"><img src="https://img.shields.io/badge/works%20with-4%20agents-f0883e?style=flat" alt="works with 4 agents" /></a>
-  <a href="./docs/mcp.md"><img src="https://img.shields.io/badge/mcp-stdio-2f81f7?style=flat" alt="mcp stdio" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea043?style=flat" alt="license MIT" /></a>
-  <a href="https://glama.ai/mcp/servers/ohad6k/VibeRaven"><img src="https://glama.ai/mcp/servers/ohad6k/VibeRaven/badges/score.svg" alt="VibeRaven MCP server on Glama" /></a>
-</p>
-
-<p align="center">Both versions pass · <b>112 of 256</b> ways to switch between them fail · <b>1</b> moved request fixes it · no Docker · one command</p>
-
-<p align="center">
-  <a href="https://viberaven.dev">Website</a> ·
   <a href="https://viberaven.dev/docs">Docs</a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="#use-with-your-agent">Use with your agent</a> ·
-  <a href="./CHANGELOG.md">Changelog</a> ·
-  <code> npx -y viberaven@2.0.1 </code>
+  <a href="https://www.npmjs.com/package/viberaven">npm</a>
 </p>
-
-Everything runs on your computer. No Docker, no cloud account.
 
 ## Quick start
+
+Try the recorded rollout example with Node 24.12+ on your machine. No project or Docker required.
 
 ```sh
 npx -y viberaven@2.0.1 run --app --example
 ```
 
-The example needs Node 24.12+ and no project. It replays a recorded, controlled experiment:
+Both versions pass the same eight requests on their own. During a rollout, one version writes `delivery%20delayed` and the other reads it back without decoding it. **112 of 256** ways of routing the requests fail.
 
-| | |
-| --- | --- |
-| Two versions of a small Express and Postgres app | both pass the same eight requests on their own |
-| Every way one session can move between them | 256 routes |
-| Routes that fail | **112**: the new version writes `delivery%20delayed`, the old version reads it back as is |
-| Requests that already happened | 6, kept as they are |
-| Smallest change that passes | move **one** remaining request to the new version |
+The example keeps the first six requests in place and finds a fix by moving one remaining request to the new version. It uses recorded results. It never routes live traffic. [How the rollout preview works](#both-versions-pass-can-the-rollout-fail)
 
-It recomputes the decision from recorded transitions. It changes no traffic and deploys nothing. Mixed-version routing is a preview for small CommonJS Express apps; [see its limits](#both-versions-pass-can-the-rollout-fail).
-
-On your own app:
+### Compare your own app
 
 ```sh
 npx -y viberaven@2.0.1 run --app
 ```
 
-Use a trusted Git root with dependencies installed, Node 24.12+, a supported PostgreSQL schema or numbered SQL migrations, and a Next.js app or a Node server that reads `PORT` and `DATABASE_URL` or `POSTGRES_URL`. The Node server should bind to 127.0.0.1. VibeRaven uses the installed dependencies and launches local app code with your OS permissions.
+Start in a trusted Git repository with dependencies installed and Node 24.12+. You need a supported PostgreSQL schema or numbered SQL migrations, and a Next.js app or a Node server that reads `PORT` and `DATABASE_URL` or `POSTGRES_URL`. Bind a custom server to `127.0.0.1`. VibeRaven runs your app with your OS permissions.
 
 ### The same request twice
 
@@ -394,15 +375,27 @@ Verify** to see the latest local receipt and its first difference.
 </details>
 
 <details>
-<summary><b>Real Postgres for tests and agents, no Docker</b> (<code>pg</code>)</summary>
+<summary><b>PostgreSQL integration tests without Docker</b> (<code>pg</code>)</summary>
 
-<p align="center"><img src="./assets/card-pg.jpg" alt="Eight connections reach Postgres. Connection B waits for A to release the lock, then the tests finish." width="100%" /></p>
+<p align="center"><img src="./assets/card-pg.jpg" alt="Connection B waits for connection A to release its lock." width="100%" /></p>
 
-```
+Use Node 24+ to run your existing tests against an embedded Postgres instance.
+
+```sh
 npx -y viberaven@2.0.1 pg -- npm test
 ```
 
-`viberaven pg` starts PostgreSQL 18 in memory, sets `DATABASE_URL` for the command, runs it and stops. Every connection gets its own backend in one WebAssembly process, so connection pools, row locks, deadlocks and `SERIALIZABLE` behave as on a server. Prisma migrations, Django tests and psql work. Use it where Docker is not available, such as a coding agent's sandbox. It listens on 127.0.0.1 on a free port and never touches an existing database. Needs Node 24+. [Examples and limits](https://github.com/ohad6k/VibeRaven/tree/main/packages/pg#readme)
+VibeRaven starts an ephemeral PostgreSQL 18 database on a free port on `127.0.0.1`, sets `DATABASE_URL` for the command and stops when it exits. Each connection gets its own backend in one WebAssembly process. This lets you test connection pools, row locks, deadlocks and serializable transactions. Your suite needs to create its tables. Check that it uses the supplied URL before running migrations. A hardcoded connection can still reach a shared database.
+
+**Test Supabase row level security (RLS) over REST**
+
+```sh
+npx -y viberaven@2.0.1 pg --supabase -- npm test
+```
+
+This loads timestamped SQL files from `supabase/migrations` and serves a local subset of the PostgREST API. The test receives `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. For example, check that a visitor can see published items while a server using the service role can also see drafts. Use the full Supabase stack for Auth, Storage or Edge Functions.
+
+[PostgreSQL examples and limits](./docs/pg.md)
 
 </details>
 
@@ -446,6 +439,8 @@ CLI, MCP and command package: **2.0.1**. Sessions: **0.3.15** and pg: **0.2.2**,
 </details>
 
 ## Contribute and report
+
+[Changelog](./CHANGELOG.md) · [MCP guide](./docs/mcp.md) · [PostgreSQL guide](./docs/pg.md)
 
 This public repository is a curated distribution of docs, skills, plugin metadata and examples. The npm packages contain the executable CLI and engine. See [Contributing](https://github.com/ohad6k/VibeRaven/blob/main/CONTRIBUTING.md) for the repository map and reproduction requirements.
 
