@@ -1,0 +1,16 @@
+{
+  "name": "postgres-team-seats",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@viberaven/pg": "0.2.3",
+    "pg": "8.23.1"
+  }
+}

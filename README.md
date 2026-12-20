@@ -15,6 +15,8 @@
 
 ## Quick start
 
+[Two teammates, one seat](examples/team-seats) · Run a Node.js integration test on PostgreSQL without Docker. Check row-level security, retries and two concurrent writes with one `npm test`.
+
 Try the recorded rollout example with Node 24.12+ on your machine. No project or Docker required.
 
 ```sh
