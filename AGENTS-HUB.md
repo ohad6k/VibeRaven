@@ -1,10 +1,18 @@
-# Install VibeRaven with your agent
+# Use VibeRaven with a coding agent
 
-VibeRaven gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, locally, before launch and after a change.
+## Start with a test you can check
+
+VibeRaven compares HTTP responses and database state after each request. If your suite already runs on a suitable disposable database, keep it. For a local alternative, review the code and get permission before fetching packages, running scripts or applying migrations. Use trusted projects and synthetic data. Keep production credentials out of the environment.
+
+- **Two versions return 200. Did they save the same data?** In a standalone copy of [the two-request example](examples/same-response), follow the setup steps and run `npm run demo` with Node.js 24.12+ and Git. The 30-day defect appears on the second request. A difference tells you where to look. The business rule tells you which version is correct.
+- **Database tests skipped?** Find the variable your tests read. For `TEST_DATABASE_URL`, try `npx -y viberaven@2.0.2 pg --url-env TEST_DATABASE_URL -- npm test` on Node.js 24+. Confirm the intended assertions ran. For a queue, the [two-worker example](examples/postgres-queue) checks whether a second worker can commit while the first holds a lock.
+- **Testing a Supabase policy?** Use `npx -y viberaven@2.0.2 pg --supabase -- npm test` in a trusted project with reviewed migrations. Check a visible row and a forbidden row. The local REST subset excludes hosted Auth, Storage, Realtime and Edge Functions. With migrations present, review `supabase/seed.sql` or use `--no-seed` to skip automatic loading.
+
+[Choose a test and keep a working command with permission](docs/test-with-an-agent.md). A one-off check requires no permanent instructions.
 
 ## Two users at once
 
-`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@2.0.2 race --example` (Node 24+ with JSPI).
+On a local machine with Node.js 24+ and JSPI, `npx -y viberaven@2.0.2 race --example` tries a fixed set of statement orders on PostgreSQL 18.6. Only the tested orders and declared rule are covered. Replaying a failing order checks a particular interleaving. This does not establish the frequency of an incident in production.
 
 ```text
 At most 2 bookings per event: 60 orders, 24 broken, 0 waiting; 1.495s total
@@ -12,33 +20,20 @@ First broken order 001101 (read committed); COMMIT A=true, B=true
 Replay record is byte-identical, including PostgreSQL protocol bytes.
 ```
 
-Recorded synthetic example; elapsed time varies. Engine proof: 122 of 124 PostgreSQL isolation specs; hidden tests 199/200 new orders and 1,500/1,500 real-app interleavings, with native PostgreSQL at 100% through the same judge; 80/80 exact replays; 0 leaks between sessions in 60 isolation cases. [Method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof).
+This output comes from a synthetic example. Timing varies. For your own case, review the SQL and invariant in `viberaven.race.json`, run `npx -y viberaven@2.0.2 race`, then test the repair against the reported order. Review the [method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof) before interpreting the result.
 
-1. `npx -y viberaven@2.0.2 check`: repository risks before launch.
-2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@2.0.2 race`: two users at once, with the exact order.
-3. Fix, run `race` again, and replay the reported order to confirm.
+[Did the right row change?](https://github.com/ohad6k/VibeRaven/tree/main/examples/poll-votes) In this local Supabase RLS test, two requests return 204. Check the open and closed polls by ID. Reverse the policy to make the test fail.
 
-[Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp). Hosted MCP gives SQL/error guidance; race runs locally.
+[Can a retry credit an account twice?](https://github.com/ohad6k/VibeRaven/tree/main/examples/credit-once) Compare the original, repair, distinct event and empty write. Check which requests committed. In CLI 2.0.2, a rule can hold even when both transactions roll back. A duplicate check alone can also pass when nothing was written. Test the expected effect and a different event.
+
+[Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp). Hosted MCP can test supplied SQL in an offline database. The local CLI runs a reviewed test against project migrations.
 
 
-Release 1.10.0 candidate agent hub, prepared locally for publication. Native client routes below retain their stated verification limits. No marketplace submission or acceptance is implied. The terminal fallback remains available.
+## Review a repository
 
-## Start with the free check
+For a local review of repository files with Node.js 20+, run `npx -y viberaven@2.0.2 check` in the selected folder. It can write a local report under `.viberaven/`. A repository check alone cannot show how a live service behaves.
 
-Run in the target repository with Node **20+**:
-
-```sh
-npx -y viberaven@2.0.2 check
-```
-
-For supported rule writers, preview before writing:
-
-```sh
-npx -y viberaven@2.0.2 init --agents all --dry-run
-npx -y viberaven@2.0.2 init --agents all
-```
-
-`init` writes guidance files. `all` means the clients supported by this CLI's writers; it does not promise a native adapter for every agent below. `check` reads repository evidence and needs no account. These command forms use the locally prepared **1.10.0** candidate. The npm registry's current release may differ until publication. Setup writers are verified in disposable local fixtures; this does not establish a fresh native-client or marketplace install.
+If the owner wants project instructions, preview the supported writers with `npx -y viberaven@2.0.2 init --agents all --dry-run`. Review the proposed files and choose only the intended clients with the owner before making changes.
 
 ## Agent matrix
 
@@ -73,6 +68,8 @@ This table covers the research roster; inclusion does not mean equal support. So
 Current public packaging checks: [Claude marketplace source](https://raw.githubusercontent.com/ohad6k/VibeRaven/main/.claude-plugin/marketplace.json), [Cursor marketplace source](https://raw.githubusercontent.com/ohad6k/VibeRaven/main/.cursor-plugin/marketplace.json), [Codex manifest](https://raw.githubusercontent.com/ohad6k/VibeRaven/main/.codex-plugin/plugin.json), [Gemini manifest](https://raw.githubusercontent.com/ohad6k/VibeRaven/main/gemini-extension.json). They prove files and names, not successful client installs.
 
 ## Local MCP configuration
+
+The local MCP server needs a workspace. A successful `tools/list` only confirms discovery. Share one approved example folder as an MCP root or have the owner set `VIBERAVEN_MCP_ALLOWED_ROOTS` to its absolute path for this server process. Then call `viberaven_race` with `{"example":true}` in that folder. This writes local example files and checks the bundled SQL. See [local setup and replay](docs/mcp.md#local-mcp-server). A hosted connection cannot run the code on your machine.
 
 Use the client's own schema. The common server entry is:
 

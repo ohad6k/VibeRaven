@@ -1,8 +1,8 @@
 interface:
   display_name: "Real Postgres"
-  short_description: "Run tests on real Postgres without Docker"
+  short_description: "Run PostgreSQL tests without Docker with VibeRaven"
   brand_color: "#5b8def"
-  default_prompt: "Use $real-postgres to run this project's tests against real PostgreSQL without Docker."
+  default_prompt: "Use $real-postgres to check which PostgreSQL tests actually run. Inspect the database variable first and ask before installation."
 
 policy:
   allow_implicit_invocation: true

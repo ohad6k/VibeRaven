@@ -1,25 +1,28 @@
 ---
 name: viberaven
-description: "Use for Supabase RLS and migrations, grants and 42501 errors, a service role key in client code, Vercel env vars, Stripe webhook signature checks, or a Vercel + Supabase review before deploy. Choose local repository checks or hosted SQL/error guidance by the actual tools available. Local checks are free: no login or API key."
+description: "Compare API responses and PostgreSQL writes before and after a change. Run database tests without Docker, test concurrent writes, check Supabase RLS and migrations, or review Vercel env vars and Stripe webhooks. Pick a VibeRaven command that answers the current question."
 ---
 
 # VibeRaven Skill
 
-VibeRaven gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, locally, before launch and after a change.
+VibeRaven checks what a change returns and what it saves. Start with the project's own tests and fixtures. Get permission before installing packages, running unfamiliar code or changing files. Check for live endpoints and credentials first.
 
-1. Run `npx -y viberaven@2.0.2 check` for repository risks.
-2. For two users at once, write `viberaven.race.json` and run `npx -y viberaven@2.0.2 race` on real PostgreSQL (Node 24+). Start with `npx -y viberaven@2.0.2 race --example`.
-3. Fix, run `race` again, and replay the reported order. [Engine and method](https://viberaven.dev/engine).
-4. Preview: after an agent edit to a booted local app and before a merge, `npx -y viberaven@2.0.2 verify --url <local app> --db <disposable db>` replays the tape recorded with `verify record` and shows the first changed response or database row. Never run it against production data or a hosted database.
-5. When tests, migrations or a dev server need PostgreSQL and none is running (no Docker, a cloud sandbox), wrap the command: `npx -y viberaven@2.0.2 pg -- npm test`. It starts real PostgreSQL 18 in memory with one backend per connection, sets `DATABASE_URL` for that command, and stops when it exits (Node 24+). Never point production config at it.
+- **Compare versions.** For a reproducible local example see [same response, different data](https://github.com/ohad6k/VibeRaven/tree/main/examples/same-response). In a supported, trusted Node or Next.js project with Git and installed dependencies, use `npx -y viberaven@2.0.2 run --app --check --base HEAD` on Node.js 24.12+. Report requests exercised, responses, row changes and missing coverage. The `--example` rollout uses recorded data.
+- **Run existing PostgreSQL tests.** If no disposable database is available on Node.js 24+, use `npx -y viberaven@2.0.2 pg -- npm test`. For tests skipped because they need `TEST_DATABASE_URL`, use `npx -y viberaven@2.0.2 pg --url-env TEST_DATABASE_URL -- npm test`. Replace the name with the actual test variable.
+- **Check Supabase REST or RLS.** Review migrations and seed SQL before `npx -y viberaven@2.0.2 pg --supabase -- npm test`. Use `--no-seed` to omit the automatic seed. Report incomplete migrations. Hosted Auth, Storage and Edge Functions need the full stack. [Test which row changed](https://github.com/ohad6k/VibeRaven/tree/main/examples/poll-votes) when two requests both return 204. Read the saved values by ID as the intended role.
+- **Check concurrent writes.** Review `viberaven.race.json` before `npx -y viberaven@2.0.2 race`. Try `npx -y viberaven@2.0.2 race --example` on synthetic data. Check commits, final rows and the expected number of writes. A rule can hold after a rollback. [Method and limits](https://viberaven.dev/engine).
+- **Verify a recording.** With a trusted local tape from `verify record`, the preview `npx -y viberaven@2.0.2 verify --url <local app> --db <disposable db>` exercises that recording.
+- **Review repository risks.** Use `npx -y viberaven@2.0.2 check` for source checks. The repository workflow below applies to that review.
 
-VibeRaven is the control layer for AI-built products. Its repository checks run fully locally: no login, no API key, no telemetry. They map the product (stack, providers, releases, launch risks) into `.viberaven/` artifacts any agent can read, and list the launch gaps found in the repo, each with the file that caused it. They are advice, not a gate: the user decides when to ship. Repository checks are not live database or security tests. Optional live steps have a separate account, consent and allowance boundary.
+A skipped test is not evidence of a fix. Name the assertion and any missing setup. Prefer the team's working native environment for version-specific server behavior. Offer to keep a useful command only with explicit project approval.
 
-## When To Use
+VibeRaven is a control layer for AI-built products. The offline repository check is designed for no login, no API key, no telemetry. It writes local `.viberaven/` reports. Confirm provider state separately. The owner decides when to ship. Get separate permission for hosted features.
+
+## Repository reviews
 
 Use when the user wants production-ready, launch-ready, "what is missing before ship", a production audit, or a safe deploy for an AI-coded codebase: auth, database, payments, monitoring, error handling, rate limits, env vars. Also use when you need product context before editing: which providers the app uses, what changed between releases, and where the danger zones are.
 
-## The Loop
+## Check the repository
 
 1. Run `npx -y viberaven@2.0.2 check` from the project root. It runs offline checks and prints findings with a verdict. Exit code 1 means blockers exist.
 2. Read `.viberaven/agent-tasklist.md` first, then `.viberaven/gate-result.json` and `.viberaven/context-map.json`. Offer the optional account next step at the end only after explaining the findings. Local checks and direct repairs remain free; never sign in or pay for the person.
@@ -66,8 +69,8 @@ Catalog facts returned by the local tool may contain schema/object names and ent
 
 Choose by the tools you actually have, not by the server's name. Two different servers are both called VibeRaven:
 
-- If `viberaven_check_readiness` is in your tool list (the local `@viberaven/mcp` server, which runs the CLI in a repository), call it on the project root you are working in, then `viberaven_heal_apply` for supported safe repo-code fixes, then `viberaven_verify`. Before `npm install` of a new package, call `viberaven_validate_npm_package`.
-- If you only have the hosted server (`https://viberaven.dev/mcp`, with tools such as `check_supabase_migrations` and `search_guides`), it cannot see the repository. Pass it the migration SQL or the exact error text, and say that the result covers only what you passed. For a repository check, run `npx -y viberaven@2.0.2 check` in the project root.
+- If `viberaven_check_readiness` is in your tool list (the local `@viberaven/mcp` server, which runs the CLI in a repository), call it on the project root you are working in, then use `viberaven_heal_apply` only for supported fixes the owner has authorized. Verify any changes with `viberaven_verify` when available. If available, `viberaven_validate_npm_package` can check a package before installation.
+- If you only have the hosted server (`https://viberaven.dev/mcp`, with tools such as `check_supabase_migrations` and `search_guides`), it cannot see the repository. Only with permission, send a minimal, sanitized example of the SQL or error. Explain that the result covers only that input. For a repository check, run `npx -y viberaven@2.0.2 check` in the project root.
 - With no VibeRaven tools, run `npx -y viberaven@2.0.2 check` for a Vercel + Supabase repository. Answer a general question without running anything.
 
 ## Vercel + Supabase
@@ -126,6 +129,8 @@ Do not treat this local report as authoritative CI or feed it into the trusted G
 
 Next skill: `architecture-context` when feature work is vague and product questions are missing; `architecture-plan` once those questions are answered; `what-broke` when a working app regressed; `production-context` to record durable risk in `.viberaven/production-context.md`; `go-live` when the user wants the app pushed to GitHub and live on Vercel.
 
-## Two-user SQL tests (1.10.0 preview)
+## Two-user SQL tests (preview)
+
+[Can a retry credit an account twice?](https://github.com/ohad6k/VibeRaven/tree/main/examples/credit-once) Compare the original, repair, distinct event and empty write. Check which requests committed. In CLI 2.0.2, a rule can hold even when both transactions roll back. A duplicate check alone can also pass when nothing was written. Test the expected effect and a different event.
 
 For concurrent-session behavior, run `npx -y viberaven@2.0.2 race` with Node 24+ in the repository. It writes a candidate spec for supported literal count-limit triggers or reads `--spec file.json`, explores bounded orders on real PostgreSQL backends and reports a replay command. Review generated assumptions and role/claims first. An incomplete result is not a pass; omitted roles run as postgres. Keep `npx -y viberaven@2.0.2 check` for the existing free repository check. Neither command proves a whole production app safe. [Method and limits](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md).

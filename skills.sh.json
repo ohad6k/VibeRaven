@@ -3,13 +3,23 @@
   "notGrouped": "bottom",
   "groupings": [
     {
+      "title": "Test a change",
+      "description": "Use VibeRaven to compare what a change returns and saves, run PostgreSQL integration tests without Docker, or reproduce a concurrency problem.",
+      "skills": [
+        "viberaven",
+        "real-postgres",
+        "fork-and-replay",
+        "prove-fix",
+        "viberaven-after-change"
+      ]
+    },
+    {
       "title": "Production",
       "description": "Supabase RLS, migrations and 42501 grants, service role keys, Vercel env vars, and Stripe webhook signatures before deploy. VibeRaven routes repository checks and hosted SQL or error guidance by the tools available, with free local checks and explicit provider limits.",
       "skills": [
         "vercel-supabase-launch-check",
+        "supabase-migration-safety",
         "supabase-rls-check",
-        "viberaven",
-        "real-postgres",
         "architecture-context",
         "architecture-plan",
         "production-context",

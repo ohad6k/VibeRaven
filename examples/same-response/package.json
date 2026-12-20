@@ -1,0 +1,16 @@
+{
+  "name": "same-response-different-row",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "demo": "node show.cjs",
+    "compare": "viberaven run --app --variants variants.json --benchmark --json"
+  },
+  "devDependencies": {
+    "@viberaven/cli": "2.0.2",
+    "pg": "8.23.1"
+  }
+}

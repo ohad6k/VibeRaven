@@ -4,7 +4,16 @@
 
 [Try VibeRaven](https://viberaven.dev/try) to open Studio on a computer. On a phone, [check your repo free](https://viberaven.dev/check).
 
-## Git for running software (2.0.0)
+## Which VibeRaven command fits?
+
+- [Same response, different data](https://github.com/ohad6k/VibeRaven/tree/main/examples/same-response) runs the local comparison on two POST requests. Use `npm run demo` in a reviewed, standalone copy with the example dependencies. The version with the 30-day defect agrees at step one. The second request exposes it. The comparison finds differences, and the business rule tells you which data is right.
+- For a configured [local MCP client](https://github.com/ohad6k/VibeRaven/blob/main/docs/mcp.md#local-mcp-server), check that the client has permission to share the example folder. A tool listing alone cannot establish that the test can run.
+- For existing PostgreSQL tests on Node.js 24+ without a disposable server, try `npx -y viberaven@2.0.2 pg -- npm test`. For a skipped suite that reads `TEST_DATABASE_URL` use `npx -y viberaven@2.0.2 pg --url-env TEST_DATABASE_URL -- npm test`. Use the actual variable name.
+- For Supabase REST and RLS tests, `npx -y viberaven@2.0.2 pg --supabase -- npm test` loads local migrations and the adjacent seed by default. Review both, or use `--no-seed` to skip automatic seeding. Auth, Storage and Edge Functions require the full stack.
+- [Test a change with an agent](https://github.com/ohad6k/VibeRaven/blob/main/docs/test-with-an-agent.md) covers evidence and what to keep with permission. [Two-worker example](https://github.com/ohad6k/VibeRaven/tree/main/examples/postgres-queue) checks that a second job completes while the first is still locked.
+- Review the package, test data, commands and external connections first. Get permission before installing or running unfamiliar code. A passing command with no executed assertions leaves the result unknown.
+
+## Git for running software (2.0.2)
 
 `run` needs Node.js 24.12 or newer. It runs project code and SQL with the person's OS permissions, so use it on a trusted repository with local test data, and ask before running someone's app.
 
@@ -190,7 +199,11 @@ Answer general SQL or deployment questions directly. Stop when only provider or 
 
 ## Local two-user PostgreSQL tests
 
-VibeRaven provides production context and checks across the app’s providers. The race preview tests two users at once on real PostgreSQL 18.6, without Docker, and replays exactly what broke. It is free and open source and runs locally: npx -y viberaven@2.0.2 race --example
+[Did the right row change?](https://github.com/ohad6k/VibeRaven/tree/main/examples/poll-votes) In this local Supabase RLS test, two requests return 204. Check the open and closed polls by ID. Reverse the policy to make the test fail.
+
+[Can a retry credit an account twice?](https://github.com/ohad6k/VibeRaven/tree/main/examples/credit-once) Compare the original, repair, distinct event and empty write. Check which requests committed. In CLI 2.0.2, a rule can hold even when both transactions roll back. A duplicate check alone can also pass when nothing was written. Test the expected effect and a different event.
+
+The race preview runs offline PostgreSQL 18.6 and records the statement orders it tested. For the bundled sample on Node.js 24+, use `npx -y viberaven@2.0.2 race --example`.
 
 Connect page: https://viberaven.dev/connect/mcp
 Engine, method and limitations: https://viberaven.dev/engine
@@ -201,7 +214,7 @@ MCP URL: https://viberaven.dev/mcp (hosted SQL/error guidance, no local reposito
 Use Node.js 24 with the app repository. On Node.js 20 or 22, race stops and prints a one-line npx command that runs it with Node 24 from npm.
 1. Try the bundled example: npx -y viberaven@2.0.2 race --example
 2. Run npx -y viberaven@2.0.2 check for repository risks; write a reviewed viberaven.race.json for the changed rule, then run npx -y viberaven@2.0.2 race
-3. Fix, run race again, and replay the exact order printed by the command. Keep the test in the repo. An incomplete run is not a pass.
+3. Confirm the original result with the same runner and inputs. Check the fix in a fresh run. Ask before keeping the test in the project. Incomplete coverage leaves the outcome open.
 
 ## Run the launch check on your app
 

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "wrong-units",
+    "files": {
+      "hours.cjs": "module.exports = days => days;\n"
+    }
+  },
+  {
+    "name": "thirty-day-bug",
+    "files": {
+      "hours.cjs": "module.exports = days => days === 30 ? 30 : days * 24;\n"
+    }
+  },
+  {
+    "name": "repaired",
+    "files": {
+      "hours.cjs": "module.exports = days => 24 * days;\n"
+    }
+  }
+]

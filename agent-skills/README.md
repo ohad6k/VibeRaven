@@ -1,8 +1,10 @@
 # VibeRaven Agent Skills
 
-Skills that teach AI coding agents to use VibeRaven — the control layer for AI-built products. Everything runs locally: no login, no API key, no telemetry.
+Use VibeRaven with a coding agent to test database changes and compare app versions. Review each workflow before enabling it. The offline repository check is designed for no login, no API key, no telemetry. Local checks can create files. Hosted checks and provider operations have separate data and permission requirements.
 
-Install with the Agent Skills CLI:
+Pick one skill for the job. Use `viberaven` to decide what to verify, `real-postgres` for tests that need an isolated database, and `fork-and-replay` to compare app behavior across versions. [Start with an example](../docs/test-with-an-agent.md) without adding a skill.
+
+Review the selected skill and get the project owner's permission before installing it. The commands below are alternatives.
 
 ```bash
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill fork-and-replay
@@ -22,7 +24,7 @@ npx -y skills@1.7.0 add ohad6k/VibeRaven --skill go-live
 
 **`vercel-supabase-launch-check`**: the pre-launch entry point. Triggers on the questions people actually ask before shipping a Vercel + Supabase app (tables missing RLS, a leaked service role key, env vars that differ in production, a Stripe webhook failing after deploy), runs the free local check, and explains each finding without calling the app secure.
 
-**`viberaven`**: the router. Teaches agents the local loop: run `npx -y viberaven@2.0.2 check` for an offline repository check, read `.viberaven/` artifacts, apply fixes with `npx -y viberaven@2.0.2 fix --gap <id>`, and check again once per batch of fixes. It is advice, not a gate: the user decides when to ship. Points at the Studio (`npx -y viberaven@2.0.2`) when the user wants to see and control the product.
+**`viberaven`** helps you choose between an app comparison, database tests, concurrency checks and a repository review. Start with the project's existing tests. Ask before adding a package or a project rule.
 
 **`real-postgres`**: tests and migrations on real PostgreSQL without Docker. Wraps the command as `npx -y viberaven@2.0.2 pg -- <command>`: PostgreSQL 18 in memory with one backend per connection, `DATABASE_URL` set for that command, stopped when it exits.
 

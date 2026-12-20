@@ -17,6 +17,8 @@
 
 [Two teammates, one seat](examples/team-seats) · Run a Node.js integration test on PostgreSQL without Docker. Check row-level security, retries and two concurrent writes with one `npm test`.
 
+[See two versions return the same HTTP 200 but save different data](examples/same-response). Or [run your existing Postgres tests](docs/test-with-an-agent.md) and try the [two-worker queue](examples/postgres-queue).
+
 Try the recorded rollout example with Node 24.12+ on your machine. No project or Docker required.
 
 ```sh
@@ -64,14 +66,15 @@ Each version starts from a fresh local database built from its own migrations, s
 - `npx -y viberaven@2.0.2 check`: repository checks before launch on Supabase and Vercel.
 - `npx -y viberaven@2.0.2`: the local Studio in your browser, for you or your coding agent.
 
-`check` runs on Node 20+. `run`, `race` and `pg` need Node 24+. On Windows PowerShell, use `npx.cmd` if the execution policy blocks `npx`.
+`check` runs on Node 20+. `run --app` needs Node 24.12+ and `race` and `pg` need Node 24+. On Windows PowerShell, use `npx.cmd` if the execution policy blocks `npx`.
 
 </details>
 
 ## What it finds
 
 - **A rollout that breaks between two passing versions.** `run --app` replays the same requests across both versions and every way one session can move between them, then names the smallest change that passes (Preview).
-- **Two users at once.** `race` runs two users on real PostgreSQL in the statement orders a normal test never hits, then replays the broken order byte for byte.
+- **Row permissions.** [Test two poll updates](examples/poll-votes) as a signed-out visitor. Both requests return HTTP 204. Only the open poll should gain a vote.
+- **Two users at once.** [Test duplicate credits](examples/credit-once) in two PostgreSQL transactions. A successful command can hide a rollback. Check the commits and the rows that stayed in the database.
 - **The same payment twice.** A duplicate credit grant, two first checkouts at once, or a late Stripe webhook that turns a cancelled plan back on.
 - **What a change did to your data (Preview).** After your agent's edit, `verify` replays the same requests and names the first response or database row that changed.
 
@@ -97,16 +100,18 @@ Fixes merged upstream: [supabase-community/nextjs-subscription-payments#8](https
 
 ## Use with your agent
 
-Run the setup command in your app's terminal. Add `--dry-run` first to preview file changes. Then ask the agent to write `viberaven.race.json` for your changed SQL rule, run `npx -y viberaven@2.0.2 race`, fix and rerun.
+For one task, [ask your agent to verify a change](docs/test-with-an-agent.md#ask-an-agent). No project instructions are required.
+
+For a shared setup, review the team's existing instructions and get permission first. Append `--dry-run` to the command below to preview files. Run it without that flag only after reviewing the changes.
 
 | Agent | Setup | What it uses |
 | --- | --- | --- |
 | Claude Code | `npx -y viberaven@2.0.2 init --agents claude` | `CLAUDE.md` and a project skill |
 | Codex | `npx -y viberaven@2.0.2 init --agents codex` | `AGENTS.md` and a project skill |
 | Cursor | `npx -y viberaven@2.0.2 init --agents cursor` | `.cursor/rules/` guidance |
-| ChatGPT | Add `https://viberaven.dev/mcp` in custom MCP app settings, where available | Hosted guides only; no access to your local repo or race runtime |
+| ChatGPT | Add `https://viberaven.dev/mcp` in custom MCP app settings, where available | Hosted guidance and public checks. Cannot run your local app |
 
-For local MCP tools, use `npx -y @viberaven/mcp@2.0.2` as a stdio server. Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
+For local MCP tools, use `npx -y @viberaven/mcp@2.0.2` as a stdio server. Share only the approved project folder and [test local execution](docs/mcp.md#local-mcp-server). Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
 
 ## More
 
