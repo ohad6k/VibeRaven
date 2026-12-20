@@ -1,6 +1,6 @@
 # @viberaven/pg
 
-Real PostgreSQL 18 for tests and coding agents. No Docker, no system install.
+VibeRaven starts a temporary PostgreSQL 18 database for local development and integration tests. Run a Node.js test suite without Docker, use pgvector for [document retrieval](../examples/workspace-search), or [check two database connections in Vitest](#can-another-connection-claim-a-locked-row).
 
 ```
 npx -y viberaven@2.0.2 pg -- npm test
@@ -18,8 +18,8 @@ Every client connection gets its own PostgreSQL backend inside one WebAssembly p
 # Node test suite
 npx -y viberaven@2.0.2 pg -- npm test
 
-# Prisma: migrations need a shadow database, which works
-npx -y viberaven@2.0.2 pg -- npx prisma migrate dev --name init
+# Apply committed migrations with the project's installed Prisma CLI
+npx -y viberaven@2.0.2 pg -- npx --no-install prisma migrate deploy
 
 # Django: the test runner creates and drops its own test database
 npx -y viberaven@2.0.2 pg -- python manage.py test
@@ -33,9 +33,72 @@ npx -y viberaven@2.0.2 pg
 psql "postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable"
 ```
 
-If your app reads another variable name, map it: `npx -y viberaven@2.0.2 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
-
 In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGSSLMODE`.
+
+### Run the PostgreSQL tests that Vitest skipped
+
+Check which variable your tests read before they skip. If the suite waits for `TEST_DATABASE_URL`, a green `npm test` can mean none of your database assertions ran. With Node.js 24.12+ and permission to run the package and your project's tests, use this from a clean checkout.
+
+```sh
+npx -y viberaven@2.0.2 pg --url-env TEST_DATABASE_URL -- npm test
+```
+
+VibeRaven gives the child process the same temporary URL in `DATABASE_URL` and `TEST_DATABASE_URL`. Use `--url-env DB_URL` instead if that is what the suite reads. This works in PowerShell without a shell assignment. Check that the named database tests actually ran. If the output includes a suggested script while tests are still skipped, resolve the skips before saving the command. Load any required schema and fixtures in the same invocation. Keep database safety checks in place.
+
+Use synthetic data and a trusted machine. The local server accepts connections without a password. A project can still override these variables or use other services. Check test hooks and configuration before running it. Use a disposable native server if you already have one with the required version and extensions.
+
+#### Can another connection claim a locked row?
+
+In an isolated test project with `pg` and Vitest installed, save this as `row-lock.test.mjs`. Use a `test` script of `vitest run` and the command above. Both connections must share one empty test database.
+
+```js
+import { test, expect } from 'vitest';
+import { createRequire } from 'node:module';
+const { Client } = createRequire(import.meta.url)('pg');
+
+test('a second worker can lock the row only after release', async () => {
+  const url = process.env.TEST_DATABASE_URL;
+  if (!url || url !== process.env.DATABASE_URL ||
+      !/^postgresql:\/\/postgres@127\.0\.0\.1:\d+\/postgres\?sslmode=disable$/.test(url)) {
+    throw Error('Expected a disposable VibeRaven test database');
+  }
+  const options = { connectionString: url, connectionTimeoutMillis: 3000, query_timeout: 5000 };
+  const a = new Client(options);
+  const b = new Client(options);
+  try {
+    await a.connect();
+    await b.connect();
+    await a.query('CREATE TABLE jobs (id int PRIMARY KEY)');
+    await a.query('INSERT INTO jobs VALUES (1)');
+    await a.query('BEGIN');
+    await a.query('SELECT id FROM jobs WHERE id = 1 FOR UPDATE');
+    const claim = 'SELECT id FROM jobs WHERE id = 1 FOR UPDATE NOWAIT';
+    await expect(b.query(claim)).rejects.toMatchObject({ code: '55P03' });
+    await a.query('ROLLBACK');
+    expect((await b.query(claim)).rows).toEqual([{ id: 1 }]);
+  } finally {
+    await Promise.allSettled([a.end(), b.end()]);
+  }
+}, 20000);
+```
+
+Expect one passing test. The first attempt on connection B should return PostgreSQL error `55P03` immediately. The retry should return row 1. Remove `FOR UPDATE` from connection A's query and rerun. The rejection assertion must fail. Restore the lock and rerun to confirm the test passes. This checks one lock conflict. Replace the query with your own operation to test your application.
+
+#### Keep the command in the project
+
+If the team wants to keep the check, review `@viberaven/pg@0.2.3`, pin it as a dev dependency and commit the lockfile. For npm, `npm install --save-dev --save-exact --ignore-scripts @viberaven/pg@0.2.3` updates the manifest and lockfile. Add this entry to `scripts` only if the name is free.
+
+```json
+"test:db": "viberaven-pg --url-env TEST_DATABASE_URL -- npm test"
+```
+
+Use `npm run test:db` on the next change. Each invocation starts a fresh database. Test files in the same invocation share it, so isolate their tables or fixtures.
+
+## Test pgvector and row-level security in a RAG app
+
+[Run the workspace search example](../examples/workspace-search). Two workspaces search the same four documents. The closest match belongs to Orange. Blue should get document 101 and Orange should get 201. If both get 201, returning one result per request would look correct while serving the wrong document.
+
+The example uses `CREATE EXTENSION vector` and checks the installed extension, vector dimensions and cosine distance. It opens two transactions under a restricted role and swaps workspaces for a second search. The fixture uses fixed vectors, so you can check retrieval without an embedding service.
 
 ## Supabase mode
 
@@ -49,20 +112,20 @@ It loads a pinned Supabase platform stand-in with the `anon`, `authenticated` an
 
 Each file starts in its own transaction. Ordinary errors roll back the file and the report gives the SQLSTATE and line when available. If a mixed file hits an unavailable extension, the CLI retries one statement at a time with savepoints. Concurrent index operations run outside the transaction when necessary. Review **partly applied** files even when the command exits successfully. The report lists skipped statements and schema substitutions, including in quiet mode.
 
-In mixed files, the vector stand-in stores `real[]` values without dimension checks, distance operators or vector indexes. The pg_cron stand-in records `cron.schedule` calls in `cron.job` and never executes those jobs. A migration containing only an unavailable extension still fails. Use PostgreSQL with the real extensions to test those features.
+The bundled pgvector extension supports dimension checks and distance operators. Check `SELECT extversion FROM pg_extension WHERE extname = 'vector'` before relying on it. If a migration reports a compatibility substitution, inspect the result. A `real[]` stand-in lacks vector operators and dimension checks. The pg_cron stand-in records `cron.schedule` calls and never runs the jobs.
 
 It serves a PostgREST-compatible API at `SUPABASE_URL/rest/v1` and sets these for your command:
 
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET` and `DATABASE_URL`
 - the same URL and anon key as `NEXT_PUBLIC_`, `VITE_` and `EXPO_PUBLIC_` variables, and `*_SUPABASE_PUBLISHABLE_KEY`
 
-These override the same names in your shell, so tests never reach a real project by accident. The keys are the Supabase CLI's well-known local keys. To act as a signed-in user, sign a JWT with `SUPABASE_JWT_SECRET`, with `role: authenticated` and `sub` set to the user id.
+The child process gets these temporary settings. Verify that the client uses them before applying migrations or writing data. Hardcoded URLs or a test setup that overwrites the environment can still reach another database. The keys are the Supabase CLI's well-known local keys. To act as a signed-in user, sign a JWT with `SUPABASE_JWT_SECRET`, with `role: authenticated` and `sub` set to the user id.
 
 Each request runs as the role in its JWT, with `request.jwt.claims` set, so row level security behaves as on Supabase. The service role bypasses it. The API and `DATABASE_URL` share one database.
 
 ```
-# Seed after the migrations
-npx -y viberaven@2.0.2 pg --supabase --sql supabase/seed.sql -- npm test
+# With migrations present, the adjacent seed.sql runs by default. To skip it, use
+npx -y viberaven@2.0.2 pg --supabase --no-seed -- npm test
 
 # Keep it running and print the URL and keys in .env form
 npx -y viberaven@2.0.2 pg --supabase > .env.test
@@ -72,6 +135,7 @@ npx -y viberaven@2.0.2 pg --supabase > .env.test
 |---|---|---|
 | `--supabase` | off | Turn on Supabase mode |
 | `--migrations <dir>` | `supabase/migrations` when it exists | Migrations folder |
+| `--no-seed` | seed on | Do not load the `seed.sql` beside the migrations folder |
 | `--api-port <n>` | a free port | API port. If it is taken, exit 2 and leave it alone |
 
 What the API covers:
@@ -87,13 +151,15 @@ The tests replay 57 requests recorded from the official PostgREST 16.8 on Postgr
 
 Anything else returns HTTP 501 with code `VR501` and the feature's name, never a different answer. That covers PUT, embedding through views, computed fields and relationships, ordering by embedded columns, spread on to-many embeds, embeds on RPC results, limit or order on PATCH and DELETE, bulk RPC calls, CSV, GeoJSON, plain text and EXPLAIN output, the `Prefer` options `tx`, `max-affected`, `handling=strict`, `return=headers-only`, `params=single-object` and `timezone`, and the OpenAPI description.
 
-Supabase Auth, Storage, Realtime, Edge Functions and GraphQL do not run. Their URLs return 501. The `auth` and `storage` tables exist, so migrations, triggers and policies that use them work. Extensions outside PostgreSQL contrib, such as pgvector, pg_cron, pg_net and vault, are not available, and a migration that needs one is reported as failed.
+The local API does not run Supabase Auth, Storage, Realtime, Edge Functions or GraphQL. Their URLs return 501. The `auth` and `storage` tables exist for SQL tests. Check the migration report before relying on any extension.
 
 ## Options
 
 | Option | Default | |
 |---|---|---|
 | `-- <command>` | none | Run the command against the database, then stop |
+| `--url-env <name>` | none | Also set this database URL variable for the child command. Repeatable. |
+| `--no-report` | off | After a command, print no test summary or script suggestion |
 | `--sql <file>` | none | Run a SQL file before starting. Repeatable. A failing file exits 1 with the SQLSTATE |
 | `--port <n>` | a free port | Listen on this port. If it is taken, exit 2 and leave it alone |
 | `--max-clients <n>` | 32 | Connections at once, up to 90. The next one gets `53300 too many clients` |
@@ -125,9 +191,9 @@ Tested on Windows 11 and Ubuntu 24.04 with Node 24:
 - node-postgres pools, psql, Prisma 6 (`migrate dev`, `generate`, interactive transactions with `FOR UPDATE`), Django 5 (test database, migrations, two threads with `select_for_update`).
 - The same lock test as native PostgreSQL 17.12, with the same results: a row update blocks until the holder commits, opposite-order locks give `40P01` to one side, and a `SERIALIZABLE` write skew gives `40001` on commit.
 - 64 open transactions on 64 separate backends at once.
-- `CREATE EXTENSION`: pgcrypto, uuid-ossp, pg_trgm, citext, hstore, ltree, btree_gin, btree_gist, fuzzystrmatch, unaccent, cube, earthdistance, intarray, tablefunc, moddatetime, isn, seg, lo.
+- `CREATE EXTENSION`: vector (pgvector), pgcrypto, uuid-ossp, pg_trgm, citext, hstore, ltree, btree_gin, btree_gist, fuzzystrmatch, unaccent, cube, earthdistance, intarray, tablefunc, moddatetime, isn, seg, lo.
 
-Not available: pgvector, PostGIS, other extensions outside PostgreSQL contrib, and persistence. macOS has not been tested yet. It is one process for tests, agents and local development, not a production server, and nothing here claims it is faster than a native server.
+Use a separate native test database for PostGIS, other unavailable extensions or persistence. The embedded database is for tests and local development. macOS was not covered by the original compatibility tests.
 
 The engine is [@viberaven/sessions](https://www.npmjs.com/package/@viberaven/sessions): PostgreSQL 18.6 compiled to WebAssembly by the PGlite project, with several backends in one instance. Against native PostgreSQL it passes 122 of 124 isolation specs and matched 1,500 of 1,500 real-app interleavings.
 

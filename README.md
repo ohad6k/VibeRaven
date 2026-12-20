@@ -397,7 +397,7 @@ npx -y viberaven@2.0.2 pg --supabase -- npm test
 
 This loads timestamped SQL files from `supabase/migrations` and serves a local subset of the PostgREST API. The test receives `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. For example, check that a visitor can see published items while a server using the service role can also see drafts. Use the full Supabase stack for Auth, Storage or Edge Functions.
 
-[PostgreSQL examples and limits](./docs/pg.md)
+[PostgreSQL examples and limits](./docs/pg.md) · [Vitest row locks](./docs/pg.md#can-another-connection-claim-a-locked-row) · [Test RAG retrieval with pgvector and row-level security](./examples/workspace-search)
 
 </details>
 

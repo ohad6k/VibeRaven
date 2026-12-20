@@ -1,0 +1,16 @@
+{
+  "name": "workspace-search-example",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "test": "viberaven-pg --sql supabase/migrations/001_documents.sql --sql supabase/seed.sql --url-env TEST_DATABASE_URL -- node --test search.test.cjs",
+    "test:supabase": "viberaven-pg --supabase --url-env TEST_DATABASE_URL -- node --test search.test.cjs"
+  },
+  "devDependencies": {
+    "@viberaven/pg": "0.2.3",
+    "pg": "8.23.1"
+  }
+}
