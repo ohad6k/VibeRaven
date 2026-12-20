@@ -1,8 +1,8 @@
 interface:
   display_name: "VibeRaven"
-  short_description: "Supabase RLS, migrations, Vercel env and Stripe webhook checks"
+  short_description: "Compare API responses and PostgreSQL writes. Test Supabase RLS."
   brand_color: "#ff4d1f"
-  default_prompt: "Use $viberaven to check this repo for launch gaps before shipping."
+  default_prompt: "Use $viberaven to check what changed in my app. Start with the existing tests and show the responses and saved rows you verified. Ask before installation."
 
 policy:
   allow_implicit_invocation: true

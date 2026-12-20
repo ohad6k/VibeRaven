@@ -63,6 +63,8 @@ Review the findings against the intended access model, make the permitted source
 
 #### Run a two-user race test with sample SQL
 
+[Can a retry credit an account twice?](https://github.com/ohad6k/VibeRaven/tree/main/examples/credit-once) Compare the original, repair, distinct event and empty write. Check which requests committed. In CLI 2.0.2, a rule can hold even when both transactions roll back. A duplicate check alone can also pass when nothing was written. Test the expected effect and a different event.
+
 Both requests try to claim slot 1. The primary key and `ON CONFLICT DO NOTHING` keep the number of claims at most one. The invariant also permits the empty starting state. This example runs on offline PostgreSQL and needs no checkout or database connection.
 
 ```bash
@@ -73,7 +75,7 @@ curl --silent --show-error --fail-with-body --max-time 100 \
   --data-binary '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"race_two_users","arguments":{"sql":"create table public.claims (slot integer primary key);","spec":{"format":1,"rule":"At most one claim persists for slot 1","setup":"","requests":[{"statements":["insert into public.claims values (1) on conflict do nothing"]},{"statements":["insert into public.claims values (1) on conflict do nothing"]}],"invariant":"select count(*) <= 1 from public.claims where slot = 1","evidence":"select slot from public.claims where slot = 1"}}}}'
 ```
 
-Read `result.structuredContent.status`, `complete`, `ordersTried` and `brokenOrders`. The example should return `no_break` with `complete: true`, a positive order count and an empty `brokenOrders` array. These results cover the supplied SQL and the orders tested.
+Read `result.structuredContent.status`, `complete`, `ordersTried` and `ordersTotal`. For a complete run of the preceding example, expect `no_break`, a positive count and an empty `brokenOrders` list. Treat `incomplete` as unresolved. These outcomes cover only the supplied SQL, rule and orders tested.
 
 For your own booking rule on a public repo, use the repo URL, an immutable commit and a synthetic [race spec](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md). After fixing the transaction, use the same spec at the new commit. If you need the full trace from a checkout you already have, run `npx -y viberaven@2.0.2 race --spec viberaven.race.json` in that checkout.
 
@@ -83,7 +85,7 @@ For your own booking rule on a public repo, use the repo URL, an immutable commi
 - Transport: streamable HTTP. Each request stands alone; there are no sessions.
 - Authentication: none. No sign-in and no API key.
 - For migration checks, give the person the `user_next_step` link with the verdict. The link opens the checked public revision or the browser SQL checker for supplied SQL. Where configured, project checks can create a 24-hour unlisted summary. Guidance tools are read-only, except `search_guides`: a call that matches a guide can create the same unlisted summary, so it is not marked read-only. A passing migration repair check can create an unlisted summary Proof Record. `connect_repo` starts sign-in only when a known private repo needs it.
-- Server: `viberaven`. Release: 2.0.0. The hosted server reports its deployed version in `initialize`.
+- Read the hosted server name and deployed version in `initialize`. A local npm version or registry entry can differ.
 - MCP registry name: `io.github.ohad6k/viberaven-guides`
 
 It returns published guidance; `check_supabase_migrations` analyzes the SQL you supply, and `check_github_repo` reads the public migration files of the repository you name. It cannot access your local or private files, database, dashboards or provider accounts. Migration-check results are static analyses. Race results cover the supplied SQL test and completed orders. Neither verifies the deployed app.
@@ -168,13 +170,15 @@ The registry lists it as this remote entry:
 
 ## Local MCP server
 
-The MCP server is the `@viberaven/mcp` package, listed in the official MCP registry as `io.github.ohad6k/viberaven`. Add to your MCP config:
+The local MCP server needs a workspace. A successful `tools/list` only confirms discovery. Share one approved example folder as an MCP root or have the owner set `VIBERAVEN_MCP_ALLOWED_ROOTS` to its absolute path for this server process. Then call `viberaven_race` with `{"example":true}` in that folder. This writes local example files and checks the bundled SQL. A hosted connection cannot run the code on your machine.
+
+The MCP server is the `@viberaven/mcp` package, listed in the official MCP registry as `io.github.ohad6k/viberaven`. For clients using this shape, confirm the package download and local execution with the owner before configuring it.
 
 ```json
 { "viberaven": { "command": "npx", "args": ["-y", "@viberaven/mcp@2.0.2"] } }
 ```
 
-The `viberaven` CLI package is not an MCP server. In 1.6.3 it has no `--mcp` flag: the unknown flag is ignored and the default Studio launch runs (local server on 127.0.0.1, browser opened, and a first scan only when `.viberaven/last-scan.json` does not exist yet).
+Use `@viberaven/mcp` for the local stdio connection. The `viberaven` CLI starts Studio when run without a command.
 
 ## Production tools
 

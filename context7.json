@@ -1,0 +1,23 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "VibeRaven",
+  "description": "VibeRaven compares HTTP responses and data written by two versions of a Node.js app. It also runs PostgreSQL integration tests without Docker, replays database races and tests Supabase row policies through a local REST API.",
+  "folders": [
+    "docs",
+    "examples/same-response",
+    "examples/postgres-queue",
+    "examples/credit-once",
+    "examples/poll-votes"
+  ],
+  "excludeFolders": [
+    "docs/rules"
+  ],
+  "excludeFiles": [
+    "after-launch.md",
+    "badge-snippet.md",
+    "contributor-quests.md",
+    "github-repo-metadata.md",
+    "provider-control-board.md",
+    "readme-video-troubleshooting.md"
+  ]
+}

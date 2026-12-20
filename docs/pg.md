@@ -12,6 +12,16 @@ Every client connection gets its own PostgreSQL backend inside one WebAssembly p
 
 `viberaven pg` is part of [VibeRaven](https://github.com/ohad6k/VibeRaven). This package is the same program on its own: `npx -y @viberaven/pg@0.2.3 -- npm test`.
 
+## Run the tests that were skipped
+
+Check the test setup and get permission before downloading or running code. An existing server may already be sufficient. If a suite reads `TEST_DATABASE_URL`, `DATABASE_URL` alone can leave it skipped. On Node.js 24+, run this in a trusted checkout with local fixtures and no production credentials.
+
+```sh
+npx -y viberaven@2.0.2 pg --url-env TEST_DATABASE_URL -- npm test
+```
+
+Use the variable name the suite actually reads. Check the runner's counts and confirm the intended test ran. [Try a two-worker queue](../examples/postgres-queue) to see why two correct final rows can still hide a blocked worker. [Keep a verified command](test-with-an-agent.md#keep-what-worked) with a pinned runner if the team wants it.
+
 ## Examples
 
 ```
@@ -153,6 +163,12 @@ Anything else returns HTTP 501 with code `VR501` and the feature's name, never a
 
 The local API does not run Supabase Auth, Storage, Realtime, Edge Functions or GraphQL. Their URLs return 501. The `auth` and `storage` tables exist for SQL tests. Check the migration report before relying on any extension.
 
+### Did the right row change?
+
+In the [poll example](../examples/poll-votes), a visitor can read two polls and vote in one. Both PATCH requests return 204 when the client asks for a minimal response. Reverse the update policy and the same two requests still return 204. The total goes up by one either way.
+
+The test runs with `@viberaven/pg` and `--supabase`. It checks the starting rows, acts as `anon` and reads both polls again by ID. The open tally should move from 10 to 11. The closed tally should stay at 20. Try the reversed policy on the disposable example to check that the test fails. Use the full stack to check hosted identity or gateway behavior.
+
 ## Options
 
 | Option | Default | |
@@ -166,6 +182,8 @@ The local API does not run Supabase Auth, Storage, Realtime, Edge Functions or G
 | `--quiet` | off | Print only `DATABASE_URL`, or nothing in command mode |
 
 Exit codes: your command's code in command mode; 1 for a failing `--sql` file; 2 for a usage error, a taken port or Node older than 24. A failing migration does not change the exit code.
+
+On Windows x64 with Node.js 24.12.0 and `@viberaven/pg@0.2.3`, a failing multi-part SQL setup check after `--supabase` printed its SQLSTATE and then aborted with `0xC0000409` in our reproduction. The test command never started. Inspect the first SQL error and check the fixture before retrying. An abort alone does not identify its cause.
 
 ## Time and size
 

@@ -1,0 +1,4 @@
+node_modules/
+.viberaven/
+.viberaven-run-*/
+.env*

@@ -1,0 +1,15 @@
+{
+  "entry": "server.cjs",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/extend/7",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/extend/30",
+      "status": 200
+    }
+  ]
+}

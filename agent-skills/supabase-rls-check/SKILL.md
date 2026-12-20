@@ -5,7 +5,9 @@ description: Use when the user asks whether Supabase tables are missing RLS, whe
 
 # Supabase RLS check
 
-Commands pin published CLI 1.8.0, re-run on a fixture on 2026-11-09. This checks repository files, not the live database.
+This check reads repository files and writes local reports. It cannot establish which rows an actual request updates. Get permission before downloading, running code or editing files.
+
+For an execution test on disposable data, [test which row changed](https://github.com/ohad6k/VibeRaven/tree/main/examples/poll-votes) when two requests both return 204. Read the saved values by ID as the intended role. This uses a subset of the local REST API. Keep hosted credentials out of the test.
 
 Read the Supabase migrations in this repository and list the tables and functions that real users could reach without the right row-level security.
 

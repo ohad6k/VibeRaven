@@ -1,0 +1,24 @@
+{
+  "sql": "CREATE TABLE public.delivery (event_id integer NOT NULL UNIQUE, credits integer NOT NULL); CREATE TABLE public.attempt (event_id integer NOT NULL);",
+  "spec": {
+    "format": 1,
+    "rule": "Apply three credits once per distinct committed event",
+    "setup": "",
+    "requests": [
+      {
+        "statements": [
+          "INSERT INTO public.attempt (event_id) VALUES (42)",
+          "INSERT INTO public.delivery(event_id, credits) VALUES (42, 3) ON CONFLICT (event_id) DO NOTHING"
+        ]
+      },
+      {
+        "statements": [
+          "INSERT INTO public.attempt (event_id) VALUES (43)",
+          "INSERT INTO public.delivery(event_id, credits) VALUES (43, 3) ON CONFLICT (event_id) DO NOTHING"
+        ]
+      }
+    ],
+    "invariant": "SELECT (SELECT count(*) FROM public.delivery) = (SELECT count(DISTINCT event_id) FROM public.attempt) AND NOT EXISTS (SELECT 1 FROM public.attempt a WHERE (SELECT count(*) FROM public.delivery d WHERE d.event_id = a.event_id AND d.credits = 3) <> 1)",
+    "evidence": "SELECT event_id, credits FROM public.delivery ORDER BY event_id, credits"
+  }
+}

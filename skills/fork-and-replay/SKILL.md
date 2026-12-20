@@ -1,11 +1,11 @@
 ---
 name: fork-and-replay
-description: "Use when an agent changed code in a Node or Next.js app on PostgreSQL and needs to see what the change does to real requests and rows before merging: fork the app with its data, replay the same HTTP requests on both versions, compare the working tree with HEAD, rewind code and rows together, or check whether a mixed-version rollout can fail. Runs locally with VibeRaven 2.0.0, no Docker, no cloud account."
+description: "Use when an agent changed code in a Node or Next.js app on PostgreSQL and needs to see what the change does to real requests and rows before merging: fork the app with its data, replay the same HTTP requests on both versions, compare the working tree with HEAD, rewind code and rows together, or check whether a mixed-version rollout can fail. Runs locally with VibeRaven on Node.js 24.12+."
 ---
 
 # VibeRaven: fork, replay and rewind a running app
 
-Git for running software. Try it first, with no project:
+Get permission before downloading or running code. To inspect a recorded example without a project, use
 
 ```sh
 npx -y viberaven@2.0.2 run --app --example

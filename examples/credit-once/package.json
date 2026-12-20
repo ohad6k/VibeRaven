@@ -1,0 +1,17 @@
+{
+  "name": "viberaven-credit-once",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "test:before": "viberaven race --spec before.json --migrations before",
+    "test:db": "viberaven race --spec fixed.json --migrations repaired && node review.cjs fixed",
+    "test:distinct": "viberaven race --spec distinct.json --migrations repaired && node review.cjs distinct",
+    "test:empty": "viberaven race --spec empty.json --migrations repaired"
+  },
+  "devDependencies": {
+    "@viberaven/cli": "2.0.2"
+  }
+}

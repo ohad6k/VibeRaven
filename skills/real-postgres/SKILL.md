@@ -1,33 +1,25 @@
 ---
 name: real-postgres
-description: "Use when tests, migrations or a dev server need PostgreSQL and none is reachable: no Docker, no local Postgres, a cloud sandbox or CI without services. Runs the command against real PostgreSQL 18 started by VibeRaven in one step, with one backend per connection, so connection pools, row locks and transactions behave like a server."
+description: "Run PostgreSQL tests on Node.js 24+ when a local server or Docker is unavailable. Use VibeRaven for skipped TEST_DATABASE_URL suites, concurrent writes and row locks, or Supabase REST and RLS tests with migrations and seed data."
 ---
 
-# VibeRaven: Real Postgres for tests and agents
+# Test a PostgreSQL change with VibeRaven
 
-When a command needs PostgreSQL and none is running, wrap the command:
+Start by reading the project's test command, setup and database variable names. Prefer the team's working local test setup. If an isolated database is missing, VibeRaven can provide a temporary PostgreSQL 18 backend per connection on loopback without Docker. The database lives in memory. The command still runs with the user's operating system permissions.
 
-```
-npx -y viberaven@2.0.2 pg -- <command>
-```
+Check for a trusted checkout, local fixtures, hard-coded endpoints and any external effects. Never copy credentials or a generated URL to project files. Get permission before downloading, running project code or changing the project. Stop if production credentials or live integrations would be used.
 
-Examples:
+## Choose one command
 
-```
-npx -y viberaven@2.0.2 pg -- npm test
-npx -y viberaven@2.0.2 pg -- npx prisma migrate dev --name init
-npx -y viberaven@2.0.2 pg -- python manage.py test
-npx -y viberaven@2.0.2 pg --sql supabase/schema.sql -- npm test
-```
+- Existing `DATABASE_URL` tests can use `npx -y viberaven@2.0.2 pg -- npm test`.
+- If tests were skipped because they read `TEST_DATABASE_URL`, use `npx -y viberaven@2.0.2 pg --url-env TEST_DATABASE_URL -- npm test`. Replace the variable name with the one the suite reads, such as `QUEUE_TEST_DATABASE_URL`. This works without a shell-specific assignment.
+- Supabase REST and RLS tests can use `npx -y viberaven@2.0.2 pg --supabase -- npm test`. Inspect migrations and seed SQL first. The seed next to the migrations directory runs automatically if present. Use `--no-seed` to skip automatic loading. A failed or partial migration can still leave the command running. Check required tables, policies and fixtures. Auth, Storage, Realtime and Edge Functions need a full stack. [Test which row changed](https://github.com/ohad6k/VibeRaven/tree/main/examples/poll-votes) when two requests both return 204. Read the saved values by ID as the intended role.
+- Use `--sql <file>` for a reviewed setup file. A SQLSTATE before the suite starts is a setup failure. Report it separately from failed assertions. Some failing setup scripts on Windows with Node.js 24.12.0 also produced a runtime abort. Treat the test as unexecuted in that case.
 
-It starts PostgreSQL 18 in memory (WebAssembly, 127.0.0.1, a free port), sets `DATABASE_URL`, `PGHOST`, `PGPORT`, `PGUSER` and `PGDATABASE` for that command only, runs it, then stops and exits with the command's exit code. `npx -y @viberaven/pg@0.2.3` is the same program without the rest of VibeRaven.
+## Report evidence
 
-Rules:
-- Use it for tests, migrations and local runs. Never point production config at it, and never copy its `DATABASE_URL` into `.env` files.
-- The database starts empty every run. Load the schema through the app's own migrations or `--sql <file>`.
-- If the app reads another variable, map it inline: `npx -y viberaven@2.0.2 pg -- sh -c 'DB_URL=$DATABASE_URL npm test'`.
-- Needs Node 24 or newer. If Node is older, tell the person instead of installing Node.
-- `CREATE EXTENSION` works for pgcrypto, uuid-ossp, pg_trgm, citext, hstore, ltree and other contrib modules. pgvector and PostGIS are not available; say so if a migration needs them.
-- If a test fails, report it as an app result. A database problem shows as a connection error or a missing extension.
+Report what ran and what was skipped. For concurrent workers, check whether B committed before A released the first job. For booking tests, count the confirmations and the saved rows. For policies, test an allowed read and a denied read. One passing order cannot rule out other races. Use native PostgreSQL for exact server versions, deployment settings, unsupported extensions or performance tests.
 
-Next skill: for a launch review of a Vercel + Supabase app, use `viberaven` (`npx -y viberaven@2.0.2 check`).
+When a check helps, offer to keep the existing `npm test` and add an optional `test:db` script using pinned `@viberaven/pg@0.2.3` and its `viberaven-pg` binary. Only apply the change with permission and verify it. Leave shared agent instructions alone unless explicitly requested.
+
+[Examples and limits](https://github.com/ohad6k/VibeRaven/blob/main/docs/pg.md)
