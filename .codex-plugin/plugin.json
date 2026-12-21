@@ -33,7 +33,7 @@
     ],
     "websiteURL": "https://github.com/ohad6k/VibeRaven",
     "defaultPrompt": [
-      "Use fork-and-replay when a code change needs to run on a copy of the app with its Postgres data, replay the same requests and rewind code and rows before merging.",
+      "Use api-regression-diff when a code change needs to run on a copy of the app with its Postgres data, replay the same requests and rewind code and rows before merging.",
       "Use architecture-context at the start of real app work to ask low-level product questions, then route answered work to architecture-plan before a fix.",
       "Use the VibeRaven flow: architecture questions -> architecture plan -> version/release context -> provider boundary -> MCP/Studio context -> scoped fix.",
       "Ask concise missing-context questions before planning when architecture, last working version, provider, or deploy target is unclear.",

@@ -1,6 +1,8 @@
 ---
 name: architecture-plan
 description: Use when VibeRaven architecture questions have been answered, a feature/fix has unclear boundaries, or an agent needs to turn product answers plus repo evidence into a workstream architecture plan before editing.
+metadata:
+  internal: true
 ---
 
 # VibeRaven: Architecture Plan

@@ -1,9 +1,9 @@
 ---
-name: supabase-permission-denied-42501
-description: "Fix Supabase and PostgREST error 42501: permission denied for table, schema, function or sequence, and new row violates row-level security policy. Tells a missing grant from a failing RLS policy, gives the smallest SQL fix for the anon, authenticated or service_role caller, and explains why new tables fail after the October 30, 2026 Data API change. Use when a supabase-js query, insert or rpc fails for signed-in users, or works in the SQL editor and fails in the app."
+name: supabase-rls-permission-denied
+description: "Fix Supabase permission denied and RLS errors (PostgREST code 42501): permission denied for table, schema, function or sequence, and new row violates row-level security policy. Tells a missing grant from a failing RLS policy, gives the smallest SQL fix for the anon, authenticated or service_role caller, and explains why new tables fail after the October 30, 2026 Data API change. Use when a supabase-js query, insert or rpc fails for signed-in users, or works in the SQL editor and fails in the app."
 ---
 
-# Supabase 42501: permission denied
+# Supabase permission denied (42501): grant or RLS policy?
 
 Two different problems share the code 42501. Read the message before you change anything.
 

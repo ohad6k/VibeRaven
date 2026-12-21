@@ -1,0 +1,8 @@
+interface:
+  display_name: "Postgres tests without Docker"
+  short_description: "Run PostgreSQL tests without Docker with VibeRaven"
+  brand_color: "#5b8def"
+  default_prompt: "Use $postgres-test-without-docker to check which PostgreSQL tests actually run. Inspect the database variable first and ask before installation."
+
+policy:
+  allow_implicit_invocation: true

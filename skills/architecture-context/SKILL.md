@@ -1,6 +1,8 @@
 ---
 name: architecture-context
 description: Use when an AI coding agent starts real app work, product feature design, provider work, migrations, auth, billing, storage, webhooks, deploys, or any task where unclear architecture could cause broad or unsafe changes.
+metadata:
+  internal: true
 ---
 
 # VibeRaven: Architecture Context

@@ -1,13 +1,13 @@
 ---
-name: real-postgres
-description: "Run PostgreSQL tests on Node.js 24+ when a local server or Docker is unavailable. Use VibeRaven for skipped TEST_DATABASE_URL suites, concurrent writes and row locks, or Supabase REST and RLS tests with migrations and seed data."
+name: postgres-test-without-docker
+description: "Run Postgres tests without Docker or a local server: an embedded PostgreSQL 18 for one test run on Node.js 24+. Use when integration tests fail or are skipped because DATABASE_URL or TEST_DATABASE_URL is missing, when Docker or Testcontainers is unavailable, or to test concurrent writes, row locks, and Supabase REST and RLS with migrations and seed data."
 ---
 
-# Test a PostgreSQL change with VibeRaven
+# Run Postgres tests without Docker
 
 Start by reading the project's test command, setup and database variable names. Prefer the team's working local test setup. If an isolated database is missing, VibeRaven can provide a temporary PostgreSQL 18 backend per connection on loopback without Docker. The database lives in memory. The command still runs with the user's operating system permissions.
 
-Check for a trusted checkout, local fixtures, hard-coded endpoints and any external effects. Never copy credentials or a generated URL to project files. Get permission before downloading, running project code or changing the project. Stop if production credentials or live integrations would be used.
+Check for a trusted checkout, local fixtures, hard-coded endpoints and any external effects. Never copy credentials or a generated URL to project files. The commands below download a pinned version of the open-source VibeRaven package from npm. Get permission before the first run and before changing the project. Stop if production credentials or live integrations would be used.
 
 ## Choose one command
 

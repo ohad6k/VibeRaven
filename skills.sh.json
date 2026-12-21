@@ -8,10 +8,10 @@
       "skills": [
         "viberaven",
         "postgres-race-condition-test",
-        "stripe-webhook-duplicate-events-test",
-        "real-postgres",
-        "fork-and-replay",
-        "prove-fix",
+        "stripe-webhook-idempotency-test",
+        "postgres-test-without-docker",
+        "api-regression-diff",
+        "stripe-webhook-event-ordering-test",
         "viberaven-after-change"
       ]
     },
@@ -21,7 +21,7 @@
       "skills": [
         "vercel-supabase-launch-check",
         "supabase-migration-safety",
-        "supabase-permission-denied-42501",
+        "supabase-rls-permission-denied",
         "supabase-rls-check",
         "architecture-context",
         "architecture-plan",

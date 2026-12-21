@@ -10,8 +10,11 @@ function readRequiredFile(path) {
   return readFileSync(resolved, 'utf8');
 }
 
+// Release tooling pins `viberaven` to `viberaven@x.y.z`, here and in the skills. Compare the commands, not the versions.
+const unpinned = (text) => text.replace(/\bviberaven@\d+\.\d+\.\d+/g, 'viberaven');
+
 function verifyIncludes(label, content, required) {
-  const missing = required.filter((text) => !content.includes(text));
+  const missing = required.filter((text) => !unpinned(content).includes(unpinned(text)));
   if (missing.length > 0) {
     console.error(`${label} is missing required text:\n${missing.join('\n')}`);
     process.exit(1);

@@ -8,7 +8,7 @@ provides_commands:
   - viberaven-production-context
   - viberaven-launch
 provides_skills:
-  - fork-and-replay
+  - api-regression-diff
   - architecture-context
   - architecture-plan
   - production-context

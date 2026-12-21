@@ -5,11 +5,9 @@ description: Use when the user asks whether Supabase tables are missing RLS, whe
 
 # Supabase RLS check
 
-This check reads repository files and writes local reports. It cannot establish which rows an actual request updates. Get permission before downloading, running code or editing files.
-
-For an execution test on disposable data, [test which row changed](https://github.com/ohad6k/VibeRaven/tree/main/examples/poll-votes) when two requests both return 204. Read the saved values by ID as the intended role. This uses a subset of the local REST API. Keep hosted credentials out of the test.
-
 Read the Supabase migrations in this repository and list the tables and functions that real users could reach without the right row-level security.
+
+The check reads migration files and writes a report under `.viberaven/`. It uses no database connection, password or key. The first run downloads version 2.0.2 of the open-source `viberaven` package from npm, so ask the user before running it.
 
 ## Steps
 
@@ -31,6 +29,8 @@ Read the Supabase migrations in this repository and list the tables and function
 - Do not say the database is secure because the check found nothing. It means the migration files had no RLS gaps it checks for.
 - Do not disable RLS or drop a policy to make a 42501 error go away.
 - Do not ask for database credentials or print keys. VibeRaven never needs them.
+
+To see which rows a signed-in user can really change, [test it on a local database with made-up rows](https://github.com/ohad6k/VibeRaven/tree/main/examples/poll-votes).
 
 For the full Vercel + Supabase launch pass (keys in client code, env vars, Stripe webhooks), use the `vercel-supabase-launch-check` skill.
 

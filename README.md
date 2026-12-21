@@ -111,6 +111,29 @@ For a shared setup, review the team's existing instructions and get permission f
 | Cursor | `npx -y viberaven@2.0.2 init --agents cursor` | `.cursor/rules/` guidance |
 | ChatGPT | Add `https://viberaven.dev/mcp` in custom MCP app settings, where available | Hosted guidance and public checks. Cannot run your local app |
 
+### Skills for one problem
+
+Each skill teaches an agent one test. They work in Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and other agents that read `SKILL.md`.
+
+| Problem | Skill |
+| --- | --- |
+| Two people booked the last seat, or a balance was spent twice | [`postgres-race-condition-test`](skills/postgres-race-condition-test/SKILL.md) |
+| One Stripe event added credits twice | [`stripe-webhook-idempotency-test`](skills/stripe-webhook-idempotency-test/SKILL.md) |
+| A canceled customer became active again after a late Stripe event | [`stripe-webhook-event-ordering-test`](skills/stripe-webhook-event-ordering-test/SKILL.md) |
+| Database tests need Postgres and there is no Docker | [`postgres-test-without-docker`](skills/postgres-test-without-docker/SKILL.md) |
+| An API may return or save something different after a refactor | [`api-regression-diff`](skills/api-regression-diff/SKILL.md) |
+| Supabase returns `permission denied` or 42501 | [`supabase-rls-permission-denied`](skills/supabase-rls-permission-denied/SKILL.md) |
+| Supabase tables may be missing RLS | [`supabase-rls-check`](skills/supabase-rls-check/SKILL.md) |
+| A Supabase migration is ready to push | [`supabase-migration-safety`](skills/supabase-migration-safety/SKILL.md) |
+
+Add one with its name, or leave out `--skill` to add them all:
+
+```sh
+npx -y skills@1.7.0 add ohad6k/VibeRaven --skill postgres-race-condition-test
+```
+
+The skills run on your computer. They ask before they download a package or change a file.
+
 For local MCP tools, use `npx -y @viberaven/mcp@2.0.2` as a stdio server. Share only the approved project folder and [test local execution](docs/mcp.md#local-mcp-server). Client setup and verification limits are in the [agent hub](https://github.com/ohad6k/VibeRaven/blob/main/AGENTS-HUB.md). Repository manifests do not establish marketplace acceptance. ChatGPT's hosted connection is separate from local CLI control.
 
 ## More

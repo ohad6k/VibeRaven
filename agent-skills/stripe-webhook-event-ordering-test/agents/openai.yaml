@@ -1,0 +1,8 @@
+interface:
+  display_name: "Stripe webhook event ordering test"
+  short_description: "Check whether a late webhook event overwrites a newer one"
+  brand_color: "#5b8def"
+  default_prompt: "Use $stripe-webhook-event-ordering-test to check whether a late, older webhook event can overwrite a newer subscription status, and verify any fix before applying it."
+
+policy:
+  allow_implicit_invocation: true

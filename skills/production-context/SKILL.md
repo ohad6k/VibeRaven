@@ -1,6 +1,8 @@
 ---
 name: production-context
 description: Use when changing, reviewing, debugging, deploying, or documenting production-sensitive work involving providers, releases, migrations, auth, billing, webhooks, env vars, incidents, rollback notes, fragile customer paths, or architecture boundaries.
+metadata:
+  internal: true
 ---
 
 # VibeRaven: Production Context

@@ -103,7 +103,7 @@ Expected: 60 orders completed, zero broken, and actual engine waits. The shared 
 }
 ```
 
-The invariant must initially return exactly one non-NULL boolean. Each request has one or more single SQL statements. The runner owns transaction control and session settings. Optional request `role` and `claims` issue `SET LOCAL ROLE` and local JWT-claim settings. Omitted roles run as postgres and bypass ordinary RLS. Roles, helpers, grants and policies come from the shim, project SQL or explicit bootstrap. This does not validate JWT signatures, HTTP authorization or PostgREST behavior.
+The invariant must initially return exactly one non-NULL boolean. Each request has one or more single SQL statements. The runner owns transaction control and session settings. Every request is one transaction. If the app commits each call by itself (supabase-js, `pool.query` without BEGIN), a later failing statement undoes the earlier ones here but not in the app, so a pass does not cover that code. Optional request `role` and `claims` issue `SET LOCAL ROLE` and local JWT-claim settings. Omitted roles run as postgres and bypass ordinary RLS. Roles, helpers, grants and policies come from the shim, project SQL or explicit bootstrap. This does not validate JWT signatures, HTTP authorization or PostgREST behavior.
 
 ## Method and output
 

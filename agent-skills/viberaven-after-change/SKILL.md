@@ -18,13 +18,13 @@ Skip unrelated edits. Respect the project’s existing test commands. Obtain per
 
 ## Run the check
 
-From the repository root:
+Tell the user what the command does and ask before the first run in a project. It downloads version 2.0.2 of the open-source `viberaven` package from npm, reads the source files and writes reports under `.viberaven/`. It needs no login or API key.
+
+After a yes, from the repository root:
 
 ```bash
 npx -y viberaven@2.0.2 check
 ```
-
-The repository check reads source files and writes reports under `.viberaven/`. It needs no login or API key. The package runner can contact the npm registry.
 
 ## Act on the result
 

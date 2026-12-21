@@ -1,9 +1,9 @@
 ---
-name: prove-fix
-description: Use when the user suspects a bug in how their app writes to its Postgres or Supabase database and wants it proved or ruled out before patching, or wants a fix verified before it lands. First supported bug family - payment webhook event order (Stripe, Polar, Lemon Squeezy) where a late, older event overwrites a newer status such as "canceled". Runs `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race` locally, offline, on the repo's own migrations and handler SQL. Not for apps without SQL migrations, SQLite/MySQL, or bugs that live outside the database.
+name: stripe-webhook-event-ordering-test
+description: "Test Stripe webhook event ordering: can a late, older event overwrite a newer one, so that a canceled customer becomes active again? Runs the handler's SQL on the repository's own Postgres or Supabase migrations with the events out of order, locally and offline, and verifies the fix before it lands. Also for Polar and Lemon Squeezy subscriptions. Not for apps without SQL migrations, for SQLite or MySQL, or for bugs outside the database."
 ---
 
-# Prove a bug, verify the fix
+# Stripe webhook events out of order: prove the bug, verify the fix
 
 This skill turns "I think this handler has a bug" into one of three verdicts, using the repo's own SQL:
 
@@ -32,22 +32,22 @@ Every result also carries one label:
 
 Tell the user this before the first run:
 
-1. Commands: only `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race ...`. Suggest the allow rule `Bash(npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race:*)` so it does not prompt each time. No `npm install`, no Docker.
-   Network: the first run downloads the public `viberaven` package and its dependencies from the npm registry, once; nothing from the repo is sent. The flags keep it to that download: `--ignore-scripts` runs no package install scripts, `--no-audit` sends no dependency list to npm's advisory service, and `--no-update-notifier` skips npm's version check. Ask before that first download if the package is not cached yet.
+1. Commands: only `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race ...`. Ask before the first run. The user's own permission settings decide about every later run; do not suggest changing them. No `npm install`, no Docker.
+   Network: the first run downloads the public `viberaven` package and its dependencies from the npm registry, once; nothing from the repo is sent. The flags keep it to that download: `--ignore-scripts` runs no package install scripts, `--no-audit` sends no dependency list to npm's advisory service, and `--no-update-notifier` skips npm's version check.
 2. Files written without asking: only under `.viberaven/` (race reports and this skill's working folder `.viberaven/prove/`). Suggest adding `.viberaven/` to `.gitignore` if it is not there.
-3. Files changed only after an explicit yes: the fix (one new migration and the handler lines). Until then the fix exists only as a proposed patch in `.viberaven/prove/fix/`.
+3. Files changed only when the user asked for a fix, or after a yes: one new migration and the handler lines. Until then the fix exists only as a proposed patch in `.viberaven/prove/fix/`.
 
-Create every working file (specs, scoped and fixed migration copies, the patch) with your file-writing tool, not with `mkdir`, `cp` or shell loops: those need extra approval under this permission set.
+Create every working file (specs, scoped and fixed migration copies, the patch) with your file-writing tool, so that the user can read each file as it is written.
 
 Never use `race --real` (needs Docker and pre-pulled images), `--proof` (uploads a summary), or `check --replay` (needs the app's dependencies installed) in this skill.
 
-## Workflow (every bug family)
+## Workflow
 
-1. **Detect.** Find the code for the family (see the family section). Record `file:line` for each finding.
+1. **Detect.** Find the webhook handler (see "The bug" below). Record `file:line` for each finding.
 2. **Pre-flight.** Run every pre-flight check below. Any failure ends in INCONCLUSIVE with the reason.
 3. **Trace.** Copy the write statements from the handler into SQL, one request per event. Write `.viberaven/prove/trace.md`: one row per spec statement with its source `file:line`, the original code line, and the SQL. Harness statements (seed rows, the event log table) are marked `harness`.
 4. **Spec.** Write `.viberaven/prove/before.spec.json` (format below).
-5. **Run.** `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race . --spec .viberaven/prove/before.spec.json --out .viberaven/prove/before.report.json` (add `--migrations <dir>` only when pre-flight said so). Run it from the project root as one plain command: no `cd ... &&`, no pipes, no `cp`, so the user's allow rule matches and nothing else needs approval. Keep the full output.
+5. **Run.** `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race . --spec .viberaven/prove/before.spec.json --out .viberaven/prove/before.report.json` (add `--migrations <dir>` only when pre-flight said so). Run it from the project root as one plain command, so that the user sees exactly what runs. Keep the full output.
 6. **Classify** the output with the verdict rules below.
 7. **Fix (only after PROVEN).** Write the patch, verify it in an isolated copy, show both outputs, and ask before applying. See "Fix workflow".
 
@@ -99,9 +99,9 @@ Rules for the spec:
 - The seed row satisfies foreign keys (for Supabase, insert the user into `auth.users(id)` first with `ON CONFLICT DO NOTHING`) and represents a customer who is currently active, with an earlier event time if the table stores one (use 100; newer event 300; older event 200).
 - Use the same literal values the handler would write for the payload you describe (status strings, booleans, plan ids), copied from the code.
 
-## Bug family 1: payment webhook event order (shipped)
+## The bug: payment webhook event order
 
-**The bug.** Stripe, Polar and Lemon Squeezy do not guarantee delivery order and retry failed deliveries. A handler that writes the status from each payload as it arrives lets a late, older `subscription.updated` (active) overwrite a newer `subscription.deleted` (canceled), so a canceled customer keeps paid access. Known, merged real-world fix: octree-labs/octree#452.
+Stripe, Polar and Lemon Squeezy do not guarantee delivery order and retry failed deliveries. A handler that writes the status from each payload as it arrives lets a late, older `subscription.updated` (active) overwrite a newer `subscription.deleted` (canceled), so a canceled customer keeps paid access. Known, merged real-world fix: octree-labs/octree#452.
 
 **Detect the handler.**
 - Stripe: `constructEvent`, `constructEventAsync`, `webhooks.constructEvent`, `stripe-signature`; events `customer.subscription.updated|deleted|created`, `checkout.session.completed`, `invoice.paid`.
@@ -117,7 +117,7 @@ Rules for the spec:
 - An app-code guard (read the stored event time, compare, return early) cannot run in `race`. Translate it into the write's `WHERE` clause (`... WHERE k = v AND coalesce(last_event_at, 0) <= <event time>`), cite the comparison line, and add `translated guard` to the label. Its delivery-order verdict stands; read-then-write leaves a concurrency window, so concurrency stays INCONCLUSIVE.
 - If the handler re-fetches the object from the provider (`stripe.subscriptions.retrieve`) and writes that, the bug does not apply in this form. Report INCONCLUSIVE ("status comes from a provider API call, which race cannot run") rather than HOLDS.
 
-**INCONCLUSIVE causes specific to this family:** no handler writes a status to Postgres; the status table is not in migrations; the handler only handles one of the two events; the status is written by code you cannot trace (a dynamic table name, a generic helper you cannot resolve).
+**INCONCLUSIVE causes specific to this bug:** no handler writes a status to Postgres; the status table is not in migrations; the handler only handles one of the two events; the status is written by code you cannot trace (a dynamic table name, a generic helper you cannot resolve).
 
 **Fix recipes** (smallest first; pick one that fits the code):
 1. **Event-time guard trigger** (works with supabase-js `.upsert`/`.update` unchanged except one field): a migration that adds `<prefix>_event_created bigint not null default 0` to the status table and a `BEFORE UPDATE` trigger that returns `OLD` when `NEW.<col> < OLD.<col>`; the handler writes `event.created` (Stripe, seconds) or the event timestamp (Polar `timestamp`, Lemon Squeezy `meta`/`updated_at`) into that column.
@@ -131,7 +131,7 @@ Equal timestamps (same second) pass the guard; say so in the report.
 3. Write `.viberaven/prove/after.spec.json`: identical to `before.spec.json` except the statements changed by `handler.diff`, each still citing the line it replaces.
 4. Run `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race . --spec .viberaven/prove/after.spec.json --migrations .viberaven/prove/fixed-migrations --out .viberaven/prove/after.report.json`, then apply the vacuous-hold check.
 5. Control: when the guard is a trigger, copy the before migrations plus only the new column (no trigger) into `.viberaven/prove/control-migrations/` and run `after.spec.json` against it with `--out .viberaven/prove/control.report.json`; it should break again. This shows the guard, not the spec change, is what holds.
-6. Show the user both outputs, the patch, and the verdicts. Ask: "Apply this migration and handler change to your repo?" Apply only after a clear yes. Do not deploy, run the migration on any real database, or commit.
+6. Show the user both outputs, the patch, and the verdicts. If they already asked you to fix it, apply the migration file and the handler change in the working tree and show the diff. If they asked only for a check, ask first: "Apply this migration and handler change to your repo?" Either way, do not deploy, run the migration on any real database, or commit without a separate yes.
 
 ## Report to the user
 
@@ -143,7 +143,7 @@ Traced from: <file:line>, <file:line>; migrations: repo folder | scoped schema
 After fix (isolated copy): HOLDS 0/70 | control without guard: 35/70
 Concurrency: INCONCLUSIVE (needs native PostgreSQL)
 Not covered: <limits that apply>
-Patch: .viberaven/prove/fix/  (not applied; say yes to apply)
+Patch: .viberaven/prove/fix/  (applied to the working tree | not applied; say yes to apply)
 ```
 
 ## Limits (say the ones that apply)
@@ -154,14 +154,3 @@ Patch: .viberaven/prove/fix/  (not applied; say yes to apply)
 - Bugs outside Postgres (in-memory state, provider-side quantities, SQLite, MySQL) are out of scope.
 - A Supabase baseline dump with unavailable extensions needs the scoped copy; a missing trigger or function in that copy makes the result INCONCLUSIVE.
 - HOLDS covers the two events and the bounded orders in the spec, nothing more. It is not a security audit.
-
-## Adding a bug family (extension point)
-
-Each family is one section with the same six parts: the bug, detection, tracing rules, spec template (rule, setup, requests, invariant), verdict rules beyond the shared ones, and fix recipes. The workflow, pre-flight, labels, engine rule and approval rules above are shared and do not change. Planned families, not shipped in this skill yet:
-
-| Family | Needs |
-|---|---|
-| Regression replay: did an agent's edit change behaviour | `viberaven verify` and app boot |
-| Lost updates and double credits under concurrency | a native PostgreSQL backend for concurrency verdicts |
-| Known-bug replay: a fixed bug comes back | a stored spec per fixed bug, re-run in CI |
-| Run the app's own handler instead of traced SQL | app boot without Docker |
