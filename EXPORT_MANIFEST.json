@@ -26,24 +26,12 @@
       "actions/viberaven-behavior/src/behavior.test.mjs"
     ],
     [
-      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/hooks.json",
-      "plugins/viberaven-hosted/hooks/hooks.json"
+      "export/public-discovery-staging/hooks/supabase-safety-hook.mjs",
+      "hooks/supabase-safety-hook.mjs"
     ],
     [
-      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/cursor.json",
-      "plugins/viberaven-hosted/hooks/cursor.json"
-    ],
-    [
-      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/supabase-safety-hook.mjs",
-      "plugins/viberaven-hosted/hooks/supabase-safety-hook.mjs"
-    ],
-    [
-      "export/public-discovery-staging/plugins/viberaven-hosted/hooks/supabase-safety.mjs",
-      "plugins/viberaven-hosted/hooks/supabase-safety.mjs"
-    ],
-    [
-      "export/public-discovery-staging/plugins/viberaven-hosted/rules/supabase-migration-safety.mdc",
-      "plugins/viberaven-hosted/rules/supabase-migration-safety.mdc"
+      "export/public-discovery-staging/hooks/supabase-safety.mjs",
+      "hooks/supabase-safety.mjs"
     ],
     [
       "export/public-discovery-staging/hooks/viberaven-supabase-safety.json",
@@ -110,8 +98,8 @@
       "plugins/viberaven-hosted/.cursor-plugin/plugin.json"
     ],
     [
-      "export/public-discovery-staging/plugins/viberaven-hosted/assets/logo.png",
-      "plugins/viberaven-hosted/assets/logo.png"
+      "export/public-discovery-staging/plugins/viberaven-hosted/.claude-plugin/icon.png",
+      "plugins/viberaven-hosted/.claude-plugin/icon.png"
     ],
     [
       "export/public-discovery-staging/plugins/viberaven-hosted/LICENSE",

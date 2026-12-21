@@ -1,5 +1,5 @@
 {
-  "description": "Hosted Supabase SQL and error guidance for AI-built apps. This server runs no local code: forking an app with its Postgres data, replay, rewind and race tests run on your computer with the viberaven npm package.",
+  "description": "Check Supabase migrations for tables without row level security (RLS), policies open to everyone and wrong grants, the causes of leaked rows and 42501 permission denied errors. Reads SQL you paste or a public GitHub repo, and returns the file, line and fix. Also tests two users at once on PostgreSQL. No sign-in.",
   "author": {
     "name": "Ohad Krispin",
     "email": "ohadkrispin@gmail.com",
@@ -11,13 +11,17 @@
   "keywords": [
     "supabase",
     "rls",
+    "row-level-security",
+    "policies",
     "migrations",
-    "vercel",
-    "security-review"
+    "postgres",
+    "permission-denied",
+    "security-review",
+    "race-conditions",
+    "vercel"
   ],
   "name": "viberaven-hosted",
   "version": "2.0.0",
-  "logo": "assets/logo.png",
-  "displayName": "VibeRaven",
-  "hooks": "./hooks/cursor.json"
+  "logo": ".claude-plugin/icon.png",
+  "displayName": "VibeRaven RLS Check for Supabase"
 }

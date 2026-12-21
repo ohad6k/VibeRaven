@@ -1,6 +1,6 @@
 ---
 name: prelaunch-check
-description: Review Supabase migrations for row-access and grant gaps, inspect a public GitHub app's migrations from a chat without a terminal, or check a local Vercel and Supabase repository before release. Use the tools actually connected. Not for general SQL, unrelated stacks, or proof of live database security.
+description: Check Supabase migrations for missing row level security (RLS), policies open to everyone and grant gaps, inspect a public GitHub app's migrations from a chat without a terminal, or check a local Vercel and Supabase repository before release. Use the tools actually connected. Not for general SQL, unrelated stacks, or proof of live database security.
 ---
 
 # VibeRaven repository review

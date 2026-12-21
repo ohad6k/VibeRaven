@@ -1,63 +1,40 @@
-# VibeRaven hosted plugin
+# VibeRaven RLS Check for Supabase
 
-VibeRaven gives AI-built apps production context and checks across Supabase, Vercel, Stripe and the other providers they use, read from the repo, locally, before launch and after a change.
+Finds the Supabase access mistakes that coding agents ship: a table without row level security, a policy open to everyone, a grant that is missing or too wide. Paste migration SQL or name a public GitHub repository. You get the file, the line and a fix.
 
-## Two users at once
+No sign-in and no API key. It uses the hosted server at `https://viberaven.dev/mcp`.
 
-`race` tests your app’s database on real PostgreSQL 18.6, without Docker, and replays exactly what broke. Start locally with `npx -y viberaven@2.0.2 race --example` (Node 24+ with JSPI).
+## What to ask
 
-```text
-At most 2 bookings per event: 60 orders, 24 broken, 0 waiting; 1.495s total
-First broken order 001101 (read committed); COMMIT A=true, B=true
-Replay record is byte-identical, including PostgreSQL protocol bytes.
-```
+- "Check the Supabase migrations in github.com/owner/app for missing RLS."
+- "Here is my migration. Can another signed-in user read these rows?"
+- "Why does Supabase return 42501 permission denied for table notes?"
+- "Two people booked the last seat. Test this function with two users at once."
 
-Recorded synthetic example; elapsed time varies. Engine proof: 122 of 124 PostgreSQL isolation specs; hidden tests 199/200 new orders and 1,500/1,500 real-app interleavings, with native PostgreSQL at 100% through the same judge; 80/80 exact replays; 0 leaks between sessions in 60 isolation cases. [Method and limitations](https://github.com/ohad6k/VibeRaven/blob/main/docs/race.md#frozen-engine-proof).
+## What it checks
 
-1. `npx -y viberaven@2.0.2 check`: repository risks before launch.
-2. Write a reviewed `viberaven.race.json`, then run `npx -y viberaven@2.0.2 race`: two users at once, with the exact order.
-3. Fix, run `race` again, and replay the reported order to confirm.
+- Tables without row level security, and tables with it enabled but no policies
+- Policies that let everyone read or write
+- `security definer` functions that anonymous or signed-in users can call
+- Data API grants, including the change Supabase made on October 30, 2026
+- Payment webhook routes in a public repository
+- Two users running the same SQL at once, on PostgreSQL
 
-[Engine](https://viberaven.dev/engine) · [Connect your agent](https://viberaven.dev/connect/mcp). Hosted MCP gives SQL/error guidance; race runs locally.
+## What it cannot see
 
+The review is static. It reads the migrations you pass or the ones in the public repository, at one commit. It does not see your live database, changes made only in the Supabase dashboard, or private repositories. For a private repository, paste the SQL or run the local check. No findings means these rules found nothing in the files they read. It does not prove that the app is secure.
 
-Use VibeRaven's existing hosted tools from a coding agent to review supplied Supabase migrations, read migration files from a public GitHub repository, or get source-linked provider guidance. The agent can continue the engineering task with the returned findings and coverage limits.
-
-This is an opt-in alternative to the `viberaven` local-MCP plugin in the same catalog. Install the one that fits the task. Adding this option does not replace or update an existing `viberaven` installation. Avoid installing both without a specific need: their review instructions overlap, while their tools and data access differ.
-
-## Claude Code
+## Install in Claude Code
 
 ```text
 /plugin marketplace add ohad6k/VibeRaven
 /plugin install viberaven-hosted@viberaven-plugins
 ```
 
-If the marketplace is already installed, refresh it with `/plugin marketplace update viberaven-plugins` before installing the new entry. Check the installed plugin's MCP connection before relying on its tools. A listed plugin alone does not prove the server is connected.
+## Data
 
-Example task: "Review the Supabase migrations in this public GitHub repository, explain the findings at the checked commit, and help fix any unintended row access." Supply a public repository URL, or paste nonsecret migration text. Preserve the application's intended public reads and test both allowed and denied operations after changes.
+The SQL and questions you pass are sent to `https://viberaven.dev/mcp`. Never send credentials or `.env` contents. The plugin itself contains only instructions and the server address. It runs no code on your computer. See the [privacy policy](https://viberaven.dev/privacy).
 
-## Connection and data
+The skill also describes an optional local check, `npx -y viberaven@2.0.2 check`, for a project folder with a shell. It downloads the npm package, reads the project and writes reports to `.viberaven/`. Installing this plugin does not run it.
 
-The MCP URL is `https://viberaven.dev/mcp`. The plugin uses a hosted MCP connection. Its advisory hooks run locally without telemetry. The hosted service discovers its tools at connection time; its inventory can change independently of this package. Queries and supplied input are sent to VibeRaven. Never send credentials or `.env` contents. See the [privacy policy](https://viberaven.dev/privacy).
-
-Hosted migration review is static, bounded by file and byte limits. It cannot see private repositories, dashboard-only configuration or a live database, and does not execute SQL. No findings means only that the available rules found none in the inspected input. Keep the resolved commit and coverage limits with the result. A clear static check does not establish production security.
-
-The supplied skill also describes an optional local check, `npx -y viberaven@2.0.2 check`, when shell access is available and execution is authorized. That separate command downloads an npm package if needed, reads the local project and writes `.viberaven/` reports. Installing this plugin does not run it. Free review and guidance do not require sign-in; optional account or paid workflows remain separate.
-
-## Claude Code, Cursor and Codex routing
-
-The Supabase migration safety skill covers five conditions: Supabase/PostgREST
-42501, edits in `supabase/migrations/*.sql`, edits to RLS policy SQL,
-`supabase db push`, and `vercel deploy` with Supabase env names. The hook
-recognizes command env names, inherited env names and names in `.env.example`.
-It emits a short advisory without executing a command or transmitting input.
-Claude Code and the root Codex plugin inject context from prompt and tool events.
-Review and trust the hook in Codex when prompted. Cursor uses its skill and rule
-for prompt/file selection and supported post-tool context for shell and edit
-events. These hooks are advisory. Confirm the target before issuing a push or deploy.
-
-## Cursor and verification
-
-The adjacent Cursor manifest and `mcp.json` use the documented plugin layout and hosted URL. Cursor runtime installation has not been verified. The release receipt records the exact Claude validation and installation performed; installation tests do not establish natural tool selection, useful external outcomes or return use.
-
-Version 2.0.2 identifies this native wrapper and its optional local command. It does not publish or upgrade any npm package, and is not an official Claude or Cursor directory endorsement. The older local-MCP plugin remains available at `plugins/viberaven`.
+The `viberaven` plugin in the same catalog runs a local MCP server instead. Install the one that fits the task.
