@@ -7,6 +7,8 @@
       "description": "Use VibeRaven to compare what a change returns and saves, run PostgreSQL integration tests without Docker, or reproduce a concurrency problem.",
       "skills": [
         "viberaven",
+        "postgres-race-condition-test",
+        "stripe-webhook-duplicate-events-test",
         "real-postgres",
         "fork-and-replay",
         "prove-fix",
@@ -19,6 +21,7 @@
       "skills": [
         "vercel-supabase-launch-check",
         "supabase-migration-safety",
+        "supabase-permission-denied-42501",
         "supabase-rls-check",
         "architecture-context",
         "architecture-plan",

@@ -11,6 +11,9 @@ npx -y skills@1.7.0 add ohad6k/VibeRaven --skill fork-and-replay
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill vercel-supabase-launch-check
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill viberaven
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill real-postgres
+npx -y skills@1.7.0 add ohad6k/VibeRaven --skill postgres-race-condition-test
+npx -y skills@1.7.0 add ohad6k/VibeRaven --skill stripe-webhook-duplicate-events-test
+npx -y skills@1.7.0 add ohad6k/VibeRaven --skill supabase-permission-denied-42501
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill architecture-context
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill architecture-plan
 npx -y skills@1.7.0 add ohad6k/VibeRaven --skill what-broke
@@ -27,6 +30,12 @@ npx -y skills@1.7.0 add ohad6k/VibeRaven --skill go-live
 **`viberaven`** helps you choose between an app comparison, database tests, concurrency checks and a repository review. Start with the project's existing tests. Ask before adding a package or a project rule.
 
 **`real-postgres`**: tests and migrations on real PostgreSQL without Docker. Wraps the command as `npx -y viberaven@2.0.2 pg -- <command>`: PostgreSQL 18 in memory with one backend per connection, `DATABASE_URL` set for that command, stopped when it exits.
+
+**`postgres-race-condition-test`**: two users at once. Runs two transactions in every order on a local PostgreSQL and shows the order that double-books a seat or oversells an item.
+
+**`stripe-webhook-duplicate-events-test`**: the same webhook event delivered twice. Shows whether a customer is credited twice and tests the fix, without a Stripe key.
+
+**`supabase-permission-denied-42501`**: separates a missing grant from a failing RLS policy and gives the smallest fix for the caller's role.
 
 **`architecture-context`** — the question gate. For vague feature work, asks the missing low-level product questions before any edit, then hands the answers to `architecture-plan`.
 
