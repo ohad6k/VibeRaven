@@ -10,6 +10,7 @@ This skill turns "I think this handler has a bug" into one of three verdicts, us
 | Verdict | Meaning |
 |---|---|
 | **PROVEN broken (k/n)** | Statements copied from the repo's handler, run on the repo's own migrations, break the rule in k of n explored orders, and the break needs no concurrency (one request fully after the other). |
+| **PROVEN broken (two workers)** | Only for a handler that fetches the status from Stripe. The app's own handler, run twice at once with a stand-in for Stripe, saves the older status last. |
 | **HOLDS (0/n)** | The same, and no explored order breaks the rule. |
 | **INCONCLUSIVE** | Something needed for a fair run is missing. Name it: "cannot find the status table", "event time not stored or not available", "migrations do not load", "the bug needs concurrent interleaving", and so on. |
 
@@ -17,11 +18,12 @@ Never force a proof. If a verdict needs a guess, the verdict is INCONCLUSIVE.
 
 Every result also carries one label:
 - `handler-derived`: every write statement in the spec is copied from the handler (or a SQL function it calls) and cites `file:line`.
+- `handler-executed`: the test ran the app's own handler with a stand-in for Stripe. Only for "When the handler fetches from Stripe".
 - `model-only`: at least one statement was written from intent, not traced to code. A `model-only` result is never reported as a proven bug. Report it as INCONCLUSIVE with the untraced statement named.
 
 ## What runs, and on which engine
 
-- The only tool is `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race`. It loads the repo's migrations into a disposable local database, runs two requests in every bounded order of their statements, and checks an invariant after each order. Offline, no Docker, no account, nothing uploaded (never pass `--proof`).
+- One tool does the work, except when the handler fetches the status from Stripe (that section names a second command): `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race`. It loads the repo's migrations into a disposable local database, runs two requests in every bounded order of their statements, and checks an invariant after each order. Offline, no Docker, no account, nothing uploaded (never pass `--proof`).
 - The engine is **PostgreSQL 18.6 compiled to WebAssembly (PGlite 0.5.16)**, several sessions in one in-process instance. It is not a native PostgreSQL server. `report.json` shows it under `version`.
 - Consequence for verdicts:
   - **Delivery-order results** (one request finished before the other started) are plain sequential SQL. They are valid on this engine.
@@ -32,7 +34,7 @@ Every result also carries one label:
 
 Tell the user this before the first run:
 
-1. Commands: only `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race ...`. Ask before the first run. The user's own permission settings decide about every later run; do not suggest changing them. No `npm install`, no Docker.
+1. Commands: only `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 race ...`, and the `pg` command in "When the handler fetches from Stripe" if that section applies. Ask before the first run of each. The user's own permission settings decide about every later run; do not suggest changing them. No Docker. `race` needs no `npm install`. The `pg` command needs the app's dependencies, so ask before you install them.
    Network: the first run downloads the public `viberaven` package and its dependencies from the npm registry, once; nothing from the repo is sent. The flags keep it to that download: `--ignore-scripts` runs no package install scripts, `--no-audit` sends no dependency list to npm's advisory service, and `--no-update-notifier` skips npm's version check.
 2. Files written without asking: only under `.viberaven/` (race reports and this skill's working folder `.viberaven/prove/`). Suggest adding `.viberaven/` to `.gitignore` if it is not there.
 3. Files changed only when the user asked for a fix, or after a yes: one new migration and the handler lines. Until then the fix exists only as a proposed patch in `.viberaven/prove/fix/`.
@@ -115,7 +117,7 @@ Stripe, Polar and Lemon Squeezy do not guarantee delivery order and retry failed
 - `.insert(...)` becomes `INSERT`. `.rpc('f', {p: x})` becomes `SELECT public.f(p => x)`; the function body comes from the migrations, so the result stays `handler-derived`.
 - Prisma or Drizzle calls on PostgreSQL: the equivalent SQL; cite the call.
 - An app-code guard (read the stored event time, compare, return early) cannot run in `race`. Translate it into the write's `WHERE` clause (`... WHERE k = v AND coalesce(last_event_at, 0) <= <event time>`), cite the comparison line, and add `translated guard` to the label. Its delivery-order verdict stands; read-then-write leaves a concurrency window, so concurrency stays INCONCLUSIVE.
-- If the handler re-fetches the object from the provider (`stripe.subscriptions.retrieve`) and writes that, the bug does not apply in this form. Report INCONCLUSIVE ("status comes from a provider API call, which race cannot run") rather than HOLDS.
+- If the handler fetches the object from the provider (`stripe.subscriptions.retrieve`) and writes that, a late event alone cannot break it, and `race` cannot run the API call. Two workers at once still can. Do not report HOLDS. Follow "When the handler fetches from Stripe" below, and skip `trace.md` and the spec files.
 
 **INCONCLUSIVE causes specific to this bug:** no handler writes a status to Postgres; the status table is not in migrations; the handler only handles one of the two events; the status is written by code you cannot trace (a dynamic table name, a generic helper you cannot resolve).
 
@@ -123,6 +125,57 @@ Stripe, Polar and Lemon Squeezy do not guarantee delivery order and retry failed
 1. **Event-time guard trigger** (works with supabase-js `.upsert`/`.update` unchanged except one field): a migration that adds `<prefix>_event_created bigint not null default 0` to the status table and a `BEFORE UPDATE` trigger that returns `OLD` when `NEW.<col> < OLD.<col>`; the handler writes `event.created` (Stripe, seconds) or the event timestamp (Polar `timestamp`, Lemon Squeezy `meta`/`updated_at`) into that column.
 2. **Conditional write** in the same statement: `UPDATE ... WHERE ... AND <col> <= $event_time`, or `ON CONFLICT ... DO UPDATE ... WHERE <table>.<col> <= EXCLUDED.<col>` (needs SQL or an RPC; supabase-js `.upsert` cannot express it).
 Equal timestamps (same second) pass the guard; say so in the report.
+
+## When the handler fetches from Stripe
+
+One worker reads `active` from Stripe. The customer cancels. A second worker reads `canceled` and saves it. Then the first worker saves its older `active`. In our runs with a forced overlap, fetch-then-save ended wrong in 20 of 20.
+
+1. **Look for a guard that covers the fetch and the write together:** a lock taken before the fetch in the same transaction, or a version check in the write. A lock taken after the fetch does not help, and neither does comparing in code before the write. No guard: go on to the test.
+2. **Ask before this test.** Unlike `race`, it runs the app's own handler, with a stand-in for Stripe, on a temporary local PostgreSQL. It needs the app's dependencies installed. Command, from the project root:
+   - `pg`, Prisma or Drizzle, connecting with `DATABASE_URL`: `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 pg --no-report -- node --test .viberaven/prove/overlap.test.mjs`
+   - supabase-js: add `--supabase` after `pg`. It loads `supabase/migrations` and sets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the test.
+   - Rows the handler needs, such as a customer and its `auth.users` row: put them in `.viberaven/prove/seed.sql` and add `--sql .viberaven/prove/seed.sql` before `--no-report`.
+3. **Write `.viberaven/prove/overlap.test.mjs`.** Import the real handler, or the function it calls after the signature check. If it creates its own Stripe client, pass the stand-in the way the app allows, or report INCONCLUSIVE and name that line. Do not copy the handler into the test. Import it from the path in an environment variable such as `HANDLER`, so that the same test runs the repo's handler, the fixed one and the one without the guard. Run the case twice: for a subscription that already has a row, and for one that has none yet, because the first insert needs its own guard.
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const wait = ms => new Promise(done => setTimeout(done, ms));
+
+// Answers with the status at the time of the request. The first answer is slow.
+let current = 'active', reads = 0;
+const stripe = { subscriptions: { async retrieve(id) {
+  const status = current;
+  await wait(reads++ ? 0 : 300);
+  return { id, status }; // add the fields the handler reads
+} } };
+
+test('a slow read cannot reactivate a canceled subscription', async () => {
+  // Without --supabase: run the migrations here first.
+  const slow = handle('sub_1'); // call the real handler with the stand-in
+  await wait(100);
+  current = 'canceled';
+  await Promise.all([slow, handle('sub_1')]);
+  assert.equal(await savedStatus(), 'canceled'); // read it back from the table
+});
+```
+
+4. **Read the result.** It fails because the saved status is `active`: **PROVEN broken (two workers)**, label `handler-executed`. It passes: **HOLDS for this overlap**. Any other error is a fault in the test, not a result. The two writes run one after the other here, so a failure does not depend on the engine.
+5. **Fix, smallest first.**
+   - The app holds a transaction (`pg`, Prisma, Drizzle): begin, `select pg_advisory_xact_lock(hashtextextended($1, 0))` with the subscription ID, fetch, write, commit. Set a Stripe timeout and `maxNetworkRetries: 0`, because the lock holds a connection while Stripe answers.
+   - supabase-js cannot hold a transaction across the fetch. Add `version bigint not null default 1` to the status table. Read `version`, fetch, then update with `version = old + 1` where `version` is still the old value. No row updated: start again from the read, a few times, then fail the job so that it is retried. For the first insert, use an insert that does nothing on conflict, and start again when it wrote no row.
+   - One row per customer: use the customer ID for the lock or the version, list the customer's subscriptions with `status: 'all'`, and choose which one sets the status. The default list leaves out canceled ones.
+6. **Verify in the isolated copy.** Put the fixed handler and the migration in `.viberaven/prove/fix/`, and the repo's migrations plus the new one in `.viberaven/prove/fixed-migrations/`. Run the same test with `HANDLER` set to the fixed file and, with `--supabase`, `--migrations .viberaven/prove/fixed-migrations`. It must pass. Then remove each guard in a copy and run again. It must fail. Steps 3 to 5 of "Fix workflow" are for `race` only; step 6 applies here too.
+7. **Report** with this form:
+
+```
+Verdict: PROVEN broken (two workers) | label: handler-executed | engine: PostgreSQL 18.6 on WASM (PGlite)
+Order: worker 1 reads active, Stripe changes to canceled, worker 2 saves canceled, worker 1 saves active
+Handler: <file:line>; stand-in for Stripe; row exists: <saved status>; no row yet: <saved status>
+After fix (isolated copy): canceled in both cases | without the guard: active
+Not covered: how often it happens, and rows that are already wrong (sync them again from Stripe)
+Patch: .viberaven/prove/fix/  (applied to the working tree | not applied; say yes to apply)
+```
 
 ## Fix workflow
 
@@ -149,7 +202,7 @@ Patch: .viberaven/prove/fix/  (applied to the working tree | not applied; say ye
 ## Limits (say the ones that apply)
 
 - It proves the SQL the handler issues, not the handler's JavaScript. A tracing mistake changes the verdict; `trace.md` is there so the user can check every line.
-- Concurrency verdicts are not given on this engine. Two deliveries at the same instant are a separate question.
+- `race` gives no concurrency verdicts on this engine. Two deliveries at the same instant are a separate question, except for a handler that fetches from Stripe, where the test above forces the order.
 - It does not show what is live in production: the deployed code or the live database may differ from the repo.
 - Bugs outside Postgres (in-memory state, provider-side quantities, SQLite, MySQL) are out of scope.
 - A Supabase baseline dump with unavailable extensions needs the scoped copy; a missing trigger or function in that copy makes the result INCONCLUSIVE.
