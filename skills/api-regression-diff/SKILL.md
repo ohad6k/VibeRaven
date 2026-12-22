@@ -37,6 +37,7 @@ It recomputes a decision from a recorded experiment: two versions of a small Exp
 
 5. Compare the working tree with that commit: `npx -y viberaven@2.0.2 run --app --check --base HEAD --json`. It sends the same steps to two local servers and compares the response and the database rows after each step. Exit 0 matched, 1 a difference or failed check, 2 incomplete evidence.
 6. Read the row changes as well as the responses. A step can return the same body and still stop writing a row. Decide for each difference whether the change was meant to cause it. Fix the ones that were not, then run the same command again.
+7. A match covers requests that succeed. If the change splits or merges SQL statements or transactions, also check a write that fails halfway. `run --app --check` accepts only successful steps, so use a test: in a local test database for each version, add a trigger that raises an exception on the table written second, send the same request and compare the rows left behind. In one refactor both versions answered 500, and only the new one had lost stock for an order that was never saved.
 
 For one GET route and no file, use `run --app --check --base HEAD --probe <path>` with a route that exists in the app. It cannot show a write that went missing.
 
