@@ -28,7 +28,8 @@ Use the variable name the suite actually reads. Check the runner's counts and co
 # Node test suite
 npx -y viberaven@2.0.2 pg -- npm test
 
-# Apply committed migrations with the project's installed Prisma CLI
+# Apply committed migrations with the project's installed Prisma CLI.
+# If the schema has directUrl, use the command under "Other database variables keep their values" instead.
 npx -y viberaven@2.0.2 pg -- npx --no-install prisma migrate deploy
 
 # Django: the test runner creates and drops its own test database
@@ -44,6 +45,18 @@ psql "postgresql://postgres@127.0.0.1:54321/postgres?sslmode=disable"
 ```
 
 In command mode it also sets `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGSSLMODE`.
+
+### Other database variables keep their values
+
+Only `DATABASE_URL`, the variables above and the names you pass with `--url-env` point at the temporary database. `DIRECT_URL`, `POSTGRES_URL` and similar names keep the value from your environment or `.env` file, which can be your real database. Prisma runs migrations over `directUrl`, so with `DIRECT_URL` on a real host, `prisma migrate deploy` changes that host. Before you run a command, check which names the schema, the code and the test setup read.
+
+Version 2.0.2 does not accept `--url-env DIRECT_URL`. This command gives Prisma the temporary database under both names. It works in bash and PowerShell:
+
+```sh
+npx -y viberaven@2.0.2 pg -- node -e "process.env.DIRECT_URL=process.env.DATABASE_URL;require('child_process').execSync('npx --no-install prisma migrate deploy',{stdio:'inherit'})"
+```
+
+Prisma prints the host before it starts. It must be `127.0.0.1`.
 
 ### Run the PostgreSQL tests that Vitest skipped
 
