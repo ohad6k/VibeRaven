@@ -14,8 +14,12 @@ Two different problems share the code 42501. Read the message before you change 
 | `permission denied for function book_seat` | Execute | `grant execute on function public.book_seat(int) to authenticated;` |
 | `permission denied for sequence notes_id_seq` | The sequence of a `serial` column | `grant usage on sequence public.notes_id_seq to authenticated;` |
 | `new row violates row-level security policy for table "notes"` | A policy. The grant is fine. | An insert or update policy whose `with check` accepts this row |
+| The same message, but that policy already accepts the row | A select policy. `insert(...).select()`, an upsert and an update by ID must also be able to read the new row. | A select policy that shows this row to this user. Leave the insert policy as it is. |
+| `permission denied for table users` | A policy or function reads `auth.users` | Use `(select auth.uid())` or `(select auth.jwt() ->> 'email')` in the policy. Do not grant access to `auth.users`. |
 
-No error and an empty list is a third case: the grant is fine and a policy hides the rows.
+A soft delete often fails with the new row message: setting `deleted_at` hides the row from a select policy that contains `deleted_at is null`. Let that policy show users their own deleted rows, and filter them in the query.
+
+No error and an empty list is another case: the grant is fine and a policy hides the rows.
 
 ## Steps
 
@@ -41,7 +45,7 @@ No error and an empty list is a third case: the grant is fine and a policy hides
 
 ## Find the other tables with the same problem
 
-The free local check reads the migrations and lists tables without RLS, open policies and client queries without a grant. It needs no login and no database password. It downloads a package from npm, so ask the user first:
+The free local check reads the migrations and lists tables without RLS, open policies, and tables without a grant whose migration is dated October 30, 2026 or later. If the project itself was created after May 30, 2026, look at the grants of its older tables yourself. It needs no login and no database password. It downloads a package from npm, so ask the user first:
 
 ```bash
 npx -y viberaven@2.0.2 check

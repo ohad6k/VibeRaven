@@ -11,7 +11,7 @@ It needs Node.js 24 or newer. It runs offline on PostgreSQL 18 compiled to WebAs
 
 ## Steps
 
-1. **Trace the handler.** List every write it makes for one event, in order, and which of them share a transaction. Calls through supabase-js, `pool.query` or Prisma commit one by one, unless they run in one database function or an explicit transaction. **If they commit one by one, use the test under "When each call commits by itself" instead of steps 2 to 4.** `race` runs each request as one transaction, so a failed event insert also undoes the credit there, and a handler that credits twice in production can pass.
+1. **Trace the handler.** List every write it makes for one event, in order, and which of them share a transaction. Calls through supabase-js, `pool.query` or Prisma commit one by one, unless they run in one database function or an explicit transaction. **If they commit one by one, use the test under "When each call commits by itself" instead of steps 2 to 4.** `race` runs each request as one transaction, so a failed event insert also undoes the credit there, and a handler that credits twice in production can pass. Afterwards, also run steps 2 to 4 for each single statement or rpc that checks and writes, with that one statement in each request. Two of those can overlap inside the database, and the test for separate calls cannot show it.
 2. **Save `viberaven.race.json`** with the same event in both requests. Replace the statements with the ones from the handler:
 
    ```json
@@ -35,6 +35,15 @@ It needs Node.js 24 or newer. It runs offline on PostgreSQL 18 compiled to WebAs
    ```
 
    The rule must be true before the first request. Compare amounts with recorded events, so that an event marked as processed without its credits also fails.
+
+   If JavaScript decides between two statements, such as `if (!inserted) return`, carry the result into the next one. Copied without the decision, a correct handler looks broken:
+
+   ```json
+   "statements": [
+     "WITH first AS (INSERT INTO stripe_events (event_id) VALUES ('evt_1') ON CONFLICT DO NOTHING RETURNING 1) SELECT set_config('app.is_new', (SELECT count(*) FROM first)::text, true)",
+     "INSERT INTO credits (customer, amount) SELECT 'cus_1', 10 WHERE current_setting('app.is_new') = '1'"
+   ]
+   ```
 3. **Run it.**
 
    ```bash
@@ -63,17 +72,23 @@ This test runs the calls of two deliveries in every order, and also stops the fi
      async (db) => { await db.query("INSERT INTO credits (customer, amount) VALUES ('cus_1', 10)"); },
      async (db) => { await db.query("INSERT INTO stripe_events (event_id) VALUES ('evt_1')"); },
    ];
+   // supabase-js returns an error and does not throw. List the calls, counted from 0, whose `error` the handler does not check.
+   const ignoresError = [];
 
    const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
    await db.connect();
+   // The script empties tables, so it runs only on the temporary database of `viberaven pg`.
+   const temporary = /^postgresql:\/\/postgres@127\.0\.0\.1:\d+\/postgres\?sslmode=disable$/.test(process.env.DATABASE_URL);
+   if (!temporary || !/wasm/.test((await db.query('SELECT version()')).rows[0].version)) throw Error('Stop: this is not the temporary test database');
    const errors = new Set();
    async function holds(order) {
      await db.query(setup);
      const next = { A: 0, B: 0 }, state = { A: {}, B: {} }, ended = {};
      for (const who of order) {
        if (ended[who]) continue;
-       try { ended[who] = (await calls[next[who]++](db, state[who], who)) === 'stop'; }
-       catch (error) { ended[who] = true; errors.add(error.message); }
+       const call = next[who]++;
+       try { ended[who] = (await calls[call](db, state[who], who)) === 'stop'; }
+       catch (error) { ended[who] = !ignoresError.includes(call); errors.add(`call ${call}: ${error.message}`); }
      }
      return (await db.query(rule)).rows[0].ok;
    }
@@ -100,7 +115,9 @@ This test runs the calls of two deliveries in every order, and also stops the fi
    npx -y viberaven@2.0.2 pg --supabase -- node separate-commits.mjs
    ```
 
-3. Read the three lines. `AABABB` means two calls of delivery A, one of B, one of A, then two of B. If "One after the other" already breaks, the rule or the copied SQL is wrong, or the bug is not about timing. Unique violations under "Database errors seen" are expected. Any other error means a call did not run.
+3. Read the three lines. `AABABB` means two calls of delivery A, one of B, one of A, then two of B. If "One after the other" already breaks, check the rule and the copied SQL first. If both are right, you found a bug that needs no overlap: it happens on every second delivery. Fix it in the same way. A unique violation under "Database errors seen" is fine only if the handler stops at that error. If it does not check `error` after that call, add the number of the call to `ignoresError` and run again. Any other error means a call did not run. A handler that claims the event for a limited time fails the third line, because the retry here comes at once. Let the claim expire immediately in the test.
+
+4. After the fix, put the new calls in the script and run it again. With `--supabase` the command also sets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, so a test can call the app's real handler twice with `Promise.all` and check the saved rows.
 
 Delete the script afterwards, or keep it with the tests if the user wants it.
 
@@ -120,7 +137,29 @@ insert into credits (customer, amount)
 select $2, $3 from first;
 ```
 
-Through supabase-js, put this statement in a database function and call it with `rpc`, because two separate calls cannot be made safe this way.
+Through supabase-js, put this statement in a database function and call it with `rpc`, because two separate calls cannot be made safe this way. Allow only the server to use the table and the function. By default every role can execute a new function, including `anon`. A new table is open to `anon` in older projects and closed to `service_role` in newer ones:
+
+```sql
+alter table public.stripe_events enable row level security;
+grant select, insert on public.stripe_events to service_role;
+
+create function public.credit_once(p_event text, p_customer text, p_amount int)
+returns void language sql set search_path = '' as $$
+  with first as (
+    insert into public.stripe_events (event_id) values (p_event)
+    on conflict do nothing
+    returning event_id
+  )
+  insert into public.credits (customer, amount)
+  select p_customer, p_amount from first;
+$$;
+revoke execute on function public.credit_once(text, text, int) from public, anon, authenticated;
+grant execute on function public.credit_once(text, text, int) to service_role;
+```
+
+If the table with the credits is new too, it needs the same two lines.
+
+Stripe sometimes creates two events with different IDs for the same change. Its documentation says to recognize those by the ID of the object in `data.object` together with `event.type` (https://docs.stripe.com/webhooks#handle-duplicate-events). If one Checkout Session or invoice must count once, make its ID unique too.
 
 If the table already exists, add the unique constraint in a new migration and look for existing duplicates before you apply it. Recording the event in one request and the credits in another can lose the credits when the second one fails.
 

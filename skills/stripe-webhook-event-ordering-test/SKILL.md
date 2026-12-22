@@ -5,14 +5,15 @@ description: "Test Stripe webhook event ordering: can a late, older event overwr
 
 # Stripe webhook events out of order: prove the bug, verify the fix
 
-This skill turns "I think this handler has a bug" into one of three verdicts, using the repo's own SQL:
+This skill turns "I think this handler has a bug" into one of these verdicts, using the repo's own SQL:
 
 | Verdict | Meaning |
 |---|---|
 | **PROVEN broken (k/n)** | Statements copied from the repo's handler, run on the repo's own migrations, break the rule in k of n explored orders, and the break needs no concurrency (one request fully after the other). |
 | **PROVEN broken (two workers)** | Only for a handler that fetches the status from Stripe. The app's own handler, run twice at once with a stand-in for Stripe, saves the older status last. |
+| **BROKEN when the two overlap (k/n)** | The same statements break the rule only when the two requests interleave. This is not a delivery-order bug. |
 | **HOLDS (0/n)** | The same, and no explored order breaks the rule. |
-| **INCONCLUSIVE** | Something needed for a fair run is missing. Name it: "cannot find the status table", "event time not stored or not available", "migrations do not load", "the bug needs concurrent interleaving", and so on. |
+| **INCONCLUSIVE** | Something needed for a fair run is missing. Name it: "cannot find the status table", "event time not stored or not available", "migrations do not load", and so on. |
 
 Never force a proof. If a verdict needs a guess, the verdict is INCONCLUSIVE.
 
@@ -27,7 +28,7 @@ Every result also carries one label:
 - The engine is **PostgreSQL 18.6 compiled to WebAssembly (PGlite 0.5.16)**, several sessions in one in-process instance. It is not a native PostgreSQL server. `report.json` shows it under `version`.
 - Consequence for verdicts:
   - **Delivery-order results** (one request finished before the other started) are plain sequential SQL. They are valid on this engine.
-  - **Concurrency results** (a break or a hold that depends on statements interleaving) need native PostgreSQL semantics. With this engine they are `INCONCLUSIVE for concurrency`. Say so in every report, including HOLDS.
+  - **Overlap results** (a break or a hold that depends on statements interleaving) ran on this engine and not on a native server. A broken order really happened here. Report it as `BROKEN when the two overlap`, name the engine, and keep it apart from the delivery-order verdict.
 - `race` does not execute the app's JavaScript/TypeScript. It executes the SQL you trace out of it. That is why every statement must cite its source.
 
 ## What the user approves
@@ -69,9 +70,9 @@ Never use `race --real` (needs Docker and pre-pulled images), `--proof` (uploads
 
 Name the requests so the late delivery is the first order explored: request 1 (`id: "newer"`) is the newer event, request 2 (`id: "older"`) is the older event delivered late.
 
-- Output `Race found a broken order` and the "Observed broken order" lists every `newer` step before every `older` step: **PROVEN broken (k/n)**, delivery order.
-- Broken, but the observed order interleaves the two requests: **INCONCLUSIVE for concurrency** (break found only on the WASM engine; needs native PostgreSQL to confirm).
-- `Held in n of n orders (0 broken)`: **HOLDS (0/n)** for delivery order; concurrency `INCONCLUSIVE` (WASM engine). Before reporting it, rule out a vacuous hold: a request that fails with an SQL error never logs itself, so the invariant holds for the wrong reason. Grep the records file (`.viberaven/prove/<name>.report.records.jsonl`, or `.viberaven/race/report.records.jsonl`) with the pattern `"k":0,.{0,400}` in `-o` mode. In order 0 (`newer` then `older`) `newer` must show `committed` true with empty `errs`. `older` may fail or be skipped only by the guard under test (for example a `RAISE` from the guard trigger). Any other error (`42703` missing column, `23502` not-null, `42P01` missing table, a foreign key) means the spec does not match the schema: fix the spec, or report INCONCLUSIVE with the error. Never report HOLDS from a run where a traced statement failed for a schema reason.
+- Exit code 1, `k of n orders tried broke the rule`, and the "Observed broken order" lists every `newer` step before every `older` step: **PROVEN broken (k/n)**, delivery order. `race` then also prints `The rule fails even one call at a time, so this is not a race. The invariant or the logic disagrees.` That is expected here, and it is the proof: a late event needs no overlap.
+- `Race found a broken order`, and the observed order interleaves the two requests: **BROKEN when the two overlap (k/n)**. It is not a delivery-order bug. Say that a native server was not tested.
+- `Held in n of n orders (0 broken)`: **HOLDS (0/n)** for the listed orders on this engine. Before reporting it, rule out a vacuous hold: a request that fails with an SQL error never logs itself, so the invariant holds for the wrong reason. Grep the records file (`.viberaven/prove/<name>.report.records.jsonl`, or `.viberaven/race/report.records.jsonl`) with the pattern `"k":0,.{0,400}` in `-o` mode. In order 0 (`newer` then `older`) `newer` must show `committed` true with empty `errs`. `older` may fail or be skipped only by the guard under test (for example a `RAISE` from the guard trigger). Any other error (`42703` missing column, `23502` not-null, `42P01` missing table, a foreign key) means the spec does not match the schema: fix the spec, or report INCONCLUSIVE with the error. Never report HOLDS from a run where a traced statement failed for a schema reason.
 - `Race incomplete` or `Race engine did not return a result`: **INCONCLUSIVE** with the reason `race` printed.
 - Any statement that is not traced: label `model-only`, and a "broken" output becomes INCONCLUSIVE ("statement X is not traced to code").
 
@@ -116,15 +117,33 @@ Stripe, Polar and Lemon Squeezy do not guarantee delivery order and retry failed
 - `.upsert({k, a})` becomes `INSERT INTO public.t (k, a) VALUES (...) ON CONFLICT (<primary key or onConflict option>) DO UPDATE SET a = EXCLUDED.a` (every provided column).
 - `.insert(...)` becomes `INSERT`. `.rpc('f', {p: x})` becomes `SELECT public.f(p => x)`; the function body comes from the migrations, so the result stays `handler-derived`.
 - Prisma or Drizzle calls on PostgreSQL: the equivalent SQL; cite the call.
-- An app-code guard (read the stored event time, compare, return early) cannot run in `race`. Translate it into the write's `WHERE` clause (`... WHERE k = v AND coalesce(last_event_at, 0) <= <event time>`), cite the comparison line, and add `translated guard` to the label. Its delivery-order verdict stands; read-then-write leaves a concurrency window, so concurrency stays INCONCLUSIVE.
+- An app-code guard (read the stored event time, compare, return early) cannot run in `race`. Translate it into the write's `WHERE` clause (`... WHERE k = v AND coalesce(last_event_at, 0) <= <event time>`), cite the comparison line, and add `translated guard` to the label. Its delivery-order verdict stands. The translation hides the gap between the read and the write, so say that two workers at once were not tested.
 - If the handler fetches the object from the provider (`stripe.subscriptions.retrieve`) and writes that, a late event alone cannot break it, and `race` cannot run the API call. Two workers at once still can. Do not report HOLDS. Follow "When the handler fetches from Stripe" below, and skip `trace.md` and the spec files.
 
 **INCONCLUSIVE causes specific to this bug:** no handler writes a status to Postgres; the status table is not in migrations; the handler only handles one of the two events; the status is written by code you cannot trace (a dynamic table name, a generic helper you cannot resolve).
 
-**Fix recipes** (smallest first; pick one that fits the code):
-1. **Event-time guard trigger** (works with supabase-js `.upsert`/`.update` unchanged except one field): a migration that adds `<prefix>_event_created bigint not null default 0` to the status table and a `BEFORE UPDATE` trigger that returns `OLD` when `NEW.<col> < OLD.<col>`; the handler writes `event.created` (Stripe, seconds) or the event timestamp (Polar `timestamp`, Lemon Squeezy `meta`/`updated_at`) into that column.
-2. **Conditional write** in the same statement: `UPDATE ... WHERE ... AND <col> <= $event_time`, or `ON CONFLICT ... DO UPDATE ... WHERE <table>.<col> <= EXCLUDED.<col>` (needs SQL or an RPC; supabase-js `.upsert` cannot express it).
-Equal timestamps (same second) pass the guard; say so in the report.
+**Fix recipes**
+1. **Read the current state from Stripe, with a guard.** Prefer this for Stripe. Its documentation says not to use `created` to order events, because different events can share a second (https://docs.stripe.com/webhooks#event-ordering). The handler takes only the ID from the event, fetches the subscription and writes that. Two workers can still save the older answer last, so add the lock or the version check from step 5 of the next section, and verify it with the overlap test there instead of `race`.
+2. **Event-time guard,** when the handler cannot call the provider. Add `event_at bigint not null default 0` to the status table, write the event's time into it as a number (Stripe `created`, or the time of the Polar or Lemon Squeezy event in milliseconds), and keep the newer status in a trigger. It works with supabase-js `.upsert` and `.update`:
+
+   ```sql
+   create function keep_newer_status() returns trigger language plpgsql as $$
+   begin
+     if new.event_at < old.event_at then
+       new.status := old.status;           -- repeat for every column that belongs to the status
+       new.period_end := old.period_end;
+       new.event_at := old.event_at;
+     end if;
+     return new;
+   end $$;
+   create trigger keep_newer_status before update on subscriptions
+     for each row execute function keep_newer_status();
+   ```
+
+   Do not `return old`. An older event can carry something the newer one lacks, such as the user ID in `checkout.session.completed`, and that would be lost.
+3. **Conditional write:** `ON CONFLICT ... DO UPDATE ... WHERE <table>.event_at <= EXCLUDED.event_at`. It skips the whole row, so use it only when the older event carries nothing else. It needs SQL or an rpc.
+
+Recipes 2 and 3 do not order two events from the same second. One of the two arrival orders still ends wrong. Say so in the report.
 
 ## When the handler fetches from Stripe
 
@@ -134,8 +153,8 @@ One worker reads `active` from Stripe. The customer cancels. A second worker rea
 2. **Ask before this test.** Unlike `race`, it runs the app's own handler, with a stand-in for Stripe, on a temporary local PostgreSQL. It needs the app's dependencies installed. Command, from the project root:
    - `pg`, Prisma or Drizzle, connecting with `DATABASE_URL`: `npx --yes --ignore-scripts --no-audit --no-fund --no-update-notifier viberaven@2.0.2 pg --no-report -- node --test .viberaven/prove/overlap.test.mjs`
    - supabase-js: add `--supabase` after `pg`. It loads `supabase/migrations` and sets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the test.
-   - Rows the handler needs, such as a customer and its `auth.users` row: put them in `.viberaven/prove/seed.sql` and add `--sql .viberaven/prove/seed.sql` before `--no-report`.
-3. **Write `.viberaven/prove/overlap.test.mjs`.** Import the real handler, or the function it calls after the signature check. If it creates its own Stripe client, pass the stand-in the way the app allows, or report INCONCLUSIVE and name that line. Do not copy the handler into the test. Import it from the path in an environment variable such as `HANDLER`, so that the same test runs the repo's handler, the fixed one and the one without the guard. Run the case twice: for a subscription that already has a row, and for one that has none yet, because the first insert needs its own guard.
+   - Rows the handler needs, such as a customer and its `auth.users` row: put them in `.viberaven/prove/overlap-seed.sql` and add `--sql .viberaven/prove/overlap-seed.sql` before `--no-report`. With `--supabase`, also add `--no-seed`, which keeps other seed files out, so that every run starts with the same rows. Without `--supabase` that option is refused.
+3. **Write `.viberaven/prove/overlap.test.mjs`.** Import the real handler, or the function it calls after the signature check. If it creates its own Stripe client, pass the stand-in the way the app allows, or report INCONCLUSIVE and name that line. Do not copy the handler into the test. Import it from the path in an environment variable such as `HANDLER`, so that the same test runs the repo's handler, the fixed one and the one without the guard. Keep both cases: a subscription that already has a row, and one that has none yet.
 
 ```js
 import test from 'node:test';
@@ -143,24 +162,28 @@ import assert from 'node:assert/strict';
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
 // Answers with the status at the time of the request. The first answer is slow.
-let current = 'active', reads = 0;
+let current, reads;
 const stripe = { subscriptions: { async retrieve(id) {
   const status = current;
   await wait(reads++ ? 0 : 300);
   return { id, status }; // add the fields the handler reads
 } } };
 
-test('a slow read cannot reactivate a canceled subscription', async () => {
-  // Without --supabase: run the migrations here first.
-  const slow = handle('sub_1'); // call the real handler with the stand-in
-  await wait(100);
+// Without --supabase: run the migrations here first.
+// sub_1 has a row in overlap-seed.sql. sub_2 has none, because the first insert needs its own guard.
+for (const id of ['sub_1', 'sub_2']) test(`a slow read cannot reactivate ${id}`, async () => {
+  current = 'active';
+  reads = 0;
+  const slow = handle(id); // call the real handler with the stand-in
+  for (let i = 0; !reads && i < 1000; i++) await wait(5); // until the slow worker has read `active`
+  assert.ok(reads, 'the handler never read from Stripe');
   current = 'canceled';
-  await Promise.all([slow, handle('sub_1')]);
-  assert.equal(await savedStatus(), 'canceled'); // read it back from the table
+  await Promise.all([slow, handle(id)]);
+  assert.equal(await savedStatus(id), 'canceled'); // read it back from the table
 });
 ```
 
-4. **Read the result.** It fails because the saved status is `active`: **PROVEN broken (two workers)**, label `handler-executed`. It passes: **HOLDS for this overlap**. Any other error is a fault in the test, not a result. The two writes run one after the other here, so a failure does not depend on the engine.
+4. **Read the result.** It fails because the saved status is `active`: **PROVEN broken (two workers)**, label `handler-executed`. It passes and step 1 found a guard: **HOLDS for this overlap**. It passes and step 1 found no guard: **INCONCLUSIVE**. A handler that compares in code before the write passes this test, and still fails when the other worker saves between the comparison and the write. Any other error is a fault in the test, not a result. The two writes run one after the other here, so a failure does not depend on the engine.
 5. **Fix, smallest first.**
    - The app holds a transaction (`pg`, Prisma, Drizzle): begin, `select pg_advisory_xact_lock(hashtextextended($1, 0))` with the subscription ID, fetch, write, commit. Set a Stripe timeout and `maxNetworkRetries: 0`, because the lock holds a connection while Stripe answers.
    - supabase-js cannot hold a transaction across the fetch. Add `version bigint not null default 1` to the status table. Read `version`, fetch, then update with `version = old + 1` where `version` is still the old value. No row updated: start again from the read, a few times, then fail the job so that it is retried. For the first insert, use an insert that does nothing on conflict, and start again when it wrote no row.
@@ -194,7 +217,7 @@ Rule: <rule>
 Late order: newer <event> then older <event> -> <table>.<column> = <wrong value>
 Traced from: <file:line>, <file:line>; migrations: repo folder | scoped schema
 After fix (isolated copy): HOLDS 0/70 | control without guard: 35/70
-Concurrency: INCONCLUSIVE (needs native PostgreSQL)
+Overlap: held in the listed orders | BROKEN when the two overlap (this engine, no native server)
 Not covered: <limits that apply>
 Patch: .viberaven/prove/fix/  (applied to the working tree | not applied; say yes to apply)
 ```
@@ -202,7 +225,7 @@ Patch: .viberaven/prove/fix/  (applied to the working tree | not applied; say ye
 ## Limits (say the ones that apply)
 
 - It proves the SQL the handler issues, not the handler's JavaScript. A tracing mistake changes the verdict; `trace.md` is there so the user can check every line.
-- `race` gives no concurrency verdicts on this engine. Two deliveries at the same instant are a separate question, except for a handler that fetches from Stripe, where the test above forces the order.
+- Overlap results come from PostgreSQL compiled to WebAssembly. A native server was not tested.
 - It does not show what is live in production: the deployed code or the live database may differ from the repo.
 - Bugs outside Postgres (in-memory state, provider-side quantities, SQLite, MySQL) are out of scope.
 - A Supabase baseline dump with unavailable extensions needs the scoped copy; a missing trigger or function in that copy makes the result INCONCLUSIVE.
