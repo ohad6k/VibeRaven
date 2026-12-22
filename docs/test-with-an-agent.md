@@ -23,7 +23,7 @@ Read the project scripts and fixture SQL first. Use test data on a trusted machi
 npx -y viberaven@2.0.2 pg -- npm test
 ```
 
-The runner supplies `DATABASE_URL` to the child command and discards the database on exit. If your tests read `TEST_DATABASE_URL`, map that name explicitly. Use the actual name, such as `QUEUE_TEST_DATABASE_URL`, when it differs.
+The runner supplies `DATABASE_URL` to the child command and discards the database on exit. If your tests read `TEST_DATABASE_URL`, map that name explicitly. Use the actual name, such as `QUEUE_TEST_DATABASE_URL`, when it differs. Other names, such as `DIRECT_URL` and `POSTGRES_URL`, keep their values and can still reach your real database. [Check them first](./pg.md#other-database-variables-keep-their-values).
 
 ```sh
 npx -y viberaven@2.0.2 pg --url-env TEST_DATABASE_URL -- npm test

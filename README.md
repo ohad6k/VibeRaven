@@ -392,7 +392,7 @@ Use Node 24+ to run your existing tests against an embedded Postgres instance.
 npx -y viberaven@2.0.2 pg -- npm test
 ```
 
-VibeRaven starts an ephemeral PostgreSQL 18 database on a free port on `127.0.0.1`, sets `DATABASE_URL` for the command and stops when it exits. Each connection gets its own backend in one WebAssembly process. This lets you test connection pools, row locks, deadlocks and serializable transactions. Your suite needs to create its tables. Check that it uses the supplied URL before running migrations. A hardcoded connection can still reach a shared database.
+VibeRaven starts an ephemeral PostgreSQL 18 database on a free port on `127.0.0.1`, sets `DATABASE_URL` for the command and stops when it exits. Each connection gets its own backend in one WebAssembly process. This lets you test connection pools, row locks, deadlocks and serializable transactions. Your suite needs to create its tables. Check that it uses the supplied URL before running migrations. A hardcoded connection can still reach a shared database. Other names, such as `DIRECT_URL` and `POSTGRES_URL`, keep their values and can still reach your real database. [Check them first](./docs/pg.md#other-database-variables-keep-their-values).
 
 **Test Supabase row level security (RLS) over REST**
 
