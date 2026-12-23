@@ -29,7 +29,7 @@ It needs Node.js 24 or newer. It runs offline on PostgreSQL 18 compiled to WebAs
    }
    ```
 
-   Each request is one transaction. Give it several statements only if the app runs them inside one transaction or one database function. Check these four cases, because each can give a wrong answer:
+   Each request is one transaction. Give it several statements only if the app runs them inside one transaction or one database function. Check these five cases, because each can give a wrong answer:
 
    - **Calls that commit one by one** (supabase-js, `pool.query`, Prisma without `$transaction`). `race` can pass on code that breaks in production. Use the test under "When each call commits by itself". Then also run `race` for each single statement or rpc that checks and writes, with that one statement in each request.
    - **JavaScript that decides between two statements,** such as `if (seats < 1) return`. Carry the value it read into the next statements. Do not check the table again in their `WHERE`: that reads a fresh value and hides the race.
@@ -41,7 +41,30 @@ It needs Node.js 24 or newer. It runs offline on PostgreSQL 18 compiled to WebAs
        "UPDATE events SET seats_left = current_setting('app.seats')::int - 1 WHERE id = 1 AND current_setting('app.seats')::int > 0"
      ]
      ```
-   - **Row level security.** The statements run as an administrator and skip every policy. If the app runs them as a signed-in user, add `"role": "authenticated", "claims": { "sub": "<user id>", "role": "authenticated" }` to each request.
+   - **The answer, not only the rows.** A function that finds a free seat, writes the caller to it and returns true can tell two people yes, while the row holds only the second one. A rule about the row then passes. Store what each caller was told and test that:
+
+     ```json
+     "setup": "CREATE TABLE told (who text, yes boolean); INSERT INTO seats VALUES (1, NULL)",
+     "requests": [
+       { "statements": ["INSERT INTO told SELECT 'A', take_seat(1, 'A')"] },
+       { "statements": ["INSERT INTO told SELECT 'B', take_seat(1, 'B')"] }
+     ],
+     "invariant": "SELECT count(*) <= 1 FROM told WHERE yes",
+     "evidence": "SELECT who, yes FROM told ORDER BY who"
+     ```
+
+     Save the answer the way the function gives it:
+
+     - JSON: `(take_seat(1, 'A')->>'success')::boolean`, with the function's own field name.
+     - A row with a column that says yes: `(SELECT success FROM take_seat(1, 'A'))`.
+     - One value or null: `take_seat(1, 'A') IS NOT NULL`. One row or null: `(SELECT id FROM take_seat(1, 'A')) IS NOT NULL`.
+     - A set of rows, empty for no: `EXISTS (SELECT 1 FROM take_seat(1, 'A'))`.
+     - Nothing, with an error for no: `INSERT INTO told SELECT 'A', true FROM take_seat(1, 'A')`.
+
+     With a role in the requests, add `GRANT INSERT ON told TO authenticated` and both users to `setup`. The printed fix talks about the `told` table. Ignore it and repair the function.
+
+     Before you trust a pass, set the rule to `SELECT count(*) = 0 FROM told WHERE yes AND who = 'A'`, run again, and do the same with `'B'`. Each must break in some orders. If one holds, that caller never got a yes and the test proves nothing.
+   - **Row level security.** The statements run as an administrator and skip every policy. If the app runs them as a signed-in user, add `"role": "authenticated", "claims": { "sub": "<user id>", "role": "authenticated" }` to each request, with two different users unless you test a double click.
    - **Isolation level.** The test uses READ COMMITTED, the PostgreSQL default. If the app opens serializable transactions, add `"isolation": ["read committed", "serializable"]` and read the `serializable:` line of the output. The exit code is still 1 when only READ COMMITTED breaks.
 4. **Run it.**
 
