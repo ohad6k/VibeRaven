@@ -1,5 +1,10 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "redirects": {
+    "real-postgres": "postgres-test-without-docker",
+    "prove-fix": "stripe-webhook-event-ordering-test",
+    "fork-and-replay": "api-regression-diff"
+  },
   "notGrouped": "bottom",
   "groupings": [
     {
